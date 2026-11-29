@@ -25,6 +25,8 @@ Son güncelleme: 2026-11-29
 | K-13 | Katalog: geleneksel okçuluk **malzemeleri ve kıyafetleri**. Ürün verisi sonradan girilecek | Kullanıcı, 2026-11-29 |
 | K-14 | Repo: GitHub `farukgoregen/archery-commerce` (private), yerel klasör Masaüstü/ArcheryCommerce | Kullanıcı, 2026-11-29 |
 | K-15 | Rakip araştırması: öncelikli derin (~10–12 site ölçüm, kalanlar hafif tarama) | Kullanıcı, 2026-11-29 |
+| K-16 | **Tasarım yönü: Konsept 1 "Performans"** (porselen/obsidyen/kızıl, Archivo + Inter, 52 px r2 butonlar, A tipi koyu header). Prototip: `docs/design/prototypes/konsept-1-performans.html` | Kullanıcı, 2026-11-29 |
+| K-17 | Marka adı kararı ertelendi; sonradan değiştirilebilir. Prototiplerde geçici çalışma adı **BOZOK** kullanılıyor (kodda ArcheryCommerce) | Kullanıcı, 2026-11-29 |
 
 ## 2. Önerilen kararlar (onay bekliyor)
 

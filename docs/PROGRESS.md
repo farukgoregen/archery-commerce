@@ -10,8 +10,13 @@
 - Paralel araştırma (4 subagent): Google/SEO/UX (SEO-01…30, UX-01…40), mevzuat ve ödeme (COMP-xx), teknoloji ve mimari, sektör ve marka.
 - Sentez: DECISIONS-LOG, PRD v0.1, ROADMAP v0.1, architecture v0.1, security v0.1, performance-budget v0.1, design-exploration-plan v0.1.
 
+## Phase 2 başladı (2026-11-29)
+- Kullanıcı Konsept 1 "Performans"ı seçti; marka adı sonraya bırakıldı (çalışma adı BOZOK).
+- Tıklanabilir site prototipi: `design/prototypes/konsept-1-performans.html` (dal `eleven/2026-11-29-konsept1-prototip`). İçerik: ana sayfa, PLP (çalışan facet filtreleri, URL'de durum), PDP (lb/el yönü, GPP hesabı, 3D incele yer tutucusu, mobil sticky bar), sepet çekmecesi, Türkçe karakter toleranslı arama + öneriler, yay seçim sihirbazı, tasarım sistemi sayfası. Tüm ürün ve fiyatlar örnek.
+- Doğrulama: script `node --check` ile söz dizimi kontrolünden geçti. Tarayıcıda görsel kontrol yapılmadı (artifact claude.ai oturumu istiyor).
+
 ## Devam eden
-- Yok (kullanıcı incelemesi bekleniyor).
+- Kullanıcının prototip geri bildirimi bekleniyor.
 
 ## Açık problemler / riskler
 1. Ödeme sağlayıcılarının okçuluk ürünlerini kabul edip etmediği yazılı olarak teyit edilmedi (bkz. market-and-compliance.md).

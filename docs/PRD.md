@@ -80,7 +80,7 @@ Kategori adları sektör terminolojisine göre son haline getirilecek (açık so
 | İade | Cayma talebi formu + admin'de manuel süreç |
 | Admin | Ürün, kategori, varyant, stok, fiyat, sipariş, müşteri (salt okunur + KVKK talepleri), içerik sayfaları, SEO alanları, 301 yönlendirmeleri, roller (Admin / Operasyon), audit log, MFA |
 | SEO | SSR HTML, title/meta/canonical, Product/ProductGroup/Offer/BreadcrumbList/Organization JSON-LD, organizasyon düzeyinde iade/kargo politikası, sitemap'ler, robots, facet indeksleme kuralları, OG görselleri |
-| Uyum | Çerez onay yönetimi, KVKK aydınlatma, İYS onay kaydı, sözleşme snapshot'ları, indirimde 30 günlük en düşük fiyat gösterimi, künye/ETBİS bilgileri |
+| Uyum | Çerez onay yönetimi, KVKK aydınlatma, İYS onay kaydı, sözleşme snapshot'ları, indirimde son 10 günün en düşük fiyatı kuralı, künye/ETBİS bilgileri, işlem kayıtlarının 10 yıl saklanması, kişiye özel üründe cayma istisnasının ön bilgilendirmede açıkça belirtilmesi |
 
 ### v1 (lansman + 1–3 ay)
 Doğrulanmış alıcı yorumları · favoriler (üye) · kupon ve kampanya motoru · iade portalı (self-servis) · ürün karşılaştırma · ikinci kargo firması · kulüp/toplu sipariş talebi · "stoğa gelince haber ver" · rehber içeriğinin genişlemesi.
@@ -106,7 +106,8 @@ Pazar yeri / çok satıcı · mobil uygulama · abonelik · yay performans simü
 | FR-09 | Sözleşme kaydı | Siparişte ön bilgilendirme ve mesafeli satış metinleri, onay zaman damgasıyla ve sürüm numarasıyla saklanır |
 | FR-10 | Ödeme idempotency | Aynı webhook iki kez gelirse sipariş bir kez "ödendi" olur. Test edilir |
 | FR-11 | Stok tutarlılığı | Son ürüne eşzamanlı iki sipariş geldiğinde yalnızca biri başarılı olur. Test edilir |
-| FR-12 | İndirim dürüstlüğü | Üstü çizili fiyat yalnızca gerçek önceki fiyat varsa gösterilir ve "son 30 günün en düşük fiyatı" kuralına uyar |
+| FR-12 | İndirim dürüstlüğü | Üstü çizili fiyat, indirim başlangıcından önceki **son 10 günün** en düşük fiyatıdır (RG 01.07.2026/33297, yürürlük 1.8.2026). Fiyat geçmişi saklanır; kural otomatik testle doğrulanır |
+| FR-17 | Doğrulanmış yorum | Yalnızca satın alması doğrulanmış alıcılar yorum yapabilir; yorumlar filtrelenmeden en az 1 yıl yayında kalır (aynı değişiklik; v1 kapsamı) |
 | FR-13 | Structured data tutarlılığı | JSON-LD'deki fiyat, para birimi ve stok değeri sayfada görünen değerle aynıdır. Otomatik testle doğrulanır |
 | FR-14 | Erişilebilir modal ve drawer | Filtre drawer'ı, sepet paneli ve galeri: focus trap, ESC ile kapanma, kapanınca focus'un geri dönmesi |
 | FR-15 | Admin MFA | MFA tanımlanmamış admin kullanıcısı admin alanına giremez |

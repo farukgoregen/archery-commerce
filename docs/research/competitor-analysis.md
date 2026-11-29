@@ -115,7 +115,7 @@ Bunlar tasarım hipotezidir. Phase 2 prototiplerinde doğrulanacak.
 | CMP-12 | 3D konfigüratör: **lazy yükleme**, yükleme ekranı yok (görsel poster → model). Fiyat dökümü canlı ve şeffaf. Mağaza sayfalarında 3D JS'i hiç yüklenmez. İlk aday teknoloji `<model-viewer>` (kesin karar ADR'de verilecek) | Hawk Design |
 | CMP-13 | Kişiselleştirme ayrı bir "Studio" deneyimi olarak sunulur. PDP'de ikincil bir aksiyonla Studio'ya bağlanır | Nike By You, Hawk |
 | CMP-14 | Konfigüratör adımları "**Kalın etiket.** açıklama" biçiminde ve seçilebilir büyük kartlarla sunulur | Apple |
-| CMP-15 | İndirim gösteriminde "son 30 günün en düşük fiyatı" bilgisi zorunlu (bkz. market-and-compliance.md) | Trendyol |
+| CMP-15 | Üstü çizili fiyat, indirimden önceki **son 10 günün** en düşük fiyatı olmalı (1.8.2026'dan beri yürürlükte, RG 01.07.2026/33297; önceki kural 30 gündü). Bkz. market-and-compliance.md | Trendyol hâlâ "Son 30 Günün En Düşük Fiyatı" etiketini gösteriyor (gözlem) |
 | CMP-16 | Çerez banner'ı: Reddet / Kabul / Ayarlar eşit ağırlıkta. Mobilde ekranın en fazla ~%25'ini kaplar | Decathlon TR, Peak hatası |
 | CMP-17 | Yüzen widget yok. Destek, header veya footer'daki "Yardım" bağlantısıyla sunulur (WCAG 3.2.6 tutarlı yardım) | Hawk hatası |
 | CMP-18 | 404 sayfasında arama kutusu, popüler kategoriler ve ürün önerileri bulunur | Lancaster |

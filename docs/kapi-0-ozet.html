@@ -1,0 +1,346 @@
+<title>Kapı 0 Karar Dosyası</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a technical spec sheet. Left rail of measured facts, wide column of decisions; petrol accent, ink text, hairline grid. */
+:root{
+  --paper:#FFFFFF;
+  --field:#F2F3F1;
+  --ink:#16191B;
+  --graphite:#555B57;
+  --rule:#DADDD9;
+  --petrol:#146C73;
+  --petrol-soft:#E3EFEF;
+  --warn:#9A2E1C;
+  --warn-soft:#F6E7E3;
+  --ok:#2F6B3A;
+  --ok-soft:#E5F0E6;
+  --hold:#7A5A12;
+  --hold-soft:#F5EEDC;
+  --font-body:"Geist",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-mono:"Geist Mono",ui-monospace,"SFMono-Regular",Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --paper:#111416;--field:#1A1E21;--ink:#E8EBE9;--graphite:#A3AAA6;--rule:#2C3236;
+    --petrol:#5FB8BF;--petrol-soft:#16302F;--warn:#E8836F;--warn-soft:#3A1E18;
+    --ok:#7CC489;--ok-soft:#18301C;--hold:#D9B45C;--hold-soft:#33290F;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --paper:#111416;--field:#1A1E21;--ink:#E8EBE9;--graphite:#A3AAA6;--rule:#2C3236;
+  --petrol:#5FB8BF;--petrol-soft:#16302F;--warn:#E8836F;--warn-soft:#3A1E18;
+  --ok:#7CC489;--ok-soft:#18301C;--hold:#D9B45C;--hold-soft:#33290F;
+}
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--font-body);font-size:16px;line-height:1.55;margin:0;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 64px}
+.wrap{max-width:1120px;margin:0 auto}
+a{color:var(--petrol);text-underline-offset:3px}
+a:focus-visible,button:focus-visible{outline:2px solid var(--petrol);outline-offset:2px}
+.mono{font-family:var(--font-mono);font-size:.8125rem;letter-spacing:.01em}
+h1,h2,h3{text-wrap:balance;margin:0}
+h2{font-size:1.5rem;font-weight:700;letter-spacing:-.01em}
+h3{font-size:1.0625rem;font-weight:600}
+p{margin:0}
+.eyebrow{font-family:var(--font-mono);font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;color:var(--graphite)}
+
+/* masthead */
+.mast{padding-block:40px 32px;border-bottom:1px solid var(--rule);display:grid;grid-template-columns:1fr auto;gap:24px;align-items:end}
+.mast h1{font-size:clamp(2rem,5vw,3.25rem);font-weight:800;letter-spacing:-.03em;line-height:1.05}
+.mast .lede{margin-top:12px;max-width:62ch;color:var(--graphite);font-size:1.0625rem}
+.spec{display:grid;grid-template-columns:auto auto;gap:4px 16px;font-family:var(--font-mono);font-size:.8125rem;color:var(--graphite);white-space:nowrap}
+.spec b{color:var(--ink);font-weight:500}
+@media (max-width:720px){.mast{grid-template-columns:1fr}.spec{white-space:normal}}
+
+section{padding-block:40px;border-bottom:1px solid var(--rule)}
+.sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+.sec-head p{color:var(--graphite);max-width:60ch}
+
+/* decisions */
+.decisions{display:grid;gap:0;border-top:2px solid var(--ink)}
+.dec{display:grid;grid-template-columns:200px 1fr 220px;gap:24px;padding-block:18px;border-bottom:1px solid var(--rule)}
+.dec h3{font-size:1rem}
+.dec .q{color:var(--graphite);font-size:.875rem;margin-top:4px}
+.dec .rec b{font-weight:600}
+.dec .why{color:var(--graphite);font-size:.9375rem;margin-top:6px}
+.dec .alt{font-size:.875rem;color:var(--graphite)}
+.dec .alt strong{display:block;color:var(--ink);font-weight:500;font-size:.75rem;font-family:var(--font-mono);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}
+@media (max-width:860px){.dec{grid-template-columns:1fr;gap:8px}}
+
+.pill{display:inline-flex;align-items:center;gap:6px;font-family:var(--font-mono);font-size:.6875rem;text-transform:uppercase;letter-spacing:.06em;padding:2px 8px;border-radius:3px;font-weight:500;white-space:nowrap}
+.pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.p-warn{background:var(--warn-soft);color:var(--warn)}
+.p-ok{background:var(--ok-soft);color:var(--ok)}
+.p-hold{background:var(--hold-soft);color:var(--hold)}
+.p-info{background:var(--petrol-soft);color:var(--petrol)}
+
+/* risks */
+.risks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.risk{border-left:3px solid var(--warn);padding:4px 0 4px 16px;display:grid;gap:6px}
+.risk.hold{border-left-color:var(--hold)}
+.risk.info{border-left-color:var(--petrol)}
+.risk p{color:var(--graphite);font-size:.9375rem}
+@media (max-width:720px){.risks{grid-template-columns:1fr}}
+
+/* tables */
+.tbl{overflow-x:auto;border-top:2px solid var(--ink)}
+table{border-collapse:collapse;width:100%;font-size:.875rem;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:10px 12px 10px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-family:var(--font-mono);font-size:.6875rem;text-transform:uppercase;letter-spacing:.06em;color:var(--graphite);font-weight:500;white-space:nowrap}
+td.num{font-family:var(--font-mono);font-size:.8125rem;white-space:nowrap}
+.note{font-size:.8125rem;color:var(--graphite);margin-top:10px}
+
+/* hawk */
+.hawk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border:1px solid var(--rule);margin-top:24px}
+.hawk div{padding:16px;border-right:1px solid var(--rule)}
+.hawk div:last-child{border-right:0}
+.hawk .v{font-family:var(--font-mono);font-size:1.5rem;font-weight:500;letter-spacing:-.02em}
+.hawk .k{font-size:.8125rem;color:var(--graphite);margin-top:4px}
+@media (max-width:720px){.hawk{grid-template-columns:repeat(2,minmax(0,1fr))}.hawk div:nth-child(2){border-right:0}.hawk div:nth-child(-n+2){border-bottom:1px solid var(--rule)}}
+
+/* brands */
+.brands{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
+.brand{padding:18px;background:var(--field);display:grid;gap:8px;align-content:start}
+.brand .name{font-size:1.75rem;font-weight:800;letter-spacing:.02em}
+.brand .score{font-family:var(--font-mono);font-size:.8125rem;color:var(--graphite)}
+.brand p{font-size:.875rem;color:var(--graphite)}
+.brand.lead{background:var(--ink);color:var(--paper)}
+.brand.lead .score,.brand.lead p{color:color-mix(in srgb,var(--paper) 72%,var(--ink))}
+.struck{display:flex;gap:12px;flex-wrap:wrap;margin-top:16px;font-size:.875rem;color:var(--graphite)}
+.struck s{color:var(--ink)}
+
+/* concepts */
+.concepts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.concept{display:grid;gap:12px;align-content:start}
+.sw{display:flex;height:44px}
+.sw span{flex:1}
+.concept .t{font-size:.875rem;color:var(--graphite)}
+.concept dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0;font-size:.875rem}
+.concept dt{font-family:var(--font-mono);font-size:.6875rem;text-transform:uppercase;letter-spacing:.06em;color:var(--graphite);padding-top:3px}
+.concept dd{margin:0}
+@media (max-width:860px){.concepts{grid-template-columns:1fr}}
+
+/* stack */
+.stack{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 32px}
+.stack .row{display:grid;grid-template-columns:130px 1fr;gap:12px;padding-block:10px;border-bottom:1px solid var(--rule);font-size:.9375rem}
+.stack .row span:first-child{font-family:var(--font-mono);font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;color:var(--graphite);padding-top:3px}
+@media (max-width:720px){.stack{grid-template-columns:1fr}}
+
+/* roadmap */
+.phases{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0;border-top:2px solid var(--ink)}
+.ph{padding:14px 12px 14px 0;border-right:1px solid var(--rule);display:grid;gap:4px;align-content:start}
+.ph:last-child{border-right:0}
+.ph .n{font-family:var(--font-mono);font-size:.75rem;color:var(--graphite)}
+.ph b{font-size:.9375rem}
+.ph p{font-size:.8125rem;color:var(--graphite)}
+.ph.now{box-shadow:inset 0 3px 0 var(--petrol)}
+.ph.now .n{color:var(--petrol)}
+@media (max-width:860px){.phases{grid-template-columns:1fr}.ph{border-right:0;border-bottom:1px solid var(--rule);padding-left:0}}
+
+.docs{columns:2 280px;column-gap:32px;font-size:.9375rem;margin:0;padding:0;list-style:none}
+.docs li{break-inside:avoid;padding-block:6px;border-bottom:1px solid var(--rule);display:flex;justify-content:space-between;gap:12px}
+.docs li span{font-family:var(--font-mono);font-size:.75rem;color:var(--graphite);white-space:nowrap}
+footer{padding-top:28px;font-size:.8125rem;color:var(--graphite);display:grid;gap:6px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<div class="wrap">
+<header class="mast">
+  <div>
+    <div class="eyebrow">ArcheryCommerce · Phase 0 → Kapı 0</div>
+    <h1>Kapı 0 Karar Dosyası</h1>
+    <p class="lede">Geleneksel Türk okçuluğu malzemeleri ve kıyafetleri için C# tabanlı premium mağazanın araştırma sonucu. Önce senin kararını bekleyen konular, sonra bu kararlara dayanak olan ölçümler ve bulgular.</p>
+  </div>
+  <div class="spec" aria-label="Doküman bilgileri">
+    <span>Tarih</span><b>29.11.2026</b>
+    <span>Dal</span><b>eleven/2026-11-29-phase0-arastirma</b>
+    <span>Ölçülen site</span><b>10 (masaüstü + mobil)</b>
+    <span>Doküman</span><b>17 dosya, docs/</b>
+  </div>
+</header>
+
+<section aria-labelledby="dec-h">
+  <div class="sec-head">
+    <h2 id="dec-h">Senin kararını bekleyenler</h2>
+    <p>Her satırda önerim ve gerekçesi var. Maliyeti, mimariyi veya marka kimliğini değiştiren kararlar burada. Küçük kararları varsayımla ilerlettim, hepsi DECISIONS-LOG'da kayıtlı.</p>
+  </div>
+  <div class="decisions">
+    <div class="dec">
+      <div><h3>Marka adı</h3><p class="q">Kemankeş, Menzil, Tirkeş elendi</p></div>
+      <div><p class="rec"><b>BOZOK</b> birincil aday. Yedekleri KAVS ve GEZ. TAMGA, kişiselleştirme stüdyosunun adı olarak.</p><p class="why">Oğuz destanında altın yayı bulan kol. Ürün terimi olmadığı için tescilde tanımlayıcılık riski düşük ve İngilizcede tek okunuşu var. Okçulukta bu adı kullanan bir markaya rastlanmadı.</p></div>
+      <div class="alt"><strong>Sonraki adım</strong>Marka vekiliyle TÜRKPATENT araması (sınıf 28, 25, 18, 35). Alan adı ve Instagram kontrolünü sen yapmalısın; ben WHOIS sorgusu yapamadım.</div>
+    </div>
+    <div class="dec">
+      <div><h3>.NET sürümü</h3><p class="q">Makinede yalnızca .NET 8 var, desteği 10.11.2026'da bitti</p></div>
+      <div><p class="rec"><b>.NET 11</b>, ancak 1 günlük bir uyumluluk denemesini geçerse. Geçemezse .NET 10 LTS.</p><p class="why">İki sürümün desteği de aynı gün bitiyor (14.11.2028), yani LTS'nin bir avantajı kalmıyor. Static SSR formlarında istemci doğrulaması, CacheView ve union type'lar yalnızca 11'de var. .NET 12'ye geçiş de tek adım olur.</p></div>
+      <div class="alt"><strong>Gerekli onay</strong>SDK kurulumu (winget) için izin. Kurulumu ben yapmadım.</div>
+    </div>
+    <div class="dec">
+      <div><h3>Commerce altyapısı</h3><p class="q">Sıfırdan mı, nopCommerce mi?</p></div>
+      <div><p class="rec"><b>Hibrit özel çekirdek.</b> Katalog, sepet, sipariş ve storefront bizim kodumuz olur. Admin için hazır bir Blazor bileşen kütüphanesi kullanılır.</p><p class="why">Puanlamada hibrit 88, nopCommerce 65, Virto 64 aldı. nopCommerce'in lisansı brief'te yazdığı gibi GPLv3 değil: AGPLv3 tabanlı NPL 4.0 ve her ekranda zorunlu "powered by" bağlantısı içeriyor. Virto ise production kullanımında lisans başvurusu istiyor.</p></div>
+      <div class="alt"><strong>Bedeli</strong>İlk geliştirme daha uzun sürer. MVP kapsamı dar tutulmalı (kupon motoru, iade portalı ve çok dil v1'e kalır).</div>
+    </div>
+    <div class="dec">
+      <div><h3>Render yaklaşımı</h3><p class="q">Blazor mu, MVC/Razor Pages mi?</p></div>
+      <div><p class="rec"><b>Blazor Web App, varsayılan olarak Static SSR.</b> Admin Interactive Server, 3D Studio JS adası olur. Tam WASM SPA kullanılmaz.</p><p class="why">Sunucuda üretilen HTML SEO ve LCP için iyi. Dil tek kalıyor (C#), etkileşim yalnızca gereken yerde açılıyor. Razor Pages'e göre ek bir kazanç, admin panelinin aynı bileşen modeliyle yazılabilmesi.</p></div>
+      <div class="alt"><strong>Proje yapısı</strong>2 kaynak + 3 test projesi. Brief'teki katman × modül matrisi 30+ proje demek.</div>
+    </div>
+    <div class="dec">
+      <div><h3>Ödeme sağlayıcısı</h3><p class="q">iyzico, PayTR veya başka biri</p></div>
+      <div id="pay-rec"><p class="rec"><b>Önce iyzico'ya, paralelde PayTR'ye başvur.</b> İkisinden de okçuluk ürünleri için yazılı ön onay iste.</p><p class="why">PayTR, kabul etmediği işletmeler arasında "ateşli silah veya bıçak satan siteler"i sayıyor. Yay ve ok listede adıyla geçmiyor, ama av tipi ok uçları "bıçak" sayılabilir. iyzico'nun yasaklı listesinde silah, yay veya ok yok; yine de geniş yorumlanabilecek bir "ilkelere aykırılık" maddesi var. Resmî komisyonu olan tek sağlayıcı iyzico (%4,29 + 0,25 TL). Stripe Türkiye'yi desteklemiyor.</p></div>
+      <div class="alt"><strong>Senden</strong>Satıcı başvurusunda ürün kategorilerini yazılı olarak sorman gerekiyor. Bunu ben yapamam.</div>
+    </div>
+    <div class="dec">
+      <div><h3>Terminoloji</h3><p class="q">Kategori adları buna bağlı</p></div>
+      <div><p class="rec"><b>Sadak, tirkeş ve kemend'i mağazada hangi anlamda kullanalım?</b></p><p class="why">Brief'te "sadak/kemend" birlikte geçiyor. Sektör araştırması ise tirkeşi ok kabı, sadağı yay kılıfı, kemendi de yay kurma kayışı olarak buldu. Kaynaklar arasında fark var. Senin topluluğun kullandığı terimler esas alınmalı.</p></div>
+      <div class="alt"><strong>Etkisi</strong>Site haritası, URL'ler, filtreler ve SEO anahtar kelimeleri.</div>
+    </div>
+    <div class="dec">
+      <div><h3>Ok uçları</h3><p class="q">Katalogda yer alacak mı?</p></div>
+      <div><p class="rec"><b>Hedef uçları ve tarihî replikalar evet. Av tipi geniş uçlar (broadhead) MVP'de hayır.</b></p><p class="why">Google'ın tehlikeli ürünler politikası ve ödeme sağlayıcılarının kesici alet kuralları en çok bu ürün grubunu etkiliyor. Ürün metinlerinde av ve savaş vurgusu da yapılmamalı.</p></div>
+      <div class="alt"><strong>Bağlı olduğu</strong>Mevzuat bulguları ve ödeme sağlayıcısı teyidi.</div>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="risk-h">
+  <div class="sec-head"><h2 id="risk-h">Planı değiştiren bulgular</h2></div>
+  <div class="risks">
+    <div class="risk"><span class="pill p-warn">Kanal riski</span><h3>Google Shopping belirsiz, Meta büyük olasılıkla kapalı</h3><p>Merchant Center'ın tehlikeli ürünler sayfası yay ve oku adıyla anmıyor, ama "yüksek hızda mermi fırlatan işlevsel cihaz" ifadesi geniş yorumlanabilir. Bunu kendim de resmî sayfadan kontrol ettim. Meta, yay, ok ve ok ucu satış reklamlarına büyük olasılıkla izin vermiyor. Bu yüzden pazarlama SEO, içerik, topluluk ve e-posta üzerine kurulmalı. Shopping için küçük bir pilot feed ile test yapılmalı.</p></div>
+    <div class="risk hold"><span class="pill p-hold">Lisans</span><h3>Popüler .NET paketleri ücretli hale geldi</h3><p>MediatR 13+, AutoMapper 15+, MassTransit 9+, FluentAssertions 8+ ve ImageSharp (belirli bir ciro üstünde) artık ticari lisans veya reciprocal lisans istiyor. Mimari bu paketler olmadan tasarlandı. CI'ya bir lisans kontrolü eklenecek.</p></div>
+    <div class="risk info"><span class="pill p-info">Fırsat</span><h3>Arama, gerçek bir farklılaşma alanı</h3><p>Trendyol'da "geleneksel yay" araması ilk satırda el yayı egzersiz aleti, kapı yayı ve bal gösterdi. Lancaster'da "horse bow" 1.002 karışık sonuç verdi. Türk rakiplerin hiçbirinde teknik filtre yok. Terimleri anlayan bir arama ve lb, el yönü, ölçüm boyu filtreleri bu pazarda yeni olur.</p></div>
+    <div class="risk info"><span class="pill p-info">Pazar</span><h3>Topluluk büyük, perakende dağınık</h3><p>TGTOF 2024'te yaklaşık 22 bin sporcu ve 700'den fazla kulüp açıkladı. Pazar üretici merkezli. Fiyat bantları: giriş seviyesi 700–2.500 ₺, lamine yaylar 13–17 bin ₺, premium 20 bin ₺ üzeri. Premium ve çok dilli bir perakendeci yok. Çekiş ağırlığı ise üreticiye göre 28", 30" veya 31" çekiş boyunda ölçülüyor; bu bilgi ürün verisinde zorunlu alan olmalı.</p></div>
+  </div>
+  <div id="comp-block" class="risks" style="margin-top:16px">
+    <div class="risk hold"><span class="pill p-hold">Mevzuat</span><h3>Yay ve ok satışı yasal; arbalet ve bıçak satılmamalı</h3><p>6136 sayılı Kanun'da "yay" ve "ok" kelimeleri geçmiyor; sporda kullanılan aletler kapsam dışında tutuluyor. Arbalet (tatar yayı) EGM yorumuna göre yasak, bıçak ve kılıç da satılmamalı. Okla avlanma yalnızca avcılık belgesi ve izin olmadan yasak. Yaş sınırı ile ilgili bir kurala rastlanmadı. Hepsi avukat teyidi gerektiriyor.</p></div>
+    <div class="risk hold"><span class="pill p-hold">Mevzuat</span><h3>İndirim kuralı 10 güne indi, yorum kuralları sıkılaştı</h3><p>1.8.2026'dan beri üstü çizili fiyat, indirimden önceki son 10 günün en düşük fiyatı olmalı (eskiden 30 gündü). Ben de ilk taslakta 30 gün yazmıştım; resmî kaynaktan kontrol edip düzelttim. Yorumları artık yalnızca doğrulanmış alıcılar yapabiliyor ve yorumlar en az 1 yıl filtrelenmeden yayında kalmalı.</p></div>
+    <div class="risk hold"><span class="pill p-hold">Mevzuat</span><h3>Kişiye özel üründe cayma hakkı yok</h3><p>Bu istisna (MSY md. 15/1-b) ön bilgilendirmede açıkça yazılmalı. Kişiye özel ürünlerde 30 günlük teslim sınırı da uygulanmıyor, ama taahhüt edilen süre bağlayıcı. İşlem kayıtları 10 yıl saklanmalı. ETBİS kaydı hâlâ zorunlu.</p></div>
+    <div class="risk hold"><span class="pill p-hold">Kargo</span><h3>Uzun paket ve ok ucu için taşıyıcı teyidi gerekiyor</h3><p>Yurtiçi Kargo en uzun kenarı 250 cm'yi, Aras ise 270 cm'yi aşan çubukları almıyor. Aras ayrıca "6136 kapsamı dışındaki av malzemelerini" yasaklı sayıyor. Hangi firmayla çalışılacağı yazılı teyide bağlı.</p></div>
+  </div>
+</section>
+
+<section aria-labelledby="cmp-h">
+  <div class="sec-head">
+    <h2 id="cmp-h">Ölçülen referanslar</h2>
+    <p>Değerler yerleşik tarayıcıda getComputedStyle ile ölçüldü, viewport 1440 px. Ölçüm Black Friday haftasına denk geldi.</p>
+  </div>
+  <div class="tbl">
+    <table>
+      <thead><tr><th>Site</th><th>Header</th><th>Arama</th><th>Gövde</th><th>Ana buton</th><th>Kart oranı</th><th>Ders</th></tr></thead>
+      <tbody>
+        <tr><td>Peak Design</td><td class="num">121 sticky</td><td class="num">412×48 r4</td><td>Geist 16</td><td class="num">48 · r4</td><td class="num">4:5</td><td>PDP'de "Rotate 360°" rozeti, stok yoksa dürüst tarih</td></tr>
+        <tr><td>Leica</td><td>şeffaf</td><td>ikon</td><td>Outfit 16</td><td class="num">48 · r24</td><td>—</td><td>Tek font ailesiyle köklü marka</td></tr>
+        <tr><td>Apple buy</td><td class="num">44</td><td>ikon</td><td>SF Pro 17</td><td class="num">36 · r8</td><td>—</td><td>"Model. Choose your size." adım dili</td></tr>
+        <tr><td>Nike By You</td><td class="num">36+60</td><td class="num">124×36 hap</td><td>Helvetica Now 16</td><td class="num">36 · r30</td><td class="num">3:2</td><td>Kişiselleştirme ayrı bir deneyim</td></tr>
+        <tr><td>Lancaster</td><td class="num">176</td><td class="num">400×55 r0</td><td>Inter 16</td><td class="num">53–63 · r0</td><td class="num">1:1</td><td>"Archery Style" facet'i, Ürün/İçerik sekmeleri</td></tr>
+        <tr><td>Thomann</td><td class="num">78+132</td><td class="num">448×48 hap</td><td>Open Sans 16</td><td class="num">48 · hap</td><td>liste</td><td>Aranabilir facet listeleri, spec maddeleri</td></tr>
+        <tr><td>Decathlon TR</td><td class="num">48+133</td><td class="num">524×40 orta</td><td>Decathlon VF 16</td><td>—</td><td class="num">1:1</td><td>"okculuk" araması ç olmadan da çalışıyor</td></tr>
+        <tr><td>Trendyol</td><td class="num">167</td><td>orta, geniş</td><td>Source Sans 3, 16</td><td>çerçeveli</td><td class="num">2:3</td><td>Hâlâ "son 30 gün" etiketi gösteriyor; kural 1.8.2026'da 10 güne indi</td></tr>
+        <tr><td>Hawk</td><td class="num">20+91 fixed</td><td>ikon</td><td>avertape 13</td><td class="num">48 · hap</td><td class="num">~3:5</td><td>5 font ailesi ve PNG ürün görselleri</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note">3Rivers Archery Cloudflare bot doğrulaması gösterdi; aşılmadı. Amazon ve Etsy denenmedi.</p>
+
+  <h3 style="margin-top:32px">Hawk Design 3D konfigüratörü</h3>
+  <div class="hawk" role="list">
+    <div role="listitem"><div class="v">252 KB</div><div class="k">&lt;model-viewer&gt; JS. Three.js kullanılmıyor</div></div>
+    <div role="listitem"><div class="v">1,94 MB</div><div class="k">Tek GLB koltuk modeli</div></div>
+    <div role="listitem"><div class="v">18,7 MB</div><div class="k">İlk açılışta toplam sayfa ağırlığı</div></div>
+    <div role="listitem"><div class="v">~10 sn</div><div class="k">Zorunlu "veriler analiz ediliyor" ekranı</div></div>
+  </div>
+  <p class="note">Alınacak dersler: canlı fiyat dökümü, AR ile "Evinde Görüntüle" ve ayrı subdomain. Kaçınılacaklar: yükleme ekranı ve sayfa ağırlığı. Bizim Studio bütçemiz GLB ≤ 1,5 MB; mağaza sayfalarında 3D JS hiç yüklenmeyecek.</p>
+</section>
+
+<section aria-labelledby="brand-h">
+  <div class="sec-head"><h2 id="brand-h">Marka kısa listesi</h2><p>Bu bir ön kontrol. Tescilden önce mutlaka marka vekiliyle çalışılmalı.</p></div>
+  <div class="brands">
+    <div class="brand lead"><span class="eyebrow" style="color:inherit;opacity:.7">Öneri</span><div class="name">BOZOK</div><div class="score">44 / 50</div><p>Kurucu mit: altın yay ve üç kol. Logo malzemesi zengin. Aynı adı Bozok Üniversitesi ve Bozoklar SK da kullanıyor.</p></div>
+    <div class="brand"><span class="eyebrow">Yedek</span><div class="name">KAVS</div><div class="score">40 / 50</div><p>Osmanlıcada "yay", tek hece. "Kavsi Kemankeşleri" adlı bir kulüp var. Kısmi tanımlayıcılık riski taşıyor.</p></div>
+    <div class="brand"><span class="eyebrow">Yedek</span><div class="name">GEZ</div><div class="score">38 / 50</div><p>Menzil ölçü birimi, hassasiyet çağrışımı. 3 harfli .com büyük olasılıkla alınmış.</p></div>
+    <div class="brand"><span class="eyebrow">Stüdyo adı</span><div class="name">TAMGA</div><div class="score">42 / 50</div><p>Kişiselleştirme için ideal bir ad. Ancak giyim sınıfında Kanadalı TAMGA Designs ile çakışma riski var.</p></div>
+  </div>
+  <p class="struck">Elenenler: <s>Kemankeş</s> İstanbul'da aynı adlı okçuluk mağazası var · <s>Menzil</s> cemaat çağrışımı · <s>Tirkeş</s> ürünün kendi adı</p>
+</section>
+
+<section aria-labelledby="con-h">
+  <div class="sec-head"><h2 id="con-h">Üç tasarım yönü (Phase 2'de prototiplenecek)</h2><p>Üçü de aynı UX kurallarını izliyor; arama, filtre ve checkout açık renkli ve motifsiz. Fark marka dilinde.</p></div>
+  <div class="concepts">
+    <div class="concept">
+      <div class="sw" aria-hidden="true"><span style="background:#F7F7F4;flex:5"></span><span style="background:#111312;flex:3"></span><span style="background:#A63825;flex:1"></span><span style="background:#AD946C;flex:.5"></span></div>
+      <h3>1 · Performans</h3><p class="t">Okçuluk modern bir spor olarak. Hareket fotoğrafı ve condensed tipografi.</p>
+      <dl><dt>Font</dt><dd>Archivo + Inter</dd><dt>Buton</dt><dd>52 px, r2, büyük harf</dd><dt>Header</dt><dd>A tipi, koyu</dd><dt>Risk</dt><dd>Kültürel derinliği kaybetmek</dd></dl>
+    </div>
+    <div class="concept">
+      <div class="sw" aria-hidden="true"><span style="background:#F4F4F1;flex:5"></span><span style="background:#16191B;flex:3"></span><span style="background:#146C73;flex:1"></span><span style="background:#DDE5E3;flex:.5"></span></div>
+      <h3>2 · Atölye</h3><p class="t">Yay bir hassas alet olarak. Ölçü anotasyonları ve mono font ile spesifikasyonlar.</p>
+      <dl><dt>Font</dt><dd>Geist + Geist Mono</dd><dt>Buton</dt><dd>48 px, r4</dd><dt>Header</dt><dd>A tipi, ortada arama</dd><dt>Risk</dt><dd>Soğuk, kıyafette zayıf kalabilir</dd></dl>
+    </div>
+    <div class="concept">
+      <div class="sw" aria-hidden="true"><span style="background:#F4F1EA;flex:5"></span><span style="background:#1B2A33;flex:3"></span><span style="background:#8C5A2B;flex:1"></span><span style="background:#C8A16A;flex:.5"></span></div>
+      <h3>3 · Çağdaş editoryal</h3><p class="t">Kültür, modern bir dergi diliyle. Usta portreleri ve ölçülü motif.</p>
+      <dl><dt>Font</dt><dd>Manrope + Cormorant (yalnızca başlık)</dd><dt>Buton</dt><dd>48 px, r0</dd><dt>Header</dt><dd>B tipi, marka odaklı</dd><dt>Risk</dt><dd>Müze hissine kaymak</dd></dl>
+    </div>
+  </div>
+  <p class="note">Kontrast hesabı: bronz, pirinç ve bakır açık zeminde metin rengi olarak kullanılamıyor (2,2–3,2:1). Bu tonlar yalnızca koyu zeminde ve dekorda kullanılacak. Önerilen prototip sırası 2 → 1 → 3.</p>
+</section>
+
+<section aria-labelledby="stack-h">
+  <div class="sec-head"><h2 id="stack-h">Önerilen teknik yapı</h2></div>
+  <div class="stack">
+    <div class="row"><span>Runtime</span><span>.NET 11 / C# 15 (spike koşullu)</span></div>
+    <div class="row"><span>Web</span><span>Blazor Web App: Static SSR, enhanced nav ve formlar</span></div>
+    <div class="row"><span>Mimari</span><span>Modular monolith, modül başına PostgreSQL schema</span></div>
+    <div class="row"><span>Veri</span><span>PostgreSQL + EF Core + Npgsql 11</span></div>
+    <div class="row"><span>Arama</span><span>PostgreSQL FTS (turkish + unaccent) + pg_trgm</span></div>
+    <div class="row"><span>3D</span><span>&lt;model-viewer&gt; önce, Three.js gerekirse</span></div>
+    <div class="row"><span>Görsel</span><span>NetVips / imgproxy, AVIF + WebP</span></div>
+    <div class="row"><span>Stil</span><span>CSS custom property token sistemi</span></div>
+    <div class="row"><span>Test</span><span>xUnit v3, bUnit, Testcontainers, Playwright, axe, Lighthouse CI</span></div>
+    <div class="row"><span>MCP</span><span>Microsoft Learn + Context7 şimdi; diğerleri gerektiğinde</span></div>
+  </div>
+</section>
+
+<section aria-labelledby="road-h">
+  <div class="sec-head"><h2 id="road-h">Yol haritası</h2><p>Her faz bir onay kapısıyla bitiyor. Süreler tahmini.</p></div>
+  <div class="phases">
+    <div class="ph now"><span class="n">0 · bugün</span><b>Araştırma</b><p>Tamamlandı, v0.1</p></div>
+    <div class="ph"><span class="n">1</span><b>Ürün mimarisi</b><p>PRD 1.0, veri modeli, ADR'ler · 1–2 hafta</p></div>
+    <div class="ph"><span class="n">2</span><b>Tasarım</b><p>3 prototip + token sistemi · 2–3 hafta</p></div>
+    <div class="ph"><span class="n">3</span><b>Teknik temel</b><p>Solution, CI, Identity · 2–3 hafta</p></div>
+    <div class="ph"><span class="n">4</span><b>Commerce MVP</b><p>Katalog → ödeme · 8–12 hafta</p></div>
+    <div class="ph"><span class="n">5</span><b>3D Studio</b><p>Tek aksesuar (tirkeş/sadak) · 4–6 hafta</p></div>
+    <div class="ph"><span class="n">6</span><b>Üretim</b><p>Güvenlik, a11y, perf testleri · 2–4 hafta</p></div>
+  </div>
+</section>
+
+<section aria-labelledby="doc-h" style="border-bottom:0">
+  <div class="sec-head"><h2 id="doc-h">Dokümanlar</h2><p>Hepsi private repoda, <a href="https://github.com/farukgoregen/archery-commerce/tree/eleven/2026-11-29-phase0-arastirma/docs">eleven/2026-11-29-phase0-arastirma</a> dalında.</p></div>
+  <ul class="docs">
+    <li>DECISIONS-LOG.md <span>kararlar</span></li>
+    <li>PRD.md <span>v0.1</span></li>
+    <li>ROADMAP.md · PROGRESS.md <span>durum</span></li>
+    <li>research/competitor-analysis.md <span>CMP-01…20</span></li>
+    <li>research/google-requirements.md <span>SEO-01…30</span></li>
+    <li>research/ecommerce-ux-research.md <span>UX-01…40</span></li>
+    <li>research/market-and-compliance.md <span>COMP</span></li>
+    <li>research/archery-market.md <span>kategori, terimler</span></li>
+    <li>research/brand-naming.md <span>24 aday</span></li>
+    <li>architecture/tech-evaluation.md <span>stack</span></li>
+    <li>architecture/architecture.md <span>v0.1</span></li>
+    <li>architecture/security.md <span>SEC-01…22</span></li>
+    <li>architecture/performance-budget.md <span>bütçe</span></li>
+    <li>design/design-exploration-plan.md <span>3 konsept</span></li>
+    <li>tooling/claude-setup-plan.md <span>MCP, ajanlar</span></li>
+  </ul>
+  <footer>
+    <span>Etiketler: dokümanlarda [DOĞRULANDI] resmî kaynaktan okunan, [ÇIKARIM] yorum veya ikincil kaynak, [Ö] tarayıcıda ölçülen bilgi demek.</span>
+    <span>Hukuki ve mali konular bilgi amaçlıdır; avukat ve mali müşavir onayı gerekir.</span>
+  </footer>
+</section>
+</div>

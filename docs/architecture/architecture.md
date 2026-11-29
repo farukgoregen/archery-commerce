@@ -55,7 +55,7 @@ tests/
 | Customers | Identity, adres defteri, KVKK rıza ve İYS onay kayıtları | ✓ |
 | Content | CMS sayfaları, rehberler, sitemap, yönlendirmeler (301), yasal metin sürümleri | ✓ |
 | Media | Görsel yükleme, doğrulama, NetVips/imgproxy türevleri, GLB varlıkları | ✓ |
-| Promotions | Kupon ve kampanya; indirimde 30 günlük en düşük fiyat takibi | v1 |
+| Promotions | Kupon ve kampanya; fiyat geçmişi ve indirimde son 10 günün en düşük fiyatı kuralı (fiyat geçmişi tablosu MVP'de Catalog'da tutulur) | v1 |
 | Reviews | Doğrulanmış alıcı yorumları, moderasyon | v1 |
 | Configurator | Model ve seçenek tanımları, kural doğrulama, fiyat etkisi | Phase 5 |
 | Search | Başlangıçta Catalog içinde PostgreSQL FTS; ihtiyaç doğarsa ayrı modül | ✓ (Catalog içinde) |

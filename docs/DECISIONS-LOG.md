@@ -56,7 +56,8 @@ Son güncelleme: 2026-11-29
 | A-01 | **Marka adı** | Kullanıcı, kısa liste sonrası (brand-naming.md) |
 | A-02 | **.NET 10 LTS mi .NET 11 STS mi?** (destek bitişleri aynı: 2028-11-14) | Kullanıcı, Phase 3 öncesi |
 | A-03 | Özel altyapı mı nopCommerce mı (veya hibrit)? | Kullanıcı, tech-evaluation sonrası |
-| A-04 | Ödeme sağlayıcısı (iyzico / PayTR / diğer). Okçuluk ürünlerinin kabulüne bağlı | Kullanıcı, sağlayıcılardan yazılı teyit sonrası |
+| A-04 | Ödeme sağlayıcısı. **Öneri: önce iyzico'ya, paralelde PayTR'ye başvurup yazılı ön onay almak.** PayTR "ateşli silah veya bıçak satan siteler"i kabul etmiyor; iyzico'nun listesinde yay ve ok yok; Stripe Türkiye'yi desteklemiyor (market-and-compliance.md) | Kullanıcı, sağlayıcılardan yazılı teyit sonrası |
+| A-11 | Katalog dışı tutulacaklar: **arbalet, bıçak, kılıç** (6136 / EGM yorumu) ve MVP'de av tipi ok uçları | Kullanıcı + avukat |
 | A-05 | 3 tasarım konseptinden hangisinin ilerleyeceği | Kullanıcı, Phase 2 sonunda |
 | A-06 | Hosting bölgesi (Türkiye içi / AB) ve KVKK yurt dışı aktarım durumu | Kullanıcı + hukuk |
 | A-07 | Ok uçlarının (özellikle av tipi) katalogda yer alıp almayacağı | Kullanıcı, mevzuat ve politika bulgularına göre |

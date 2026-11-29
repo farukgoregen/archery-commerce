@@ -1,0 +1,39 @@
+# .NET
+bin/
+obj/
+*.user
+*.suo
+.vs/
+TestResults/
+*.trx
+coverage*/
+
+# Node / front-end tooling
+node_modules/
+.npm/
+dist/
+
+# Secrets & local config (never commit)
+.env
+.env.*
+!.env.example
+appsettings.*.local.json
+*.pfx
+*.pem
+*.key
+secrets.json
+
+# OS / editor
+Thumbs.db
+.DS_Store
+desktop.ini
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Claude Code local settings
+.claude/settings.local.json
+
+# Large binary sources (3D/Blender) — keep out of git until LFS decision
+*.blend
+*.blend1

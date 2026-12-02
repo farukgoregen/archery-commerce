@@ -1,0 +1,128 @@
+@page "/kategori/{Slug}"
+@inject CatalogQueries Catalog
+@inject NavigationManager Nav
+
+@if (result is null)
+{
+    <PageTitle>Kategori bulunamadı</PageTitle>
+    <div class="inner"><div class="empty"><h1 class="h-page">Kategori bulunamadı</h1><p class="muted">Bu bağlantı eski olabilir. Aşağıdaki kategorilerden birine göz at ya da arama yap.</p><a class="btn btn-primary" href="/">Ana sayfaya dön</a></div></div>
+}
+else
+{
+    var cat = result.Category;
+    <PageTitle>@cat.Name@(page > 1 ? $" – Sayfa {page}" : "") | Geleneksel okçuluk</PageTitle>
+    <HeadContent>
+        <meta name="description" content="@(cat.Description ?? $"{cat.Name}: geleneksel Türk okçuluğu ekipmanı.")" />
+        @if (result.ActiveFilterCount > 0) { <meta name="robots" content="noindex, follow" /> }
+        <link rel="canonical" href="@Canonical" />
+    </HeadContent>
+    <div class="inner">
+        <nav class="crumbs" aria-label="Konum"><ol><li><a href="/">Ana sayfa</a></li><li aria-current="page">@cat.Name</li></ol></nav>
+        <div class="plp-head">
+            <h1 class="h-page">@cat.Name</h1>
+            @if (!string.IsNullOrWhiteSpace(cat.Description)) { <p class="muted">@cat.Description</p> }
+        </div>
+        <div class="plp">
+            <form id="filters" class="filters" method="get" action="/kategori/@cat.Slug" data-autosubmit aria-label="Filtreler">
+                @if (!string.IsNullOrEmpty(Sort)) { <input type="hidden" name="sirala" value="@Sort" /> }
+                @foreach (var f in result.Facets)
+                {
+                    <fieldset>
+                        <legend>@f.Label</legend>
+                        @foreach (var o in f.Options)
+                        {
+                            <label class="check">
+                                <input type="checkbox" name="@f.Key" value="@o.Value" checked="@o.Selected" />@o.Label<small>@o.Count</small>
+                            </label>
+                        }
+                    </fieldset>
+                }
+                <button class="btn btn-secondary btn-sm apply" type="submit">Filtreleri uygula</button>
+            </form>
+            <div>
+                <div class="toolbar">
+                    <div class="chips">
+                        <button class="btn btn-secondary btn-sm filter-toggle" type="button" data-toggle-filters aria-controls="filters" aria-expanded="false">Filtrele@(result.ActiveFilterCount > 0 ? $" ({result.ActiveFilterCount})" : "")</button>
+                        <span class="muted" aria-live="polite">@result.Products.Total ürün</span>
+                        @foreach (var f in result.Facets)
+                        {
+                            foreach (var o in f.Options.Where(o => o.Selected))
+                            {
+                                <a class="chip" href="@UrlWithout(f.Key, o.Value)" aria-label="@f.Label: @o.Label filtresini kaldır">@o.Label<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 6l12 12M18 6 6 18" /></svg></a>
+                            }
+                        }
+                        @if (result.ActiveFilterCount > 0) { <a class="link" href="/kategori/@cat.Slug">Tümünü temizle</a> }
+                    </div>
+                    <form method="get" action="/kategori/@cat.Slug" style="display:flex;gap:8px;align-items:center" data-autosubmit-always>
+                        @foreach (var (k, vals) in Filters) { foreach (var v in vals) { <input type="hidden" name="@k" value="@v" /> } }
+                        <label for="sort" class="muted" style="font-size:.9375rem">Sırala</label>
+                        <select id="sort" name="sirala">
+                            <option value="" selected="@(string.IsNullOrEmpty(Sort))">Önerilen</option>
+                            <option value="fiyat-artan" selected="@(Sort == "fiyat-artan")">Fiyat: düşükten yükseğe</option>
+                            <option value="fiyat-azalan" selected="@(Sort == "fiyat-azalan")">Fiyat: yüksekten düşüğe</option>
+                            <option value="yeni" selected="@(Sort == "yeni")">En yeniler</option>
+                        </select>
+                        <noscript><button class="btn btn-secondary btn-sm" type="submit">Uygula</button></noscript>
+                    </form>
+                </div>
+                @if (result.Products.Items.Count == 0)
+                {
+                    <div class="empty">
+                        <h2>Bu filtrelerle eşleşen ürün yok</h2>
+                        <p class="muted">En son eklediğin filtreyi kaldırmayı dene ya da sihirbazdan sana uygun aralığı bul.</p>
+                        <div style="display:flex;gap:12px;flex-wrap:wrap"><a class="btn btn-secondary btn-sm" href="/kategori/@cat.Slug">Filtreleri temizle</a><a class="btn btn-primary btn-sm" href="/yay-secim-sihirbazi">Sihirbazı aç</a></div>
+                    </div>
+                }
+                else
+                {
+                    <div class="grid g3">@foreach (var p in result.Products.Items) { <ProductCard P="p" /> }</div>
+                    @if (result.Products.PageCount > 1)
+                    {
+                        <nav class="pager" aria-label="Sayfalar">
+                            @for (var i = 1; i <= result.Products.PageCount; i++)
+                            {
+                                if (i == result.Products.Page) { <span class="cur" aria-current="page">@i</span> }
+                                else { <a href="@UrlWithPage(i)">@i</a> }
+                            }
+                        </nav>
+                    }
+                }
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public string Slug { get; set; } = "";
+    [SupplyParameterFromQuery(Name = "sirala")] private string? Sort { get; set; }
+    [SupplyParameterFromQuery(Name = "sayfa")] private int? PageParam { get; set; }
+
+    private BrowseResult? result;
+    private Dictionary<string, string[]> Filters = [];
+    private int page;
+    private static readonly HashSet<string> Reserved = ["sirala", "sayfa"];
+
+    protected override async Task OnParametersSetAsync()
+    {
+        var query = Microsoft.AspNetCore.WebUtilities.QueryHelpers.ParseQuery(new Uri(Nav.Uri).Query);
+        Filters = query.Where(kv => !Reserved.Contains(kv.Key))
+            .ToDictionary(kv => kv.Key, kv => kv.Value.Where(v => !string.IsNullOrWhiteSpace(v)).Select(v => v!).Distinct().Take(20).ToArray());
+        page = Math.Max(1, PageParam ?? 1);
+        result = await Catalog.BrowseAsync(Slug, Filters, Sort, page);
+    }
+
+    private string Canonical => Nav.BaseUri + $"kategori/{Slug}" + (page > 1 && result?.ActiveFilterCount == 0 ? $"?sayfa={page}" : "");
+
+    private string BuildUrl(Dictionary<string, string[]> filters, int? pageNo)
+    {
+        var parts = filters.SelectMany(kv => kv.Value.Select(v => $"{Uri.EscapeDataString(kv.Key)}={Uri.EscapeDataString(v)}")).ToList();
+        if (!string.IsNullOrEmpty(Sort)) parts.Add($"sirala={Uri.EscapeDataString(Sort)}");
+        if (pageNo is > 1) parts.Add($"sayfa={pageNo}");
+        return $"/kategori/{Slug}" + (parts.Count > 0 ? "?" + string.Join("&", parts) : "");
+    }
+
+    private string UrlWithout(string key, string value) =>
+        BuildUrl(Filters.ToDictionary(kv => kv.Key, kv => kv.Key == key ? kv.Value.Where(v => v != value).ToArray() : kv.Value), null);
+
+    private string UrlWithPage(int p) => BuildUrl(Filters, p);
+}

@@ -1,0 +1,97 @@
+@inherits LayoutComponentBase
+@inject CatalogQueries Catalog
+@inject ICartService Carts
+@inject CartCookie CartCookie
+@inject NavigationManager Nav
+@inject IConfiguration Config
+
+<a class="skip" href="#main">İçeriğe geç</a>
+<div class="announce"><div class="inner"><span>Türkiye'nin her yerine kargo, uzun paketler dahil</span><span>14 gün cayma hakkı</span><span>Yay seçiminde usta desteği</span></div></div>
+<header class="site-head">
+    <div class="inner head-main">
+        <a class="logo" href="/" aria-label="@StoreName ana sayfa">
+            <LogoMark />
+            <span>@StoreName</span>
+        </a>
+        <form class="search" role="search" action="/ara" method="get" autocomplete="off" data-enhance-nav="false">
+            <label class="sr-only" for="q">Ürün veya kategori ara</label>
+            <input id="q" name="q" type="search" value="@CurrentQuery" placeholder="Ara: türk yayı, zihgir, 35 lb, kaftan"
+                   data-suggest aria-autocomplete="list" aria-controls="suggest" aria-expanded="false" maxlength="80" />
+            <button class="go" type="submit" aria-label="Ara"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></svg></button>
+            <div class="suggest" id="suggest" role="listbox" hidden></div>
+        </form>
+        <div class="head-icons">
+            <AuthorizeView Roles="@Roles.Admin">
+                <a class="seller" href="/satici">Satıcı paneli</a>
+            </AuthorizeView>
+            <AuthorizeView>
+                <Authorized>
+                    <a class="ibtn" href="/hesap" aria-label="Hesabım"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4" /><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" /></svg></a>
+                </Authorized>
+                <NotAuthorized>
+                    <a class="ibtn" href="/Account/Login" aria-label="Giriş yap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4" /><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" /></svg></a>
+                </NotAuthorized>
+            </AuthorizeView>
+            <a class="ibtn" href="/sepet" aria-label="Sepet, @cartCount ürün">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 8h14l-1 12H6L5 8Z" /><path d="M9 8V6a3 3 0 0 1 6 0v2" /></svg>
+                @if (cartCount > 0) { <span class="badge">@cartCount</span> }
+            </a>
+        </div>
+    </div>
+    <nav class="cats" aria-label="Kategoriler">
+        <div class="inner">
+            <ul>
+                @foreach (var c in categories)
+                {
+                    <li><a href="/kategori/@c.Slug" class="@(IsActive(c.Slug) ? "active" : null)" aria-current="@(IsActive(c.Slug) ? "page" : null)">@c.Name</a></li>
+                }
+                <li><a href="/yay-secim-sihirbazi">Yay seçim sihirbazı</a></li>
+            </ul>
+        </div>
+    </nav>
+</header>
+
+<main id="main" tabindex="-1">
+    @Body
+</main>
+
+<footer class="site-foot">
+    <svg class="motif" viewBox="0 0 1440 56" preserveAspectRatio="none" aria-hidden="true">
+        <g fill="none" stroke="#AD946C" stroke-width="1.2" opacity=".55">
+            <path d="M0 28 H1440" /><path d="M0 18 H380 l24 10 -24 10 H0" /><path d="M1440 18 H1060 l-24 10 24 10 H1440" />
+            <path d="M420 28 l20 -14 h560 l20 14 -20 14 h-560 Z" /><path d="M470 28 h500" stroke-dasharray="2 10" />
+        </g>
+    </svg>
+    <div class="inner">
+        <div class="foot">
+            <div>
+                <a class="logo" href="/" style="color:var(--porcelain)"><LogoMark /><span>@StoreName</span></a>
+                <p style="margin-top:14px;max-width:36ch">Geleneksel Türk okçuluğu için yaylar, oklar, ekipman ve giyim. Yeni başlayandan yarışmacıya.</p>
+            </div>
+            <div><h2>Mağaza</h2><ul>@foreach (var c in categories.Take(4)) { <li><a href="/kategori/@c.Slug">@c.Name</a></li> }<li><a href="/yay-secim-sihirbazi">Yay seçim sihirbazı</a></li></ul></div>
+            <div><h2>Yardım</h2><ul><li><a href="/siparis-takip">Sipariş takibi</a></li><li><a href="/hesap">Hesabım</a></li><li><span>Kargo ve iade (yakında)</span></li></ul></div>
+            <div><h2>Yasal</h2><ul><li><span>KVKK aydınlatma metni (hukuk incelemesinde)</span></li><li><span>Mesafeli satış sözleşmesi (hukuk incelemesinde)</span></li></ul></div>
+        </div>
+        <div class="legal"><span>Geliştirme sürümü. Ticari bilgiler (unvan, MERSİS, ETBİS) canlıya çıkıştan önce eklenecek.</span><span>Ödeme altyapısı sonraki aşamada eklenecek; kart bilgisi sistemde saklanmaz.</span></div>
+    </div>
+</footer>
+
+<div id="blazor-error-ui" data-nosnippet>
+    Beklenmeyen bir hata oluştu. <a href="." class="reload">Yenile</a> <span class="dismiss">🗙</span>
+</div>
+
+@code {
+    private List<Category> categories = [];
+    private int cartCount;
+    private string StoreName => Config["Store:Name"] ?? "ArcheryCommerce";
+
+    [SupplyParameterFromQuery(Name = "q")] private string? CurrentQuery { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        categories = await Catalog.GetCategoriesAsync();
+        cartCount = await Carts.CountAsync(CartCookie.Get());
+    }
+
+    private bool IsActive(string slug) => Nav.ToBaseRelativePath(Nav.Uri).StartsWith($"kategori/{slug}", StringComparison.Ordinal);
+}

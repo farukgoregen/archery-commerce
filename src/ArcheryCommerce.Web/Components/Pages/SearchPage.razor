@@ -1,0 +1,41 @@
+@page "/ara"
+@inject CatalogQueries Catalog
+
+<PageTitle>@(string.IsNullOrWhiteSpace(Q) ? "Arama" : $"\"{Q}\" araması")</PageTitle>
+<HeadContent><meta name="robots" content="noindex, follow" /></HeadContent>
+
+<div class="inner">
+    <nav class="crumbs" aria-label="Konum"><ol><li><a href="/">Ana sayfa</a></li><li aria-current="page">Arama</li></ol></nav>
+    <div class="plp-head">
+        <h1 class="h-page" style="font-size:clamp(2.25rem,5vw,3.5rem)">@(string.IsNullOrWhiteSpace(Q) ? "Arama" : $"\"{Q}\"")</h1>
+        @if (!string.IsNullOrWhiteSpace(Q)) { <p class="muted">@results.Count ürün bulundu. Türkçe karakter olmadan da arayabilirsin; libre ile aramak için "35 lb" yaz.</p> }
+    </div>
+    @if (string.IsNullOrWhiteSpace(Q))
+    {
+        <p class="muted">Aramak istediğin ürünü yukarıdaki arama kutusuna yaz.</p>
+    }
+    else if (results.Count == 0)
+    {
+        <div class="empty">
+            <h2>"@Q" için ürün bulamadık</h2>
+            <p class="muted">Daha genel bir kelime dene: "yay", "ok", "tirkeş", "zihgir". Libre ile arıyorsan "35 lb" gibi yaz.</p>
+            <div style="display:flex;gap:12px;flex-wrap:wrap"><a class="btn btn-secondary btn-sm" href="/kategori/yaylar">Yaylara göz at</a><a class="btn btn-primary btn-sm" href="/yay-secim-sihirbazi">Sihirbazı aç</a></div>
+        </div>
+    }
+    else
+    {
+        <div class="grid">@foreach (var p in results) { <ProductCard P="p" /> }</div>
+    }
+</div>
+
+@code {
+    [SupplyParameterFromQuery(Name = "q")] private string? Q { get; set; }
+    private List<Product> results = [];
+
+    protected override async Task OnParametersSetAsync()
+    {
+        Q = Q?.Trim();
+        if (Q?.Length > 80) Q = Q[..80];
+        results = string.IsNullOrWhiteSpace(Q) ? [] : await Catalog.SearchAsync(Q);
+    }
+}

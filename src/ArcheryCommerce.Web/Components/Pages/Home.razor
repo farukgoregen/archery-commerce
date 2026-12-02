@@ -1,0 +1,127 @@
+﻿@page "/"
+@inject CatalogQueries Catalog
+@inject IConfiguration Config
+
+<PageTitle>@(Config["Store:Name"] ?? "ArcheryCommerce") | Geleneksel Türk okçuluğu ekipmanı</PageTitle>
+<HeadContent><meta name="description" content="Geleneksel Türk okçuluğu için yaylar, oklar, tirkeş, zihgir ve giyim. Yeni başlayandan yarışmacıya." /></HeadContent>
+
+<section class="hero" aria-labelledby="heroT">
+    <div class="inner">
+        <div>
+            <h1 class="display" id="heroT">Çek.<br />Nefes al.<br />Bırak.</h1>
+            <p class="lede">Geleneksel Türk okçuluğu için yaylar, oklar ve ekipman. İlk yayını arıyorsan da, puta için yeni bir yay arıyorsan da doğru yerdesin.</p>
+            <div class="ctas"><a class="btn btn-primary" href="/kategori/yaylar">Koleksiyonu keşfet</a><a class="btn btn-secondary" href="/yay-secim-sihirbazi">Bana uygun yayı bul</a></div>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+            <svg viewBox="0 0 640 400" preserveAspectRatio="xMidYMid meet">
+                <g stroke="#2E322F" stroke-width="1">
+                    @for (var i = 0; i < 13; i++) { <path d="M@(40 + i * 48) 340 v@(i % 4 == 0 ? -16 : -8)" /> }
+                    <path d="M40 340 H640" />
+                </g>
+                <path class="streak" d="M250 200 H1200" stroke="#A63825" stroke-width="2" />
+                <path d="M150 70 L40 200 L150 330" fill="none" stroke="#C9CBC5" stroke-width="2" />
+                <path d="M250 200 C246 130 210 90 150 70 L166 22" fill="none" stroke="#AD946C" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M250 200 C246 270 210 310 150 330 L166 378" fill="none" stroke="#AD946C" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" />
+                <rect x="240" y="176" width="22" height="48" rx="6" fill="#F7F7F4" />
+                <g class="arrow-fly"><path d="M40 200 H330" stroke="#F7F7F4" stroke-width="4" stroke-linecap="round" /><path d="M330 200 l-16 -8 v16 Z" fill="#F7F7F4" /><path d="M44 200 l22 -12 h10 l-18 12 Z M44 200 l22 12 h10 l-18 -12 Z" fill="#A63825" /></g>
+            </svg>
+        </div>
+    </div>
+</section>
+
+<section class="band tight" aria-labelledby="catT">
+    <div class="inner">
+        <div class="band-head"><h2 class="h-sec" id="catT">Kategoriler</h2><a class="link" href="/kategori/yaylar">Tüm yaylar</a></div>
+        <div class="catstrip">
+            @foreach (var c in categories)
+            {
+                <a href="/kategori/@c.Slug">
+                    <span class="art"><ProductArt Kind="@KindFor(c.Slug)" Color="@ColorFor(c.Slug)" Alt="" /></span>
+                    <b>@c.Name</b>
+                    <small>@counts.GetValueOrDefault(c.Id) ürün</small>
+                </a>
+            }
+        </div>
+    </div>
+</section>
+
+<section class="band" aria-labelledby="lvlT">
+    <div class="inner">
+        <div class="band-head">
+            <div><h2 class="h-sec" id="lvlT">Seviyene göre başla</h2><p class="muted" style="margin-top:8px;max-width:56ch">Çekiş ağırlığı (lb) yay seçiminde ilk karar. Aralıklar, yayın 28" çekiş boyunda ölçülen değerine göre verildi.</p></div>
+            <a class="link" href="/yay-secim-sihirbazi">Sihirbazla seç</a>
+        </div>
+        <div class="levels">
+            <div class="level"><div class="lb">20–35<small>lb</small></div><h3>İlk yayım</h3><p>Formu öğrenmek için hafif bir Türk yayı ya da eğitim yayı. Setlerde ok, tirkeş ve zihgir hazır gelir.</p><a class="link" href="/kategori/yaylar?seviye=Başlangıç">Başlangıç yayları</a></div>
+            <div class="level"><div class="lb">30–45<small>lb</small></div><h3>Puta ve menzile hazırım</h3><p>Lamine ve karbon yaylar, yay ağırlığına eşlenmiş ok setleri, siper ve kolçak.</p><a class="link" href="/kategori/yaylar?seviye=Orta">Orta seviye</a></div>
+            <div class="level"><div class="lb">Atlı</div><h3>At üstünden atış</h3><p>Kısa, hafif ve hızlı kurulan yaylar. Bel ve eyer tirkeşleri.</p><a class="link" href="/kategori/yaylar?stil=Macar&stil=Moğol">Atlı okçuluk yayları</a></div>
+        </div>
+    </div>
+</section>
+
+@if (featured.Count > 0)
+{
+    <section class="band tight" aria-labelledby="featT">
+        <div class="inner">
+            <div class="band-head"><h2 class="h-sec" id="featT">Öne çıkanlar</h2><a class="link" href="/kategori/yaylar">Hepsini gör</a></div>
+            <div class="grid">@foreach (var p in featured) { <ProductCard P="p" /> }</div>
+        </div>
+    </section>
+}
+
+<section class="band dark" aria-labelledby="discT">
+    <div class="inner">
+        <div class="band-head"><h2 class="h-sec" id="discT">Dört disiplin, tek kültür</h2><p class="muted" style="max-width:52ch">Geleneksel Türk okçuluğu 2019'dan beri UNESCO'nun Somut Olmayan Kültürel Miras listesinde.</p></div>
+        <div class="disc">
+            <div><h3>Puta</h3><p class="muted">Hedefe isabet. Salon ve açık hava yarışmaları.</p><a class="link" href="/kategori/yaylar?stil=Türk">Puta yayları</a></div>
+            <div><h3>Menzil</h3><p class="muted">En uzağa atış. Kısa, sert yaylar ve hafif oklar.</p><a class="link" href="/kategori/yaylar?malzeme=Karbon">Karbon yaylar</a></div>
+            <div><h3>Hava koşusu</h3><p class="muted">Koşarak ve hareket halinde atış.</p><a class="link" href="/kategori/tasima">Bel tirkeşleri</a></div>
+            <div><h3>Atlı</h3><p class="muted">At üstünden atış, Macar ve Moğol tipi yaylar.</p><a class="link" href="/kategori/yaylar?stil=Macar&stil=Moğol">Atlı yaylar</a></div>
+        </div>
+    </div>
+</section>
+
+<section class="band" aria-labelledby="gT">
+    <div class="inner">
+        <div class="band-head"><h2 class="h-sec" id="gT">Rehberler</h2></div>
+        <div class="guides">
+            <div class="guide"><h3>Kaç libre yayla başlamalıyım?</h3><p>Kaynakların çoğu yeni başlayanlara 20–35 lb aralığını öneriyor. Çekiş boyun etiketteki değeri değiştirir.</p><a class="link" href="/yay-secim-sihirbazi">Sihirbazı aç</a></div>
+            <div class="guide"><h3>Ok ağırlığı ve GPP</h3><p>Geleneksel yaylarda libre başına en az 9 grain önerilir. Her yay sayfasında senin seçtiğin libreye göre hesaplıyoruz.</p></div>
+            <div class="guide"><h3>Zihgir ölçüsü nasıl alınır?</h3><p>Başparmak tabanını ve eklemini ayrı ölç, ikisinin arasını seç. Gün sonunda ölçmek daha doğru sonuç verir.</p></div>
+        </div>
+    </div>
+</section>
+
+<div class="inner">
+    <div class="trust">
+        <div><b>Uzun paket kargosu</b><span>Yaylar ve oklar korumalı uzun kutuda gönderilir.</span></div>
+        <div><b>14 gün cayma</b><span>Kişiye özel üretilen ürünler hariç.</span></div>
+        <div><b>Güvenli ödeme</b><span>Kart bilgin bizde saklanmaz.</span></div>
+        <div><b>Ustaya sor</b><span>Yay ve ok seçimi için destek.</span></div>
+    </div>
+</div>
+
+@code {
+    private List<Category> categories = [];
+    private Dictionary<int, int> counts = [];
+    private List<Product> featured = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        categories = await Catalog.GetCategoriesAsync();
+        counts = await Catalog.CountByCategoryAsync();
+        featured = await Catalog.GetFeaturedAsync(4);
+    }
+
+    private static string KindFor(string slug) => slug switch
+    {
+        "oklar" => ArtKinds.Arrows, "tasima" => ArtKinds.Quiver, "aksesuar" => ArtKinds.Ring,
+        "hedefler" => ArtKinds.Target, "giyim" => ArtKinds.Kaftan, "setler" => ArtKinds.Set, _ => ArtKinds.Bow,
+    };
+
+    private static string ColorFor(string slug) => slug switch
+    {
+        "oklar" => "#8A6A44", "tasima" => "#6B3F24", "aksesuar" => "#E2D6BF", "hedefler" => "#E8E2D2",
+        "giyim" => "#1F3A44", "setler" => "#C9A27A", _ => "#5A3420",
+    };
+}

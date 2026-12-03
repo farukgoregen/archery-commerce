@@ -92,7 +92,7 @@ p { margin: 0; }
 .suggest a:hover, .suggest a[aria-selected="true"] { background: var(--stone-2); }
 .suggest small { color: var(--graphite); }
 .head-icons { display: flex; gap: 4px; align-items: center; }
-.head-icons .seller { font-size: .8125rem; font-weight: 600; color: var(--bronze); text-decoration: none; padding: 0 10px; height: 44px; display: inline-flex; align-items: center; }
+.head-icons .seller-link { font-size: .8125rem; font-weight: 600; color: var(--bronze); text-decoration: none; padding: 0 10px; height: 44px; display: inline-flex; align-items: center; }
 .cats { border-top: 1px solid #2A2E2B; }
 .cats ul { list-style: none; margin: 0; padding: 0; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
 .cats ul::-webkit-scrollbar { display: none; }
@@ -103,7 +103,7 @@ p { margin: 0; }
   .head-main { grid-template-columns: 1fr auto; gap: 8px; min-height: 56px; }
   .search { grid-column: 1 / -1; grid-row: 2; max-width: none; padding-bottom: 10px; }
   .announce .inner span:nth-child(n+2) { display: none; }
-  .head-icons .seller { display: none; }
+  .head-icons .seller-link { display: none; }
 }
 
 /* ---------- hero ---------- */

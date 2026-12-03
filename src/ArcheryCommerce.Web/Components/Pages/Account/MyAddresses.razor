@@ -1,0 +1,106 @@
+@page "/hesap/adresler"
+@attribute [Authorize]
+@using System.Security.Claims
+@inject CustomerService Customers
+@inject NavigationManager Nav
+
+<PageTitle>Adreslerim</PageTitle>
+<HeadContent><meta name="robots" content="noindex" /></HeadContent>
+
+<div class="inner">
+    <nav class="crumbs" aria-label="Konum"><ol><li><a href="/">Ana sayfa</a></li><li><a href="/hesap">Hesabım</a></li><li aria-current="page">Adreslerim</li></ol></nav>
+    <h1 class="h-page" style="margin-bottom:24px">Hesabım</h1>
+    <div class="acct">
+        <AccountNav />
+        <div style="display:grid;gap:28px;max-width:820px">
+            <h2 class="h-sec" style="font-size:1.75rem">Adreslerim</h2>
+            @if (Saved == 1) { <div class="alert alert-success" role="status">Adres kaydedildi.</div> }
+            @if (error is not null) { <div class="alert alert-danger" role="alert">@error</div> }
+
+            @if (addresses.Count == 0)
+            {
+                <p class="muted">Kayıtlı adresin yok. Kaydettiğin ilk adres siparişte otomatik doldurulur.</p>
+            }
+            else
+            {
+                <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px">
+                    @foreach (var a in addresses)
+                    {
+                        <div class="panel" style="margin:0;display:grid;gap:6px">
+                            <b>@a.Title</b>
+                            <span>@a.FullName · @a.Phone</span>
+                            <span class="muted">@a.Line1, @a.District / @a.City @a.PostalCode</span>
+                            <div style="display:flex;gap:16px;margin-top:6px">
+                                <a class="link" href="/hesap/adresler?duzenle=@a.Id">Düzenle</a>
+                                <form method="post" @formname="@($"del-{a.Id}")" @onsubmit="() => Delete(a.Id)"><AntiforgeryToken /><button class="link" type="submit">Sil</button></form>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+
+            <section style="border-top:2px solid var(--obsidian);padding-top:20px;display:grid;gap:16px">
+                <h3 style="font-size:1.25rem;font-weight:600">@(Input.Id > 0 ? "Adresi düzenle" : "Yeni adres ekle")</h3>
+                <EditForm Model="Input" FormName="address" OnValidSubmit="Save" Enhance>
+                    <DataAnnotationsValidator />
+                    <input type="hidden" name="Input.Id" value="@Input.Id" />
+                    <div class="form-grid">
+                        <div class="field"><label for="t">Adres başlığı</label><InputText id="t" @bind-Value="Input.Title" placeholder="Ev, iş..." /><ValidationMessage For="() => Input.Title" /></div>
+                        <div class="field"><label for="n">Ad soyad</label><InputText id="n" @bind-Value="Input.FullName" autocomplete="name" /><ValidationMessage For="() => Input.FullName" /></div>
+                        <div class="field"><label for="p">Telefon</label><InputText id="p" @bind-Value="Input.Phone" type="tel" autocomplete="tel" /><ValidationMessage For="() => Input.Phone" /></div>
+                        <div class="field"><label for="z">Posta kodu <span class="muted">(isteğe bağlı)</span></label><InputText id="z" @bind-Value="Input.PostalCode" inputmode="numeric" /><ValidationMessage For="() => Input.PostalCode" /></div>
+                        <div class="field full"><label for="l">Adres</label><InputTextArea id="l" @bind-Value="Input.Line1" rows="2" /><ValidationMessage For="() => Input.Line1" /></div>
+                        <div class="field"><label for="d">İlçe</label><InputText id="d" @bind-Value="Input.District" /><ValidationMessage For="() => Input.District" /></div>
+                        <div class="field"><label for="c">İl</label><InputText id="c" @bind-Value="Input.City" /><ValidationMessage For="() => Input.City" /></div>
+                    </div>
+                    <div style="display:flex;gap:12px;margin-top:16px;flex-wrap:wrap">
+                        <button class="btn btn-primary" type="submit">Adresi kaydet</button>
+                        @if (Input.Id > 0) { <a class="btn btn-secondary" href="/hesap/adresler">Vazgeç</a> }
+                    </div>
+                </EditForm>
+            </section>
+        </div>
+    </div>
+</div>
+
+@code {
+    [CascadingParameter] private Task<AuthenticationState> AuthState { get; set; } = default!;
+    [SupplyParameterFromForm(FormName = "address")] private CustomerAddress Input { get; set; } = new();
+    [SupplyParameterFromQuery(Name = "duzenle")] private int? EditId { get; set; }
+    [SupplyParameterFromQuery(Name = "kaydedildi")] private int? Saved { get; set; }
+
+    private List<CustomerAddress> addresses = [];
+    private string? userId;
+    private string? error;
+
+    protected override async Task OnInitializedAsync()
+    {
+        userId = (await AuthState).User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (userId is null) return;
+        addresses = await Customers.GetAddressesAsync(userId);
+        if (EditId is { } id && Input.Id == 0 && string.IsNullOrEmpty(Input.Title))
+        {
+            var a = addresses.FirstOrDefault(x => x.Id == id);
+            if (a is not null) Input = a;
+        }
+    }
+
+    private async Task Save()
+    {
+        if (userId is null) return;
+        try
+        {
+            var r = await Customers.SaveAddressAsync(userId, Input);
+            if (!r.Succeeded) { error = r.Error; return; }
+            Nav.NavigateTo("/hesap/adresler?kaydedildi=1");
+        }
+        catch (UnauthorizedAccessException) { error = "Bu adresi düzenleme yetkin yok."; }
+    }
+
+    private async Task Delete(int id)
+    {
+        if (userId is null) return;
+        await Customers.DeleteAddressAsync(userId, id);
+        addresses = await Customers.GetAddressesAsync(userId);
+    }
+}

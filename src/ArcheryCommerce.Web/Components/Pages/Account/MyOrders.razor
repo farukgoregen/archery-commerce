@@ -1,0 +1,51 @@
+@page "/hesap"
+@attribute [Authorize]
+@using System.Security.Claims
+@inject OrderService Orders
+
+<PageTitle>Siparişlerim</PageTitle>
+<HeadContent><meta name="robots" content="noindex" /></HeadContent>
+
+<div class="inner">
+    <nav class="crumbs" aria-label="Konum"><ol><li><a href="/">Ana sayfa</a></li><li aria-current="page">Hesabım</li></ol></nav>
+    <h1 class="h-page" style="margin-bottom:24px">Hesabım</h1>
+    <div class="acct">
+        <AccountNav />
+        <div>
+            <h2 class="h-sec" style="font-size:1.75rem;margin-bottom:16px">Siparişlerim</h2>
+            @if (orders.Count == 0)
+            {
+                <div class="empty" style="padding-top:8px">
+                    <p class="muted">Henüz siparişin yok. Üye olmadan verdiğin siparişleri <a class="link" href="/siparis-takip">sipariş takibi</a> sayfasından görebilirsin.</p>
+                    <a class="btn btn-primary" href="/kategori/yaylar">Alışverişe başla</a>
+                </div>
+            }
+            @foreach (var o in orders)
+            {
+                <article class="order-card">
+                    <header>
+                        <div><b>@o.Number</b> <span class="muted">· @o.CreatedAt.ToLocalTime().ToString("d MMMM yyyy", Tr)</span></div>
+                        <span class="status s@((int)o.Status)">@OrderStatusText.Label(o.Status)</span>
+                    </header>
+                    <p class="muted">@string.Join(", ", o.Lines.Select(l => $"{l.Quantity} × {l.ProductName}"))</p>
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+                        <span class="price" style="font-size:1.25rem">@Money.Format(o.Total)</span>
+                        <a class="link" href="/hesap/siparis/@o.Number">Sipariş ayrıntısı</a>
+                    </div>
+                </article>
+            }
+        </div>
+    </div>
+</div>
+
+@code {
+    [CascadingParameter] private Task<AuthenticationState> AuthState { get; set; } = default!;
+    private static readonly System.Globalization.CultureInfo Tr = new("tr-TR");
+    private List<Order> orders = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        var userId = (await AuthState).User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (userId is not null) orders = await Orders.ListForUserAsync(userId);
+    }
+}

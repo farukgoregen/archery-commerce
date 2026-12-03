@@ -1,0 +1,72 @@
+@page "/satici/urunler"
+@rendermode InteractiveServer
+
+<PageTitle>Ürünler · Satıcı paneli</PageTitle>
+
+<div class="seller-head"><h1>Ürünler</h1><a class="btn btn-primary btn-sm" href="/satici/urunler/yeni">Yeni ürün</a></div>
+
+<div class="filters-bar">
+    <div class="field"><label for="s">Ara</label><input id="s" class="input" @bind="search" @bind:event="oninput" @bind:after="Reload" placeholder="Ürün adı veya stok kodu" /></div>
+    <div class="field">
+        <label for="c">Kategori</label>
+        <select id="c" class="input" @bind="categoryId" @bind:after="Reload">
+            <option value="0">Tümü</option>
+            @foreach (var c in categories) { <option value="@c.Id">@c.Name</option> }
+        </select>
+    </div>
+</div>
+
+@if (Error is not null) { <div class="alert alert-danger" role="alert" style="margin-bottom:12px">@Error</div> }
+@if (Notice is not null) { <div class="alert alert-success" role="status" style="margin-bottom:12px">@Notice</div> }
+
+@if (result is null) { <p class="muted">Yükleniyor…</p> }
+else if (result.Items.Count == 0)
+{
+    <div class="panel"><p>Bu ölçütlere uyan ürün yok.</p> <a class="link" href="/satici/urunler/yeni">İlk ürünü ekle</a></div>
+}
+else
+{
+    <div class="tbl-wrap">
+        <table class="data">
+            <thead><tr><th>Ürün</th><th>Kategori</th><th>Durum</th><th class="num">Varyant</th><th class="num">Toplam stok</th><th class="num">Fiyat</th><th>Güncellendi</th><th></th></tr></thead>
+            <tbody>
+                @foreach (var p in result.Items)
+                {
+                    <tr>
+                        <td><a class="link" href="/satici/urunler/@p.Id">@p.Name</a> @if (p.IsSample) { <span class="pill">örnek</span> }</td>
+                        <td>@p.Category</td>
+                        <td><span class="pill @(p.IsPublished ? "on" : "off")">@(p.IsPublished ? "Yayında" : "Taslak")</span></td>
+                        <td class="num">@p.VariantCount</td>
+                        <td class="num"><span class="@(p.TotalStock == 0 ? "pill off" : null)">@p.TotalStock</span></td>
+                        <td class="num">@(p.MinPrice is { } m ? Money.Format(m) : "—")</td>
+                        <td>@p.UpdatedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</td>
+                        <td><a class="link" href="/urun/@p.Slug" target="_blank" rel="noopener">Vitrinde gör</a></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <div class="pager">
+        <button class="btn btn-secondary btn-sm" disabled="@(page <= 1)" @onclick="() => Go(page - 1)">Önceki</button>
+        <span>@result.Page / @result.PageCount · @result.Total ürün</span>
+        <button class="btn btn-secondary btn-sm" disabled="@(page >= result.PageCount)" @onclick="() => Go(page + 1)">Sonraki</button>
+    </div>
+}
+
+@code {
+    private PagedResult<ProductRow>? result;
+    private List<Category> categories = [];
+    private string? search;
+    private int categoryId;
+    private int page = 1;
+
+    protected override async Task OnInitializedAsync()
+    {
+        categories = await Use<CatalogAdmin, List<Category>>(s => s.ListCategoriesAsync());
+        await Load();
+    }
+
+    private async Task Reload() { page = 1; await Load(); }
+    private async Task Go(int p) { page = p; await Load(); }
+    private async Task Load() => result = await Use<CatalogAdmin, PagedResult<ProductRow>>(s => s.ListProductsAsync(search, categoryId, page));
+}

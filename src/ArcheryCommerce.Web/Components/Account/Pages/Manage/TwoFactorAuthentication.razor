@@ -1,4 +1,4 @@
-﻿@page "/Account/Manage/TwoFactorAuthentication"
+@page "/Account/Manage/TwoFactorAuthentication"
 
 @using Microsoft.AspNetCore.Http.Features
 @using Microsoft.AspNetCore.Identity
@@ -8,10 +8,10 @@
 @inject SignInManager<ApplicationUser> SignInManager
 @inject IdentityRedirectManager RedirectManager
 
-<PageTitle>Two-factor authentication (2FA)</PageTitle>
+<PageTitle>İki adımlı doğrulama</PageTitle>
 
 <StatusMessage Message="@message" />
-<h3>Two-factor authentication (2FA)</h3>
+<h3>İki adımlı doğrulama (2FA)</h3>
 @if (canTrack)
 {
     if (is2faEnabled)
@@ -20,7 +20,7 @@
         {
             <div class="alert alert-danger">
                 <strong>You have no recovery codes left.</strong>
-                <p>You must <a href="Account/Manage/GenerateRecoveryCodes">generate a new set of recovery codes</a> before you can log in with a recovery code.</p>
+                <p>You must <a href="Account/Manage/GenerateRecoveryCodes">generate a new set of recovery codes</a> before you can kurtarma koduyla giriş yap.</p>
             </div>
         }
         else if (recoveryCodesLeft == 1)
@@ -45,19 +45,19 @@
             </form>
         }
 
-        <a href="Account/Manage/Disable2fa" class="btn btn-primary">Disable 2FA</a>
-        <a href="Account/Manage/GenerateRecoveryCodes" class="btn btn-primary">Reset recovery codes</a>
+        <a href="Account/Manage/Disable2fa" class="btn btn-primary">2FA'yı kapat</a>
+        <a href="Account/Manage/GenerateRecoveryCodes" class="btn btn-primary">Kurtarma kodlarını yenile</a>
     }
 
-    <h4>Authenticator app</h4>
+    <h4>Doğrulama uygulaması</h4>
     @if (!hasAuthenticator)
     {
-        <a href="Account/Manage/EnableAuthenticator" class="btn btn-primary">Add authenticator app</a>
+        <a href="Account/Manage/EnableAuthenticator" class="btn btn-primary">Doğrulama uygulaması ekle</a>
     }
     else
     {
-        <a href="Account/Manage/EnableAuthenticator" class="btn btn-primary">Set up authenticator app</a>
-        <a href="Account/Manage/ResetAuthenticator" class="btn btn-primary">Reset authenticator app</a>
+        <a href="Account/Manage/EnableAuthenticator" class="btn btn-primary">Doğrulama uygulamasını kur</a>
+        <a href="Account/Manage/ResetAuthenticator" class="btn btn-primary">Doğrulama uygulamasını sıfırla</a>
     }
 }
 else

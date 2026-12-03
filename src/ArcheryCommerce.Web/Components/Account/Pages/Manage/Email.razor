@@ -1,4 +1,4 @@
-﻿@page "/Account/Manage/Email"
+@page "/Account/Manage/Email"
 
 @using System.ComponentModel.DataAnnotations
 @using System.Text
@@ -12,9 +12,9 @@
 @inject NavigationManager NavigationManager
 @inject IdentityRedirectManager RedirectManager
 
-<PageTitle>Manage email</PageTitle>
+<PageTitle>E-posta</PageTitle>
 
-<h3>Manage email</h3>
+<h3>E-posta</h3>
 
 <StatusMessage Message="@message"/>
 <div class="row">
@@ -33,15 +33,15 @@
                     <div class="input-group-append">
                         <span class="h-100 input-group-text text-success font-weight-bold">✓</span>
                     </div>
-                    <label for="email" class="form-label">Email</label>
+                    <label for="email" class="form-label">E-posta</label>
                 </div>
             }
             else
             {
                 <div class="form-floating mb-3">
                     <input type="text" value="@email" id="email" class="form-control" placeholder="Enter your email" disabled />
-                    <label for="email" class="form-label">Email</label>
-                    <button type="submit" class="btn btn-link" form="send-verification-form">Send verification email</button>
+                    <label for="email" class="form-label">E-posta</label>
+                    <button type="submit" class="btn btn-link" form="send-verification-form">Doğrulama e-postası gönder</button>
                 </div>
             }
             <div class="form-floating mb-3">
@@ -51,7 +51,7 @@
                 </label>
                 <ValidationMessage For="() => Input.NewEmail" class="text-danger" />
             </div>
-            <button type="submit" class="w-100 btn btn-lg btn-primary">Change email</button>
+            <button type="submit" class="w-100 btn btn-lg btn-primary">E-postayı değiştir</button>
         </EditForm>
     </div>
 </div>
@@ -143,9 +143,9 @@
 
     private sealed class InputModel
     {
-        [Required]
-        [EmailAddress]
-        [Display(Name = "New email")]
+        [Required(ErrorMessage = "Bu alan gerekli.")]
+        [EmailAddress(ErrorMessage = "Geçerli bir e-posta adresi yaz.")]
+        [Display(Name = "Yeni e-posta")]
         public string? NewEmail { get; set; }
     }
 }

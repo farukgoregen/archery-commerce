@@ -1,4 +1,4 @@
-﻿@page "/Account/ExternalLogin"
+@page "/Account/ExternalLogin"
 
 @using System.ComponentModel.DataAnnotations
 @using System.Security.Claims
@@ -16,10 +16,10 @@
 @inject IdentityRedirectManager RedirectManager
 @inject ILogger<ExternalLogin> Logger
 
-<PageTitle>Register</PageTitle>
+<PageTitle>Hesap oluştur</PageTitle>
 
 <StatusMessage Message="@message" />
-<h1>Register</h1>
+<h1>Hesap oluştur</h1>
 <h2>Associate your @ProviderDisplayName account.</h2>
 <hr />
 
@@ -38,10 +38,10 @@
             </div>
             <div class="form-floating mb-3">
                 <InputText @bind-Value="Input.Email" id="Input.Email" class="form-control" autocomplete="email" placeholder="Please enter your email." />
-                <label for="Input.Email" class="form-label">Email</label>
+                <label for="Input.Email" class="form-label">E-posta</label>
                 <ValidationMessage For="() => Input.Email" />
             </div>
-            <button type="submit" class="w-100 btn btn-lg btn-primary">Register</button>
+            <button type="submit" class="w-100 btn btn-lg btn-primary">Hesap oluştur</button>
         </EditForm>
     </div>
 </div>
@@ -221,8 +221,8 @@
 
     private sealed class InputModel
     {
-        [Required]
-        [EmailAddress]
+        [Required(ErrorMessage = "Bu alan gerekli.")]
+        [EmailAddress(ErrorMessage = "Geçerli bir e-posta adresi yaz.")]
         public string Email { get; set; } = "";
     }
 }

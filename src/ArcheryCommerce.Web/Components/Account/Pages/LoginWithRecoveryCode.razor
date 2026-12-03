@@ -1,4 +1,4 @@
-﻿@page "/Account/LoginWithRecoveryCode"
+@page "/Account/LoginWithRecoveryCode"
 
 @using System.ComponentModel.DataAnnotations
 @using Microsoft.AspNetCore.Identity
@@ -15,7 +15,7 @@
 <hr />
 <StatusMessage Message="@message" />
 <p>
-    You have requested to log in with a recovery code. This login will not be remembered until you provide
+    You have requested to kurtarma koduyla giriş yap. This login will not be remembered until you provide
     an authenticator app code at log in or disable 2FA and log in again.
 </p>
 <div class="row">
@@ -30,7 +30,7 @@
                 <label for="Input.RecoveryCode" class="form-label">Recovery Code</label>
                 <ValidationMessage For="() => Input.RecoveryCode" class="text-danger" />
             </div>
-            <button type="submit" class="w-100 btn btn-lg btn-primary">Log in</button>
+            <button type="submit" class="w-100 btn btn-lg btn-primary">Giriş yap</button>
         </EditForm>
     </div>
 </div>
@@ -81,9 +81,9 @@
 
     private sealed class InputModel
     {
-        [Required]
+        [Required(ErrorMessage = "Bu alan gerekli.")]
         [DataType(DataType.Text)]
-        [Display(Name = "Recovery Code")]
+        [Display(Name = "Kurtarma kodu")]
         public string RecoveryCode { get; set; } = "";
     }
 }

@@ -1,0 +1,41 @@
+@page "/hesap/siparis/{Number}"
+@attribute [Authorize]
+@using System.Security.Claims
+@inject OrderService Orders
+
+<PageTitle>Sipariş @Number</PageTitle>
+<HeadContent><meta name="robots" content="noindex" /></HeadContent>
+
+<div class="inner">
+    <nav class="crumbs" aria-label="Konum"><ol><li><a href="/">Ana sayfa</a></li><li><a href="/hesap">Hesabım</a></li><li aria-current="page">@Number</li></ol></nav>
+    <div class="acct">
+        <AccountNav />
+        <div style="display:grid;gap:16px;max-width:760px">
+            @if (order is null)
+            {
+                <h1 class="h-sec">Sipariş bulunamadı</h1>
+                <p class="muted">Bu sipariş hesabına ait değil ya da numara hatalı.</p>
+            }
+            else
+            {
+                <h1 class="h-sec">@order.Number</h1>
+                <p><span class="status s@((int)order.Status)">@OrderStatusText.Label(order.Status)</span> <span class="muted">· @order.CreatedAt.ToLocalTime().ToString("d MMMM yyyy HH:mm", new System.Globalization.CultureInfo("tr-TR"))</span></p>
+                @if (order.Status == OrderStatus.PendingPayment) { <div class="alert alert-info">Online ödeme sonraki aşamada eklenecek; mağaza ödeme için seninle iletişime geçecek.</div> }
+                <OrderLines Order="order" />
+            }
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter] public string Number { get; set; } = "";
+    [CascadingParameter] private Task<AuthenticationState> AuthState { get; set; } = default!;
+    private Order? order;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        var userId = (await AuthState).User.FindFirstValue(ClaimTypes.NameIdentifier);
+        var o = await Orders.GetByNumberAsync(Number);
+        order = o is not null && o.UserId == userId ? o : null; // başka kullanıcının siparişi gösterilmez
+    }
+}

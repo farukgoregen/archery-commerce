@@ -1,4 +1,4 @@
-﻿@page "/Account/RegisterConfirmation"
+@page "/Account/RegisterConfirmation"
 
 @using System.Text
 @using Microsoft.AspNetCore.Identity
@@ -10,9 +10,9 @@
 @inject NavigationManager NavigationManager
 @inject IdentityRedirectManager RedirectManager
 
-<PageTitle>Register confirmation</PageTitle>
+<PageTitle>Kayıt onayı</PageTitle>
 
-<h1>Register confirmation</h1>
+<h1>Kayıt onayı</h1>
 
 <StatusMessage Message="@statusMessage" />
 
@@ -20,12 +20,12 @@
 {
     <p>
         This app does not currently have a real email sender registered, see <a href="https://aka.ms/aspaccountconf">these docs</a> for how to configure a real email sender.
-        Normally this would be emailed: <a href="@emailConfirmationLink">Click here to confirm your account</a>
+        Normally this would be emailed: <a href="@emailConfirmationLink">Hesabını doğrulamak için tıkla</a>
     </p>
 }
 else
 {
-    <p role="alert">Please check your email to confirm your account.</p>
+    <p role="alert">Hesabını doğrulamak için e-postanı kontrol et.</p>
 }
 
 @code {

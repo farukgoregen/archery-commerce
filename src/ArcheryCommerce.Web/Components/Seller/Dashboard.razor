@@ -1,0 +1,76 @@
+@page "/satici"
+@rendermode InteractiveServer
+
+<PageTitle>Satıcı paneli</PageTitle>
+
+<div class="seller-head"><h1>Özet</h1><a class="btn btn-primary btn-sm" href="/satici/urunler/yeni">Yeni ürün</a></div>
+
+@if (loaded)
+{
+    <div class="kpis">
+        <div><b>@pending</b><span>Ödeme bekleyen sipariş</span></div>
+        <div><b>@toShip</b><span>Hazırlanacak / kargolanacak</span></div>
+        <div><b>@Money.Format(revenue)</b><span>Son 30 gün ödenen ciro</span></div>
+        <div><b>@catalog.Published / @catalog.Products</b><span>Yayında / toplam ürün</span></div>
+    </div>
+
+    <div class="edit-grid">
+        <section class="panel">
+            <h2>Son siparişler</h2>
+            @if (recent.Count == 0) { <p class="muted">Henüz sipariş yok.</p> }
+            else
+            {
+                <div class="tbl-wrap" style="border:0">
+                    <table class="data">
+                        <thead><tr><th>Sipariş</th><th>Müşteri</th><th>Durum</th><th class="num">Tutar</th></tr></thead>
+                        <tbody>
+                            @foreach (var o in recent)
+                            {
+                                <tr><td><a class="link" href="/satici/siparisler/@o.Id">@o.Number</a></td><td>@o.CustomerName</td><td><span class="status s@((int)o.Status)">@OrderStatusText.Label(o.Status)</span></td><td class="num">@Money.Format(o.Total)</td></tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            <p style="margin-top:12px"><a class="link" href="/satici/siparisler">Tüm siparişler</a></p>
+        </section>
+        <section class="panel">
+            <h2>Stoğu azalanlar <span class="muted" style="font-weight:400;font-size:.875rem">(3 adet ve altı)</span></h2>
+            @if (lowStock.Count == 0) { <p class="muted">Stoğu azalan ürün yok.</p> }
+            else
+            {
+                <table class="data">
+                    <tbody>
+                        @foreach (var s in lowStock)
+                        {
+                            <tr><td><a class="link" href="/satici/urunler/@s.ProductId">@s.ProductName</a><br /><small class="muted">@s.Label.Trim() · @s.Sku</small></td><td class="num"><span class="pill @(s.Stock == 0 ? "off" : "warn")">@s.Stock</span></td></tr>
+                        }
+                    </tbody>
+                </table>
+            }
+            <p class="muted" style="margin-top:12px;font-size:.875rem">@catalog.OutOfStock varyant stokta yok.</p>
+        </section>
+    </div>
+}
+else
+{
+    <p class="muted">Yükleniyor…</p>
+}
+
+@code {
+    private bool loaded;
+    private int pending, toShip;
+    private decimal revenue;
+    private (int Products, int Published, int Variants, int OutOfStock) catalog;
+    private IReadOnlyList<OrderSummary> recent = [];
+    private List<LowStockRow> lowStock = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        (pending, toShip, revenue, _) = await Use<OrderService, (int, int, decimal, int)>(s => s.GetStatsAsync());
+        catalog = await Use<CatalogAdmin, (int, int, int, int)>(s => s.GetStatsAsync());
+        recent = (await Use<OrderService, PagedResult<OrderSummary>>(s => s.ListAsync(null, null, 1, 8))).Items;
+        lowStock = await Use<CatalogAdmin, List<LowStockRow>>(s => s.GetLowStockAsync(3, 10));
+        loaded = true;
+    }
+}

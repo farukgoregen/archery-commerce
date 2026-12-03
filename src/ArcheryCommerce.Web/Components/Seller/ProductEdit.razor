@@ -1,0 +1,210 @@
+@page "/satici/urunler/yeni"
+@page "/satici/urunler/{Id:int}"
+@rendermode InteractiveServer
+@inject NavigationManager Nav
+
+<PageTitle>@(Id is null ? "Yeni ürün" : "Ürünü düzenle") · Satıcı paneli</PageTitle>
+
+<div class="seller-head">
+    <div>
+        <p><a class="link" href="/satici/urunler">← Ürünler</a></p>
+        <h1 style="margin-top:8px">@(Id is null ? "Yeni ürün" : model?.Name ?? "Ürün")</h1>
+    </div>
+    @if (Id is not null && model is not null)
+    {
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <a class="btn btn-secondary btn-sm" href="/urun/@model.Slug" target="_blank" rel="noopener">Vitrinde gör</a>
+            @if (!confirmDelete) { <button class="btn btn-danger btn-sm" type="button" @onclick="() => confirmDelete = true">Ürünü sil</button> }
+            else { <button class="btn btn-danger btn-sm" type="button" @onclick="Delete" disabled="@Busy">Silmeyi onayla</button><button class="btn btn-secondary btn-sm" type="button" @onclick="() => confirmDelete = false">Vazgeç</button> }
+        </div>
+    }
+</div>
+
+@if (notFound) { <div class="panel">Ürün bulunamadı. <a class="link" href="/satici/urunler">Listeye dön</a></div> }
+else if (model is null) { <p class="muted">Yükleniyor…</p> }
+else
+{
+    @if (confirmDelete) { <div class="alert alert-warning" role="alert" style="margin-bottom:16px">Ürün ve tüm varyantları kalıcı olarak silinir. Geçmiş siparişlerdeki ürün bilgisi etkilenmez. Yalnızca satıştan kaldırmak istiyorsan "Yayında" işaretini kaldır.</div> }
+    @if (Error is not null) { <div class="alert alert-danger" role="alert" style="margin-bottom:16px">@Error</div> }
+    @if (Notice is not null) { <div class="alert alert-success" role="status" style="margin-bottom:16px">@Notice</div> }
+
+    <EditForm Model="model" OnValidSubmit="Save">
+        <DataAnnotationsValidator />
+        <ValidationSummary class="validation-errors" />
+        <div class="edit-grid" style="margin-top:12px">
+            <div>
+                <section class="panel">
+                    <h2>Temel bilgiler</h2>
+                    <div class="form-grid">
+                        <div class="field full"><label for="n">Ürün adı</label><InputText id="n" @bind-Value="model.Name" /><ValidationMessage For="() => model.Name" /></div>
+                        <div class="field full"><label for="sub">Kısa açıklama</label><InputText id="sub" @bind-Value="model.Subtitle" /><span class="help">Ürün kartında ve sayfa başlığının altında görünür.</span></div>
+                        <div class="field full"><label for="d">Açıklama</label><InputTextArea id="d" @bind-Value="model.Description" rows="6" /></div>
+                        <div class="field">
+                            <label for="cat">Kategori</label>
+                            <InputSelect id="cat" @bind-Value="model.CategoryId">
+                                <option value="0">Seçin…</option>
+                                @foreach (var c in categories) { <option value="@c.Id">@c.Name</option> }
+                            </InputSelect>
+                            <ValidationMessage For="() => model.CategoryId" />
+                        </div>
+                        <div class="field"><label for="slug">Adres (URL)</label><InputText id="slug" @bind-Value="model.Slug" placeholder="boş bırakılırsa addan üretilir" /><span class="help">/urun/@(string.IsNullOrWhiteSpace(model.Slug) ? TurkishText.Slugify(model.Name) : model.Slug)</span><ValidationMessage For="() => model.Slug" /></div>
+                    </div>
+                </section>
+
+                <section class="panel">
+                    <h2>Varyantlar, fiyat ve stok</h2>
+                    <p class="muted" style="margin-bottom:12px;font-size:.875rem">Her satır ayrı satılan bir seçenektir. Yaylarda çekiş ağırlığı ve el yönü, kıyafette beden ve renk doldur. Kullanılmayan sütunları boş bırak.</p>
+                    <div class="tbl-wrap">
+                        <table class="data">
+                            <thead><tr><th>Stok kodu</th><th>lb</th><th>El</th><th>Beden</th><th>Renk</th><th class="num">Fiyat (₺)</th><th class="num">Stok</th><th>Satışta</th><th></th></tr></thead>
+                            <tbody>
+                                @foreach (var v in model.Variants)
+                                {
+                                    <tr>
+                                        <td style="min-width:130px"><InputText @bind-Value="v.Sku" aria-label="Stok kodu" /></td>
+                                        <td style="width:80px"><InputNumber @bind-Value="v.DrawWeightLb" aria-label="Çekiş ağırlığı" /></td>
+                                        <td style="width:90px">
+                                            <InputSelect @bind-Value="v.Hand" aria-label="El yönü"><option value="">—</option><option value="Sağ">Sağ</option><option value="Sol">Sol</option></InputSelect>
+                                        </td>
+                                        <td style="width:90px"><InputText @bind-Value="v.Size" aria-label="Beden" /></td>
+                                        <td style="min-width:110px"><InputText @bind-Value="v.Color" aria-label="Renk" /></td>
+                                        <td style="width:120px"><InputNumber @bind-Value="v.Price" aria-label="Fiyat" /></td>
+                                        <td style="width:90px"><InputNumber @bind-Value="v.Stock" aria-label="Stok" /></td>
+                                        <td style="width:70px;text-align:center"><InputCheckbox @bind-Value="v.IsActive" aria-label="Satışta" /></td>
+                                        <td><button type="button" class="link" @onclick="() => model.Variants.Remove(v)" disabled="@(model.Variants.Count == 1)">Kaldır</button></td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                    <div style="display:flex;gap:12px;margin-top:12px;flex-wrap:wrap">
+                        <button type="button" class="btn btn-secondary btn-sm" @onclick="AddVariant">Varyant ekle</button>
+                        <button type="button" class="btn btn-secondary btn-sm" @onclick="() => showGen = !showGen">Yay varyantlarını üret</button>
+                    </div>
+                    @if (showGen)
+                    {
+                        <div class="panel" style="margin:12px 0 0;background:var(--porcelain)">
+                            <p style="margin-bottom:10px;font-size:.9375rem">Çekiş ağırlıkları × el yönü kombinasyonlarını tek seferde ekler.</p>
+                            <div class="form-grid">
+                                <div class="field"><label for="g1">Çekiş ağırlıkları (virgülle)</label><input id="g1" class="input" @bind="genLbs" placeholder="30, 35, 40, 45" /></div>
+                                <div class="field"><label for="g2">Stok kodu öneki</label><input id="g2" class="input" @bind="genPrefix" placeholder="ML" /></div>
+                                <div class="field"><label for="g3">Fiyat (₺)</label><input id="g3" class="input" type="number" @bind="genPrice" /></div>
+                                <div class="field"><label for="g4">Başlangıç stoğu</label><input id="g4" class="input" type="number" @bind="genStock" /></div>
+                                <label class="consent"><input type="checkbox" @bind="genRight" /> Sağ el</label>
+                                <label class="consent"><input type="checkbox" @bind="genLeft" /> Sol el</label>
+                            </div>
+                            <button type="button" class="btn btn-secondary btn-sm" style="margin-top:12px" @onclick="Generate">Varyantları ekle</button>
+                        </div>
+                    }
+                </section>
+
+                <section class="panel">
+                    <h2>Özellikler</h2>
+                    <p class="muted" style="margin-bottom:12px;font-size:.875rem">Teknik tabloda ve filtrelerde görünür. Kategori filtrelerinde kullanılan adları aynen yaz (ör. <b>@(CategoryFilterHint)</b>).</p>
+                    @foreach (var s in model.Specs)
+                    {
+                        <div style="display:grid;grid-template-columns:1fr 1.4fr auto;gap:8px;margin-bottom:8px">
+                            <InputText class="input" @bind-Value="s.Name" placeholder="Özellik (ör. Malzeme)" aria-label="Özellik adı" />
+                            <InputText class="input" @bind-Value="s.Value" placeholder="Değer (ör. Lamine)" aria-label="Özellik değeri" />
+                            <button type="button" class="link" @onclick="() => model.Specs.Remove(s)">Kaldır</button>
+                        </div>
+                    }
+                    <button type="button" class="btn btn-secondary btn-sm" @onclick="() => model.Specs.Add(new())">Özellik ekle</button>
+                </section>
+            </div>
+
+            <div>
+                <section class="panel">
+                    <h2>Yayın</h2>
+                    <div style="display:grid;gap:12px">
+                        <label class="consent"><InputCheckbox @bind-Value="model.IsPublished" /> <span><b>Yayında</b><br /><small class="muted">İşaretli değilse vitrinde görünmez.</small></span></label>
+                        <label class="consent"><InputCheckbox @bind-Value="model.IsFeatured" /> <span><b>Ana sayfada öne çıkar</b></span></label>
+                        <label class="consent"><InputCheckbox @bind-Value="model.IsSample" /> <span><b>Örnek ürün</b><br /><small class="muted">Vitrinde "Örnek ürün" etiketi gösterilir. Gerçek ürünlerde kaldır.</small></span></label>
+                    </div>
+                    <button class="btn btn-primary btn-block" type="submit" style="margin-top:20px" disabled="@Busy">@(Busy ? "Kaydediliyor…" : "Kaydet")</button>
+                </section>
+
+                <section class="panel">
+                    <h2>Görsel</h2>
+                    <div class="main-img" style="aspect-ratio:4/5;margin-bottom:12px"><ProductArt Kind="@model.ArtKind" Color="@model.ArtColor" ImageUrl="@model.ImageUrl" Alt="@model.Name" /></div>
+                    <div style="display:grid;gap:12px">
+                        <div class="field"><label for="img">Fotoğraf adresi <span class="muted">(isteğe bağlı)</span></label><InputText id="img" @bind-Value="model.ImageUrl" placeholder="https://…" /><span class="help">Fotoğraf yükleme Medya modülüyle gelecek. Şimdilik boşsa çizim gösterilir.</span><ValidationMessage For="() => model.ImageUrl" /></div>
+                        <div class="field">
+                            <label for="kind">Çizim türü</label>
+                            <InputSelect id="kind" @bind-Value="model.ArtKind">@foreach (var k in ArtKinds.Labels) { <option value="@k.Key">@k.Value</option> }</InputSelect>
+                        </div>
+                        <div class="field"><label for="col">Çizim rengi</label><InputText id="col" type="color" @bind-Value="model.ArtColor" style="height:48px;padding:4px" /><ValidationMessage For="() => model.ArtColor" /></div>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </EditForm>
+}
+
+@code {
+    [Parameter] public int? Id { get; set; }
+    [SupplyParameterFromQuery(Name = "kaydedildi")] private int? Saved { get; set; }
+    private ProductEditModel? model;
+    private List<Category> categories = [];
+    private bool notFound, confirmDelete, showGen;
+    private string genLbs = "30, 35, 40, 45", genPrefix = "";
+    private decimal genPrice;
+    private int genStock = 5;
+    private bool genRight = true, genLeft = true;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        categories = await Use<CatalogAdmin, List<Category>>(s => s.ListCategoriesAsync());
+        if (Id is { } id)
+        {
+            model = await Use<CatalogAdmin, ProductEditModel?>(s => s.GetProductAsync(id));
+            notFound = model is null;
+            if (Saved == 1) Notice = "Ürün oluşturuldu.";
+        }
+        else
+        {
+            model = new ProductEditModel { IsSample = false, CategoryId = categories.FirstOrDefault()?.Id ?? 0 };
+        }
+    }
+
+    private string CategoryFilterHint => categories.FirstOrDefault(c => c.Id == model?.CategoryId)?.FilterKeys is { Length: > 0 } k ? k.Replace(",", ", ") : "Malzeme";
+
+    private void AddVariant() => model!.Variants.Add(new ProductEditModel.VariantRow { Price = model.Variants.LastOrDefault()?.Price ?? 0 });
+
+    private void Generate()
+    {
+        var hands = new List<string>();
+        if (genRight) hands.Add("Sağ");
+        if (genLeft) hands.Add("Sol");
+        if (hands.Count == 0) hands.Add("");
+        var auto = TurkishText.Slugify(model!.Name).ToUpperInvariant().Replace("-", "");
+        var prefix = !string.IsNullOrWhiteSpace(genPrefix) ? genPrefix.Trim().ToUpperInvariant() : auto.Length == 0 ? "URN" : auto[..Math.Min(4, auto.Length)];
+        var lbs = genLbs.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Select(x => int.TryParse(x, out var n) ? n : 0).Where(n => n > 0).Distinct();
+        // boş tek satırı yeni üretilenlerle değiştir
+        if (model!.Variants.Count == 1 && string.IsNullOrWhiteSpace(model.Variants[0].Sku)) model.Variants.Clear();
+        foreach (var lb in lbs)
+            foreach (var h in hands)
+            {
+                var sku = $"{prefix}-{lb}" + (h == "" ? "" : h == "Sağ" ? "-R" : "-L");
+                if (model.Variants.Any(v => v.Sku == sku)) continue;
+                model.Variants.Add(new ProductEditModel.VariantRow { Sku = sku, DrawWeightLb = lb, Hand = h == "" ? null : h, Price = genPrice, Stock = genStock });
+            }
+        showGen = false;
+    }
+
+    private Task Save() => Guard(async () =>
+    {
+        var r = await Use<CatalogAdmin, Result<int>>(s => s.SaveProductAsync(model!));
+        if (!r.Succeeded) { Error = r.Error; return; }
+        if (Id is null) { Nav.NavigateTo($"/satici/urunler/{r.Value}?kaydedildi=1"); return; }
+        model = await Use<CatalogAdmin, ProductEditModel?>(s => s.GetProductAsync(r.Value));
+        Notice = "Ürün kaydedildi.";
+    });
+
+    private Task Delete() => Guard(async () =>
+    {
+        var r = await Use<CatalogAdmin, Result>(s => s.DeleteProductAsync(Id!.Value));
+        if (!r.Succeeded) { Error = r.Error; return; }
+        Nav.NavigateTo("/satici/urunler");
+    });
+}

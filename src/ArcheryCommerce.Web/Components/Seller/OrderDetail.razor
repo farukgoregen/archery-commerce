@@ -1,0 +1,117 @@
+@page "/satici/siparisler/{Id:int}"
+@rendermode InteractiveServer
+
+<PageTitle>Sipariş · Satıcı paneli</PageTitle>
+
+@if (order is null)
+{
+    <p class="muted">@(loaded ? "Sipariş bulunamadı." : "Yükleniyor…")</p>
+}
+else
+{
+    <div class="seller-head">
+        <div>
+            <p><a class="link" href="/satici/siparisler">← Siparişler</a></p>
+            <h1 style="margin-top:8px">@order.Number</h1>
+        </div>
+        <span class="status s@((int)order.Status)" style="font-size:.9375rem">@OrderStatusText.Label(order.Status)</span>
+    </div>
+
+    @if (Error is not null) { <div class="alert alert-danger" role="alert" style="margin-bottom:12px">@Error</div> }
+    @if (Notice is not null) { <div class="alert alert-success" role="status" style="margin-bottom:12px">@Notice</div> }
+
+    <div class="edit-grid">
+        <div>
+            <section class="panel">
+                <h2>Ürünler</h2>
+                <table class="data">
+                    <thead><tr><th>Ürün</th><th>Stok kodu</th><th class="num">Adet</th><th class="num">Birim</th><th class="num">Tutar</th></tr></thead>
+                    <tbody>
+                        @foreach (var l in order.Lines)
+                        {
+                            <tr><td>@l.ProductName<br /><small class="muted">@l.VariantLabel</small></td><td>@l.Sku</td><td class="num">@l.Quantity</td><td class="num">@Money.Format(l.UnitPrice)</td><td class="num">@Money.Format(l.LineTotal)</td></tr>
+                        }
+                    </tbody>
+                    <tfoot>
+                        <tr><td colspan="4" class="num">Ara toplam</td><td class="num">@Money.Format(order.Subtotal)</td></tr>
+                        <tr><td colspan="4" class="num">Kargo</td><td class="num">@Money.Format(order.ShippingFee)</td></tr>
+                        <tr><td colspan="4" class="num"><b>Toplam</b></td><td class="num"><b>@Money.Format(order.Total)</b></td></tr>
+                    </tfoot>
+                </table>
+            </section>
+            <section class="panel">
+                <h2>Durum geçmişi</h2>
+                <ul style="margin:0;padding-left:18px;display:grid;gap:6px">
+                    <li>@order.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm") — Sipariş oluşturuldu (@OrderStatusText.Label(OrderStatus.PendingPayment))</li>
+                    @foreach (var h in order.History.OrderBy(h => h.ChangedAt))
+                    {
+                        <li>@h.ChangedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm") — @OrderStatusText.Label(h.From) → <b>@OrderStatusText.Label(h.To)</b> <span class="muted">(@h.ChangedBy)</span></li>
+                    }
+                </ul>
+            </section>
+        </div>
+        <div>
+            <section class="panel">
+                <h2>Durumu değiştir</h2>
+                @if (next.Count == 0) { <p class="muted">Bu sipariş için başka durum yok.</p> }
+                else
+                {
+                    <div style="display:grid;gap:12px">
+                        @if (next.Contains(OrderStatus.Shipped))
+                        {
+                            <div class="field"><label for="tn">Kargo takip numarası</label><input id="tn" class="input" @bind="tracking" /></div>
+                        }
+                        @foreach (var s in next)
+                        {
+                            if (s == OrderStatus.Cancelled)
+                            {
+                                if (!confirmCancel) { <button class="btn btn-danger btn-sm" type="button" @onclick="() => confirmCancel = true">Siparişi iptal et</button> }
+                                else { <div class="alert alert-warning">İptal edilince ürünler stoğa geri eklenir.</div><button class="btn btn-danger btn-sm" type="button" disabled="@Busy" @onclick="() => Change(s)">İptali onayla</button> }
+                            }
+                            else
+                            {
+                                <button class="btn btn-primary btn-sm" type="button" disabled="@Busy" @onclick="() => Change(s)">"@OrderStatusText.Label(s)" olarak işaretle</button>
+                            }
+                        }
+                        @if (order.Status == OrderStatus.PendingPayment) { <p class="muted" style="font-size:.8125rem">Ödeme entegrasyonu gelene kadar ödemeyi aldıktan sonra "Ödendi" olarak işaretle.</p> }
+                    </div>
+                }
+            </section>
+            <section class="panel">
+                <h2>Müşteri ve teslimat</h2>
+                <p>@order.Address.FullName<br />@order.Address.Phone<br />@order.Email</p>
+                <p style="margin-top:10px">@order.Address.Line1<br />@order.Address.District / @order.Address.City @order.Address.PostalCode</p>
+                @if (!string.IsNullOrWhiteSpace(order.CustomerNote)) { <p style="margin-top:10px"><b>Not:</b> @order.CustomerNote</p> }
+                @if (!string.IsNullOrWhiteSpace(order.TrackingNumber)) { <p style="margin-top:10px"><b>Takip no:</b> @order.TrackingNumber</p> }
+                <p class="muted" style="margin-top:10px;font-size:.8125rem">@(order.UserId is null ? "Misafir sipariş" : "Üye sipariş") · Sözleşme onayı @order.TermsAcceptedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm") (@order.TermsVersion)</p>
+            </section>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public int Id { get; set; }
+    [CascadingParameter] private Task<AuthenticationState> AuthState { get; set; } = default!;
+    private Order? order;
+    private bool loaded, confirmCancel;
+    private string? tracking;
+    private IReadOnlyList<OrderStatus> next = [];
+
+    protected override Task OnParametersSetAsync() => Load();
+
+    private async Task Load()
+    {
+        order = await Use<OrderService, Order?>(s => s.GetAsync(Id));
+        next = order is null ? [] : OrderStatusText.NextOptions(order.Status);
+        loaded = true; confirmCancel = false;
+    }
+
+    private Task Change(OrderStatus to) => Guard(async () =>
+    {
+        var who = (await AuthState).User.Identity?.Name ?? "satıcı";
+        var r = await Use<OrderService, Result>(s => s.ChangeStatusAsync(Id, to, who, tracking));
+        if (!r.Succeeded) { Error = r.Error; return; }
+        await Load();
+        Notice = $"Sipariş \"{OrderStatusText.Label(to)}\" olarak güncellendi.";
+    });
+}

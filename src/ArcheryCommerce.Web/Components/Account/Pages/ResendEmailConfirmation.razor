@@ -1,4 +1,4 @@
-﻿@page "/Account/ResendEmailConfirmation"
+@page "/Account/ResendEmailConfirmation"
 
 @using System.ComponentModel.DataAnnotations
 @using System.Text
@@ -12,10 +12,10 @@
 @inject NavigationManager NavigationManager
 @inject IdentityRedirectManager RedirectManager
 
-<PageTitle>Resend email confirmation</PageTitle>
+<PageTitle>Doğrulama e-postasını yeniden gönder</PageTitle>
 
-<h1>Resend email confirmation</h1>
-<h2>Enter your email.</h2>
+<h1>Doğrulama e-postasını yeniden gönder</h1>
+<h2>E-posta adresini yaz</h2>
 <hr />
 <StatusMessage Message="@message" />
 <div class="row">
@@ -26,8 +26,8 @@
                 <ValidationSummary class="text-danger" />
             </div>
             <div class="form-floating mb-3">
-                <InputText @bind-Value="Input.Email" id="Input.Email" class="form-control" aria-required="true" placeholder="name@example.com" />
-                <label for="Input.Email" class="form-label">Email</label>
+                <InputText @bind-Value="Input.Email" id="Input.Email" class="form-control" aria-required="true" placeholder="ornek@eposta.com" />
+                <label for="Input.Email" class="form-label">E-posta</label>
                 <ValidationMessage For="() => Input.Email" class="text-danger" />
             </div>
             <button type="submit" class="w-100 btn btn-lg btn-primary">Resend</button>
@@ -74,8 +74,8 @@
 
     private sealed class InputModel
     {
-        [Required]
-        [EmailAddress]
+        [Required(ErrorMessage = "Bu alan gerekli.")]
+        [EmailAddress(ErrorMessage = "Geçerli bir e-posta adresi yaz.")]
         public string Email { get; set; } = "";
     }
 }

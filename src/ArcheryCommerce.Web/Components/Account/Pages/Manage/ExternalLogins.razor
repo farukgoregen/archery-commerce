@@ -1,4 +1,4 @@
-﻿@page "/Account/Manage/ExternalLogins"
+@page "/Account/Manage/ExternalLogins"
 
 @using Microsoft.AspNetCore.Authentication
 @using Microsoft.AspNetCore.Identity
@@ -165,7 +165,7 @@
         }
         else
         {
-            IdentityStatusMessage = "Error: The external login was not added. External logins can only be associated with one account.";
+            IdentityStatusMessage = "Error: The external login was not added. Harici girişler can only be associated with one account.";
             RedirectManager.RedirectToCurrentPage();
         }
     }

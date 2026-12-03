@@ -21,6 +21,9 @@ public static class ModuleRegistration
         services.AddDbContext<OrderingDbContext>(o => o.UseNpgsql(cs, n => n.MigrationsHistoryTable("__ef_migrations", OrderingDbContext.Schema)), ServiceLifetime.Transient, ServiceLifetime.Singleton);
         services.AddDbContext<CustomersDbContext>(o => o.UseNpgsql(cs, n => n.MigrationsHistoryTable("__ef_migrations", CustomersDbContext.Schema)), ServiceLifetime.Transient, ServiceLifetime.Singleton);
 
+        // Identity şema sürümü veritabanı modelini belirler (geçiş anahtarı tabloları); migration'larla aynı olmalı.
+        services.Configure<Microsoft.AspNetCore.Identity.IdentityOptions>(o => o.Stores.SchemaVersion = Microsoft.AspNetCore.Identity.IdentitySchemaVersions.Version3);
+
         services.AddSingleton(TimeProvider.System);
         services.Configure<ShippingOptions>(config.GetSection("Shipping"));
 

@@ -14,7 +14,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <InternalsVisibleTo Include="ArcheryCommerce.UnitTests" />
+    <InternalsVisibleTo Include="ArcheryCommerce.Tests" />
   </ItemGroup>
 
 </Project>

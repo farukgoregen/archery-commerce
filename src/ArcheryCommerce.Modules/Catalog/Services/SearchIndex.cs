@@ -62,10 +62,12 @@ public static class SearchIndex
         return new ParsedQuery(terms, lb);
     }
 
-    // Basit Türkçe ek budama: "yayi", "yaylari", "oklar" → "yay", "ok". Kökü 2 harften kısaltmaz.
-    private static string Stem(string t)
+    // Basit Türkçe ek budama: "yayi", "yaylari", "oklar", "tirkesi" → "yay", "ok", "tirkes". Kökü 2 harften kısaltmaz.
+    // "-si/-yi" kaynaştırmalı ekler bilinçli olarak yok: "yayı"yı "ya"ya, "tirkeşi"ni "tirke"ye indirgiyordu.
+    // Kalan tek "i" düşse bile arama ILIKE '%terim%' ile yapıldığı için kök yine eşleşir.
+    internal static string Stem(string t)
     {
-        string[] suffixes = ["lari", "leri", "lar", "ler", "si", "yi", "i"];
+        string[] suffixes = ["lari", "leri", "lar", "ler", "i"];
         foreach (var s in suffixes)
             if (t.Length - s.Length >= 2 && t.EndsWith(s, StringComparison.Ordinal))
                 return t[..^s.Length];

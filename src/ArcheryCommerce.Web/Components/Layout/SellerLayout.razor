@@ -13,7 +13,7 @@
         <div class="bottom">
             <a href="/" style="color:var(--porcelain)">Mağazayı görüntüle</a>
             <AuthorizeView><span>@context.User.Identity?.Name</span></AuthorizeView>
-            <form action="Account/Logout" method="post">
+            <form action="/Account/Logout" method="post">
                 <AntiforgeryToken />
                 <input type="hidden" name="ReturnUrl" value="/" />
                 <button class="link" type="submit" style="color:var(--mist)">Çıkış yap</button>

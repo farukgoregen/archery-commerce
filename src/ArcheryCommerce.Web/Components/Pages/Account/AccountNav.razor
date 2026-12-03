@@ -4,7 +4,7 @@
     <a href="/hesap" class="@Active("hesap")">Siparişlerim</a>
     <a href="/hesap/adresler" class="@Active("hesap/adresler")">Adreslerim</a>
     <a href="/Account/Manage">Hesap ayarları ve şifre</a>
-    <form action="Account/Logout" method="post">
+    <form action="/Account/Logout" method="post">
         <AntiforgeryToken />
         <input type="hidden" name="ReturnUrl" value="/" />
         <button type="submit" class="link" style="padding:10px 12px;font-weight:500">Çıkış yap</button>

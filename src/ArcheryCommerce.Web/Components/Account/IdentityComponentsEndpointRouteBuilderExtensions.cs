@@ -44,10 +44,13 @@ internal static class IdentityComponentsEndpointRouteBuilderExtensions
         accountGroup.MapPost("/Logout", async (
             ClaimsPrincipal user,
             [FromServices] SignInManager<ApplicationUser> signInManager,
-            [FromForm] string returnUrl) =>
+            [FromForm] string? returnUrl) =>
         {
             await signInManager.SignOutAsync();
-            return TypedResults.LocalRedirect($"~/{returnUrl}");
+            // "/" veya "/hesap" gibi değerler "~//" üretip yerel olmayan adres sayılıyordu; baştaki eğik çizgiler atılır.
+            // "//site.com" gibi dış adresler de böylece yerel yola dönüşür (açık yönlendirme yok).
+            var path = (returnUrl ?? "").TrimStart('/', '\\');
+            return TypedResults.LocalRedirect($"~/{path}");
         });
 
         accountGroup.MapPost("/PasskeyCreationOptions", [RequireAntiforgeryToken] async (

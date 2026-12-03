@@ -21,8 +21,8 @@ Gereksinimler: .NET SDK 11.0.100 (`global.json`), Docker Desktop.
    dotnet user-secrets set "Seed:AdminEmail" "satici@archerycommerce.test" --project src/ArcheryCommerce.Web
    dotnet user-secrets set "Seed:AdminPassword" "<en-az-10-karakter>" --project src/ArcheryCommerce.Web
    ```
-2. Veritabanı: `scripts/db-up.ps1` (PostgreSQL 17, 127.0.0.1:5433).
-3. Uygulama: `dotnet run --project src/ArcheryCommerce.Web --launch-profile http` → http://localhost:5225. Geliştirmede migration'lar ve örnek katalog otomatik yüklenir.
+2. **Başlatma (tek adım):** kökteki `start.cmd`'ye çift tıkla veya `.\scripts\start.ps1` çalıştır. Docker Desktop kapalıysa açar, PostgreSQL'i başlatır (127.0.0.1:5433), siteyi çalıştırır ve hazır olunca http://localhost:5225 adresini tarayıcıda açar. Durdurmak: pencerede Ctrl+C. Tarayıcısız: `.\scripts\start.ps1 -NoBrowser`.
+3. Elle: `scripts/db-up.ps1`, ardından `dotnet run --project src/ArcheryCommerce.Web --launch-profile http`. Geliştirmede migration'lar ve örnek katalog otomatik yüklenir.
 4. Testler: `dotnet test` (entegrasyon testleri aynı PostgreSQL'de geçici bir veritabanı açıp siler; bağlantı yoksa "atlandı" görünür).
 
 | Alan | Adres |

@@ -16,20 +16,20 @@ public static class ModuleRegistration
         var cs = config.GetConnectionString("DefaultConnection")
             ?? throw new InvalidOperationException("ConnectionStrings:DefaultConnection tanımlı değil. Geliştirmede user-secrets kullanın (README).");
 
-        services.AddDbContext<CatalogDbContext>(o => o.UseNpgsql(cs, n => n.MigrationsHistoryTable("__ef_migrations", CatalogDbContext.Schema)));
-        services.AddDbContext<CartDbContext>(o => o.UseNpgsql(cs, n => n.MigrationsHistoryTable("__ef_migrations", CartDbContext.Schema)));
-        services.AddDbContext<OrderingDbContext>(o => o.UseNpgsql(cs, n => n.MigrationsHistoryTable("__ef_migrations", OrderingDbContext.Schema)));
-        services.AddDbContext<CustomersDbContext>(o => o.UseNpgsql(cs, n => n.MigrationsHistoryTable("__ef_migrations", CustomersDbContext.Schema)));
+        services.AddDbContext<CatalogDbContext>(o => o.UseNpgsql(cs, n => n.MigrationsHistoryTable("__ef_migrations", CatalogDbContext.Schema)), ServiceLifetime.Transient, ServiceLifetime.Singleton);
+        services.AddDbContext<CartDbContext>(o => o.UseNpgsql(cs, n => n.MigrationsHistoryTable("__ef_migrations", CartDbContext.Schema)), ServiceLifetime.Transient, ServiceLifetime.Singleton);
+        services.AddDbContext<OrderingDbContext>(o => o.UseNpgsql(cs, n => n.MigrationsHistoryTable("__ef_migrations", OrderingDbContext.Schema)), ServiceLifetime.Transient, ServiceLifetime.Singleton);
+        services.AddDbContext<CustomersDbContext>(o => o.UseNpgsql(cs, n => n.MigrationsHistoryTable("__ef_migrations", CustomersDbContext.Schema)), ServiceLifetime.Transient, ServiceLifetime.Singleton);
 
         services.AddSingleton(TimeProvider.System);
         services.Configure<ShippingOptions>(config.GetSection("Shipping"));
 
-        services.AddScoped<CatalogQueries>();
-        services.AddScoped<CatalogAdmin>();
-        services.AddScoped<ICatalogApi, CatalogApi>();
-        services.AddScoped<ICartService, CartService>();
-        services.AddScoped<OrderService>();
-        services.AddScoped<CustomerService>();
+        services.AddTransient<CatalogQueries>();
+        services.AddTransient<CatalogAdmin>();
+        services.AddTransient<ICatalogApi, CatalogApi>();
+        services.AddTransient<ICartService, CartService>();
+        services.AddTransient<OrderService>();
+        services.AddTransient<CustomerService>();
         return services;
     }
 }

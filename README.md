@@ -7,8 +7,30 @@ Konumlandırma: **Specialty Commerce + Premium Brand + Interactive Product Exper
 
 ## Durum
 
-**Phase 0: Araştırma ve Keşif.** Henüz uygulama kodu yok. Mimari kararlar onaylanmadan scaffold yapılmayacak.
+**Commerce MVP (çalışıyor, ödemesiz).** Vitrin, sepet, sipariş, müşteri hesabı ve satıcı paneli kodlandı. Ödeme entegrasyonu, 3D ve marka adı sonraki fazlarda. Mimari kararlar: ADR-0001…0006.
 Güncel durum için [docs/PROGRESS.md](docs/PROGRESS.md), kararlar için [docs/DECISIONS-LOG.md](docs/DECISIONS-LOG.md) dosyasına bakın.
+
+## Geliştirme
+
+Gereksinimler: .NET SDK 11.0.100 (`global.json`), Docker Desktop.
+
+1. Secret'lar repoda değil, Web projesinin user-secrets'ında durur (ilk kurulumda bir kez):
+   ```powershell
+   dotnet user-secrets set "Dev:PostgresPassword" "<güçlü-şifre>" --project src/ArcheryCommerce.Web
+   dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Host=127.0.0.1;Port=5433;Database=archerycommerce;Username=archery;Password=<aynı-şifre>" --project src/ArcheryCommerce.Web
+   dotnet user-secrets set "Seed:AdminEmail" "satici@archerycommerce.test" --project src/ArcheryCommerce.Web
+   dotnet user-secrets set "Seed:AdminPassword" "<en-az-10-karakter>" --project src/ArcheryCommerce.Web
+   ```
+2. **Başlatma (tek adım):** kökteki `start.cmd`'ye çift tıkla veya `.\scripts\start.ps1` çalıştır. Docker Desktop kapalıysa açar, PostgreSQL'i başlatır (127.0.0.1:5433), siteyi çalıştırır ve hazır olunca http://localhost:5225 adresini tarayıcıda açar. Durdurmak: pencerede Ctrl+C. Tarayıcısız: `.\scripts\start.ps1 -NoBrowser`.
+3. Elle: `scripts/db-up.ps1`, ardından `dotnet run --project src/ArcheryCommerce.Web --launch-profile http`. Geliştirmede migration'lar ve örnek katalog otomatik yüklenir.
+4. Testler: `dotnet test` (entegrasyon testleri aynı PostgreSQL'de geçici bir veritabanı açıp siler; bağlantı yoksa "atlandı" görünür).
+
+| Alan | Adres |
+|---|---|
+| Vitrin | `/`, `/kategori/{slug}`, `/urun/{slug}`, `/ara?q=`, `/yay-secim-sihirbazi` |
+| Sepet ve sipariş | `/sepet`, `/odeme`, `/siparis-takip` |
+| Müşteri | `/Account/Login`, `/Account/Register`, `/hesap`, `/hesap/adresler` |
+| Satıcı paneli | `/satici` (Admin rolü; üretimde iki adımlı doğrulama zorunlu) |
 
 ## Doküman haritası
 

@@ -1,7 +1,7 @@
 # İlerleme Durumu
 
 ## Şu anki faz
-**Phase 0: Araştırma ve Keşif**: v0.1 tamamlandı (2026-11-29). **Kapı 0 incelemesi bekleniyor.**
+**Commerce MVP (ödemesiz)**: çalışıyor, 32/32 test geçti (2026-12-03). Phase 0 araştırması 2026-11-29'da tamamlandı.
 
 ## Tamamlananlar (2026-11-29)
 - Proje çalışma alanı: `Desktop/ArcheryCommerce`, git, `eleven/2026-11-29-phase0-arastirma` dalı, private GitHub repo `farukgoregen/archery-commerce`.
@@ -10,8 +10,35 @@
 - Paralel araştırma (4 subagent): Google/SEO/UX (SEO-01…30, UX-01…40), mevzuat ve ödeme (COMP-xx), teknoloji ve mimari, sektör ve marka.
 - Sentez: DECISIONS-LOG, PRD v0.1, ROADMAP v0.1, architecture v0.1, security v0.1, performance-budget v0.1, design-exploration-plan v0.1.
 
+## Phase 2 başladı (2026-11-29)
+- Kullanıcı Konsept 1 "Performans"ı seçti; marka adı sonraya bırakıldı (çalışma adı BOZOK).
+- Tıklanabilir site prototipi: `design/prototypes/konsept-1-performans.html` (dal `eleven/2026-11-29-konsept1-prototip`). İçerik: ana sayfa, PLP (çalışan facet filtreleri, URL'de durum), PDP (lb/el yönü, GPP hesabı, 3D incele yer tutucusu, mobil sticky bar), sepet çekmecesi, Türkçe karakter toleranslı arama + öneriler, yay seçim sihirbazı, tasarım sistemi sayfası. Tüm ürün ve fiyatlar örnek.
+- Doğrulama: script `node --check` ile söz dizimi kontrolünden geçti. Tarayıcıda görsel kontrol yapılmadı (artifact claude.ai oturumu istiyor).
+
+## Commerce MVP kodlaması başladı (2026-12-02), dal `eleven/2026-12-02-commerce-mvp`
+Kullanıcı talimatı: marka adını boşver, Konsept 1'e göre siteyi kodla; 3D ve ödeme sonra. Ürün listesi, satıcı paneli ve müşteri kısmı yapılacak.
+- ADR-0001…0006 kabul edildi (`architecture/decisions/`). .NET 11 SDK (11.0.100) kuruldu. PostgreSQL 17 Docker'da (127.0.0.1:5433), şifreler user-secrets'ta (repoda değil). Başlatmak için: `scripts/db-up.ps1`.
+- Docker Desktop açılış hatası: `%LOCALAPPDATA%\Docker\run` içindeki bozuk socket dosyaları. Klasör `run.stale-…` olarak yeniden adlandırıldı (silinemedi; istenirse yeniden başlatma sonrası silinebilir).
+- **Bitti, derleniyor:** Modules (Catalog: domain, facet'li listeleme, Türkçe toleranslı arama, satıcı servisleri; Cart; Ordering: sipariş, stok rezervasyonu, durum geçişleri; Customers: Identity + adresler), 4 migration, geliştirme seed'i (örnek katalog + satıcı hesabı), Program.cs, güvenlik başlıkları, Konsept 1 CSS'i, layout, ana sayfa, kategori (filtre/sıralama/sayfalama), ürün detayı (varyant seçimi, GPP, JSON-LD), arama + öneri API'si, sepet, sipariş verme (ödemesiz, "Ödeme bekleniyor"), sipariş onayı (imzalı bağlantı), misafir sipariş takibi.
+- (2026-12-02 akşamı itibarıyla henüz çalıştırılmamıştı; 2026-12-03'te çalıştırıldı, aşağıya bakın.)
+
+## MVP çalışır hale geldi (2026-12-03)
+- Uygulama çalıştırıldı; migration'lar ve seed (7 kategori, 19 örnek ürün, satıcı hesabı) çalıştı.
+- **Tarayıcıda doğrulandı:** ana sayfa; kategori filtreleri ("26–35 lb" + "Sol" → 6 ürün, sayaçlar doğru); ürün sayfasında varyant seçimi ve sepete ekleme; sepet; ödeme formu doğrulaması (Türkçe hatalar, veri korunuyor); sipariş `AC-2026-000001` (veritabanında stok 8 → 7); satıcı girişi, özet, sipariş durumunu "Ödendi" yapma (geçmişiyle); ürün düzenleme kaydı; mobil ürün sayfası ve sabit satın alma çubuğu; yay seçim sihirbazı.
+- Eklenenler: müşteri hesabı (`/hesap`, sipariş detayı, adresler), satıcı paneli (`/satici`: özet, ürünler + yay varyant üretici, kategoriler, siparişler, müşteriler), yay seçim sihirbazı, Identity sayfaları Türkçe ve Konsept 1 stilinde, yeniden bağlanma uyarısı Türkçe.
+- Düzeltmeler: DbContext'ler transient (statik SSR'de layout ve sayfa eşzamanlı sorgu yapıyordu); stemmer "yayı"yı "ya"ya indirgiyordu; Identity şema sürümü `ModuleRegistration`'a taşındı.
+- **Testler: 32/32 geçti** (`dotnet test`; unit + gerçek PostgreSQL'de entegrasyon: eşzamanlı son stok rezervasyonu, sunucu tarafı fiyat, iptalde stok iadesi, stok yetersizken siparişin reddi, misafir sipariş sorgusunda e-posta eşleşmesi).
+- Satıcı girişi: `satici@archerycommerce.test`, şifre user-secrets'ta (`dotnet user-secrets list --project src/ArcheryCommerce.Web`).
+
+## Sıradaki adımlar
+1. Ödeme entegrasyonu (iyzico/PayTR; sağlayıcının ürün kategorisini kabul ettiği teyit edildikten sonra).
+2. Fontları self-host et (Google Fonts → KVKK); ödeme onay kutusunun erişilebilir adını düzelt ("True" okunuyor).
+3. Yasal metinler (mesafeli satış, ön bilgilendirme, KVKK) hukukçu onayıyla; şu an sözleşme sürümü `taslak-2026-12`.
+4. E-posta bildirimleri (sipariş onayı, durum değişikliği), ürün görselleri yükleme.
+5. 3D inceleme (dekoratif) ve marka adı.
+
 ## Devam eden
-- Yok (kullanıcı incelemesi bekleniyor).
+- Kullanıcının prototip geri bildirimi bekleniyor.
 
 ## Açık problemler / riskler
 1. Ödeme sağlayıcılarının okçuluk ürünlerini kabul edip etmediği yazılı olarak teyit edilmedi (bkz. market-and-compliance.md).

@@ -1,0 +1,82 @@
+@page "/yay-secim-sihirbazi"
+
+<PageTitle>Yay seçim sihirbazı</PageTitle>
+<HeadContent><meta name="description" content="Üç soruda sana uygun geleneksel yay çekiş ağırlığını bul." /></HeadContent>
+
+<div class="inner">
+    <nav class="crumbs" aria-label="Konum"><ol><li><a href="/">Ana sayfa</a></li><li aria-current="page">Yay seçim sihirbazı</li></ol></nav>
+    <h1 class="h-page">Sana uygun yay</h1>
+    <p class="muted" style="margin-top:12px;max-width:60ch">Üç soruyu yanıtla, sana bir çekiş ağırlığı aralığı ve filtrelenmiş yay listesi önerelim. Öneri genel kaynaklara dayanır; antrenörünün tavsiyesi her zaman önce gelir.</p>
+
+    <form method="get" action="/yay-secim-sihirbazi" style="display:grid;gap:28px;max-width:760px;padding-block:28px 8px">
+        <fieldset style="border:0;padding:0;margin:0;display:grid;gap:10px">
+            <legend class="h-sec" style="font-size:1.375rem;margin-bottom:10px">Ne kadar süredir ok atıyorsun?</legend>
+            <div class="seg">
+                @foreach (var (v, t) in new[] { ("ilk", "İlk yayım olacak"), ("orta", "1–2 yıldır"), ("ileri", "Yarışıyorum") })
+                {
+                    <label><input type="radio" name="deneyim" value="@v" checked="@(Exp == v)" required /><span>@t</span></label>
+                }
+            </div>
+        </fieldset>
+        <fieldset style="border:0;padding:0;margin:0;display:grid;gap:10px">
+            <legend class="h-sec" style="font-size:1.375rem;margin-bottom:10px">Nerede atacaksın?</legend>
+            <div class="seg">
+                @foreach (var (v, t) in new[] { ("puta", "Hedefe (puta)"), ("atli", "At üstünden"), ("menzil", "Uzağa (menzil)") })
+                {
+                    <label><input type="radio" name="disiplin" value="@v" checked="@(Disc == v)" required /><span>@t</span></label>
+                }
+            </div>
+        </fieldset>
+        <fieldset style="border:0;padding:0;margin:0;display:grid;gap:10px">
+            <legend class="h-sec" style="font-size:1.375rem;margin-bottom:10px">Kirişi hangi elinle çekiyorsun?</legend>
+            <div class="seg">
+                @foreach (var (v, t) in new[] { ("Sağ", "Sağ elimle"), ("Sol", "Sol elimle") })
+                {
+                    <label><input type="radio" name="el" value="@v" checked="@(Hand == v)" required /><span>@t</span></label>
+                }
+            </div>
+        </fieldset>
+        <div><button class="btn btn-primary" type="submit">Önerimi göster</button></div>
+    </form>
+
+    @if (Result is { } r)
+    {
+        <section class="dark" style="padding:28px;max-width:760px;display:grid;gap:12px;margin-top:12px" aria-live="polite">
+            <span class="muted">Önerilen çekiş ağırlığı</span>
+            <div class="display" style="font-size:4.5rem">@r.Range lb</div>
+            <p style="color:var(--mist);max-width:56ch">@r.Advice</p>
+            <div><a class="btn btn-primary" href="@r.Url">Uygun yayları göster</a></div>
+        </section>
+    }
+</div>
+
+@code {
+    [SupplyParameterFromQuery(Name = "deneyim")] private string? Exp { get; set; }
+    [SupplyParameterFromQuery(Name = "disiplin")] private string? Disc { get; set; }
+    [SupplyParameterFromQuery(Name = "el")] private string? Hand { get; set; }
+
+    private sealed record Recommendation(string Range, string Advice, string Url);
+
+    private Recommendation? Result
+    {
+        get
+        {
+            if (Exp is null || Disc is null || Hand is not ("Sağ" or "Sol")) return null;
+            var (range, f1, f2) = Exp switch
+            {
+                "ilk" => ("20–35", "0-25", "26-35"),
+                "orta" => ("30–45", "26-35", "36-45"),
+                "ileri" => ("35–55", "36-45", "46-999"),
+                _ => ((string?)null, "", ""),
+            };
+            if (range is null) return null;
+            var q = new List<string> { $"lb={f1}", $"lb={f2}", $"el={Uri.EscapeDataString(Hand)}" };
+            if (Disc == "atli") { q.Add("stil=Macar"); q.Add($"stil={Uri.EscapeDataString("Moğol")}"); }
+            if (Disc == "menzil") q.Add("malzeme=Karbon");
+            var advice = (Exp == "ilk" ? "Formunu oturtana kadar hafif bir yayla başla; çok ağır bir yay tekniği bozar." : "Bu aralık, düzenli antrenman yapan okçular için genel bir başlangıç noktası.")
+                         + (Disc == "atli" ? " Atlı atışta daha kısa ve hafif yaylar tercih edilir." : "")
+                         + " Çekiş ağırlıkları 28\" çekiş boyunda ölçülür; çekiş boyun kısaysa yay daha hafif hissettirir.";
+            return new Recommendation(range, advice, "/kategori/yaylar?" + string.Join("&", q));
+        }
+    }
+}

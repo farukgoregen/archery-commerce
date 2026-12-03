@@ -1,0 +1,143 @@
+using ArcheryCommerce.Cart;
+using ArcheryCommerce.Catalog.Data;
+using ArcheryCommerce.Catalog.Domain;
+using ArcheryCommerce.Catalog.Services;
+using ArcheryCommerce.Customers;
+using ArcheryCommerce.Ordering;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+
+namespace ArcheryCommerce;
+
+/// <summary>Migration'ları uygular; geliştirmede örnek katalog ve satıcı hesabını oluşturur.</summary>
+public static class DatabaseSetup
+{
+    public static async Task MigrateAsync(IServiceProvider root, CancellationToken ct = default)
+    {
+        using var scope = root.CreateScope();
+        var sp = scope.ServiceProvider;
+        await sp.GetRequiredService<CustomersDbContext>().Database.MigrateAsync(ct);
+        await sp.GetRequiredService<CatalogDbContext>().Database.MigrateAsync(ct);
+        await sp.GetRequiredService<CartDbContext>().Database.MigrateAsync(ct);
+        await sp.GetRequiredService<OrderingDbContext>().Database.MigrateAsync(ct);
+    }
+
+    public static async Task SeedDevelopmentAsync(IServiceProvider root, IConfiguration config, CancellationToken ct = default)
+    {
+        using var scope = root.CreateScope();
+        var sp = scope.ServiceProvider;
+        var log = sp.GetRequiredService<ILoggerFactory>().CreateLogger("Seed");
+
+        var roles = sp.GetRequiredService<RoleManager<IdentityRole>>();
+        if (!await roles.RoleExistsAsync(Roles.Admin)) await roles.CreateAsync(new IdentityRole(Roles.Admin));
+
+        var email = config["Seed:AdminEmail"];
+        var password = config["Seed:AdminPassword"];
+        if (!string.IsNullOrWhiteSpace(email) && !string.IsNullOrWhiteSpace(password))
+        {
+            var users = sp.GetRequiredService<UserManager<ApplicationUser>>();
+            var admin = await users.FindByEmailAsync(email);
+            if (admin is null)
+            {
+                admin = new ApplicationUser { UserName = email, Email = email, EmailConfirmed = true, FullName = "Mağaza Yöneticisi", CreatedAt = DateTimeOffset.UtcNow };
+                var r = await users.CreateAsync(admin, password);
+                if (!r.Succeeded) log.LogWarning("Satıcı hesabı oluşturulamadı: {Errors}", string.Join("; ", r.Errors.Select(e => e.Description)));
+            }
+            if (!await users.IsInRoleAsync(admin, Roles.Admin)) await users.AddToRoleAsync(admin, Roles.Admin);
+        }
+        else log.LogInformation("Seed:AdminEmail/Seed:AdminPassword tanımlı değil; satıcı hesabı oluşturulmadı.");
+
+        var db = sp.GetRequiredService<CatalogDbContext>();
+        if (!await db.Categories.AnyAsync(ct)) await SeedCatalogAsync(db, ct);
+    }
+
+    private static async Task SeedCatalogAsync(CatalogDbContext db, CancellationToken ct)
+    {
+        var now = DateTimeOffset.UtcNow;
+        Category Cat(string slug, string name, int order, string filters, string? desc = null) => new() { Slug = slug, Name = name, SortOrder = order, FilterKeys = filters, Description = desc };
+        var cats = new[]
+        {
+            Cat("yaylar", "Yaylar", 1, "Stil,Malzeme,Seviye", "Çekiş ağırlıkları 28\" çekiş boyunda ölçülmüştür. Kendi çekiş boyun daha kısaysa yay daha hafif hissettirir."),
+            Cat("oklar", "Oklar ve temrenler", 2, "Malzeme"),
+            Cat("tasima", "Tirkeş ve kılıf", 3, "Malzeme"),
+            Cat("aksesuar", "Zihgir ve aksesuar", 4, "Malzeme"),
+            Cat("hedefler", "Hedefler", 5, "Malzeme"),
+            Cat("giyim", "Giyim", 6, "Kumaş"),
+            Cat("setler", "Setler", 7, ""),
+        };
+        db.Categories.AddRange(cats);
+        await db.SaveChangesAsync(ct);
+        var c = cats.ToDictionary(x => x.Slug);
+
+        var n = 0;
+        Product P(string cat, string slug, string name, string sub, string kind, string color, bool featured, (string, string)[] specs, params ProductVariant[] variants)
+        {
+            var p = new Product
+            {
+                Slug = slug, Name = name, Subtitle = sub, CategoryId = c[cat].Id, IsPublished = true, IsSample = true, IsFeatured = featured,
+                ArtKind = kind, ArtColor = color, CreatedAt = now.AddMinutes(-n), UpdatedAt = now.AddMinutes(-n++),
+                Description = $"{sub}. Bu bir örnek üründür; gerçek ürün açıklaması usta ve atölye bilgileriyle birlikte yazılacak.",
+                Specs = specs.Select((s, i) => new ProductSpec { Name = s.Item1, Value = s.Item2, SortOrder = i }).ToList(),
+                Variants = variants.ToList(),
+            };
+            p.SearchText = SearchIndex.Build(p, c[cat].Name);
+            return p;
+        }
+        ProductVariant[] Bow(string code, decimal price, int[] lbs, string[] hands, int[] outOfStock) =>
+            lbs.SelectMany(lb => hands.Select(h => new ProductVariant
+            {
+                Sku = $"{code}-{lb}-{(h == "Sağ" ? "R" : "L")}", DrawWeightLb = lb, Hand = h, Price = price,
+                Stock = outOfStock.Contains(lb) ? 0 : 3 + (lb % 7),
+            })).ToArray();
+        ProductVariant V(string sku, decimal price, int stock, string? size = null, string? color = null, string? hand = null, int? lb = null) =>
+            new() { Sku = sku, Price = price, Stock = stock, Size = size, Color = color, Hand = hand, DrawWeightLb = lb };
+
+        db.Products.AddRange(
+            P("yaylar", "menzil-lamine", "Menzil Lamine", "Lamine Türk yayı, puta ve menzil için", ArtKinds.Bow, "#5A3420", true,
+                [("Stil", "Türk"), ("Malzeme", "Lamine"), ("Seviye", "Orta"), ("Kirişli boy", "52\"")], Bow("ML", 16500, [30, 35, 40, 45, 50], ["Sağ", "Sol"], [50])),
+            P("yaylar", "bozkir", "Bozkır", "Fiberglas Türk yayı, ilk yay için", ArtKinds.Bow, "#2F3A33", true,
+                [("Stil", "Türk"), ("Malzeme", "Fiberglas"), ("Seviye", "Başlangıç"), ("Kirişli boy", "50\"")], Bow("BZ", 2400, [20, 25, 30, 35], ["Sağ", "Sol"], [])),
+            P("yaylar", "kepaze-egitim", "Kepaze Eğitim", "Kirişsiz form ve çekiş çalışması", ArtKinds.Bow, "#8A6A44", false,
+                [("Stil", "Kepaze"), ("Malzeme", "Fiberglas"), ("Seviye", "Başlangıç"), ("Kirişli boy", "48\"")], Bow("KE", 1650, [15, 20, 25], ["Sağ", "Sol"], [])),
+            P("yaylar", "puta-pro", "Puta Pro", "Karbon laminasyonlu yarışma yayı", ArtKinds.Bow, "#1A1C1B", false,
+                [("Stil", "Türk"), ("Malzeme", "Karbon"), ("Seviye", "İleri"), ("Kirişli boy", "52\"")], Bow("PP", 24800, [35, 40, 45, 50, 55], ["Sağ", "Sol"], [55])),
+            P("yaylar", "akin", "Akın", "Macar tipi atlı okçuluk yayı", ArtKinds.Bow, "#6B3F24", false,
+                [("Stil", "Macar"), ("Malzeme", "Lamine"), ("Seviye", "Orta"), ("Kirişli boy", "54\"")], Bow("AK", 7900, [25, 30, 35, 40], ["Sağ", "Sol"], [])),
+            P("yaylar", "tolga", "Tolga", "Moğol tipi uzun siyahlı yay", ArtKinds.Bow, "#3B2B20", false,
+                [("Stil", "Moğol"), ("Malzeme", "Lamine"), ("Seviye", "Orta"), ("Kirişli boy", "58\"")], Bow("TL", 9400, [35, 40, 45, 50], ["Sağ"], [35])),
+            P("yaylar", "kivrim", "Kıvrım", "Kore tipi kısa yay, hızlı çekiş", ArtKinds.Bow, "#7A2E22", false,
+                [("Stil", "Kore"), ("Malzeme", "Fiberglas"), ("Seviye", "Orta"), ("Kirişli boy", "48\"")], Bow("KV", 5600, [30, 35, 40, 45], ["Sağ", "Sol"], [])),
+            P("yaylar", "ruzgar", "Rüzgâr", "Hafif atlı okçuluk yayı", ArtKinds.Bow, "#4F5B4A", false,
+                [("Stil", "Macar"), ("Malzeme", "Fiberglas"), ("Seviye", "Başlangıç"), ("Kirişli boy", "53\"")], Bow("RZ", 4300, [20, 25, 30, 35], ["Sağ", "Sol"], [])),
+            P("yaylar", "usta-serisi", "Usta Serisi", "Boynuz-sinir kompozit, tezhipli", ArtKinds.Bow, "#2A1A12", false,
+                [("Stil", "Türk"), ("Malzeme", "Boynuz-sinir"), ("Seviye", "İleri"), ("Kirişli boy", "46\"")], Bow("US", 46000, [40, 45, 50], ["Sağ"], [40, 45])),
+            P("yaylar", "menzil-flight", "Menzil Flight", "Uçuş atışı için kısa, sert yay", ArtKinds.Bow, "#5B1F17", false,
+                [("Stil", "Türk"), ("Malzeme", "Karbon"), ("Seviye", "İleri"), ("Kirişli boy", "44\"")], Bow("MF", 19900, [50, 55, 60, 70], ["Sağ", "Sol"], [])),
+            P("oklar", "bambu-ok-seti", "Bambu Ok Seti", "6 adet, doğal tüy, 30\"", ArtKinds.Arrows, "#8A6A44", false,
+                [("Malzeme", "Bambu"), ("Uzunluk", "30\""), ("Adet", "6")], V("BOS-30", 1450, 12)),
+            P("oklar", "karbon-geleneksel-ok", "Karbon Geleneksel Ok", "12 adet, spine 500", ArtKinds.Arrows, "#3D403D", false,
+                [("Malzeme", "Karbon"), ("Spine", "500"), ("Uzunluk", "31\""), ("Adet", "12")], V("KGO-500", 2650, 8)),
+            P("tasima", "atli-tirkes", "Atlı Tirkeş", "Hakiki deri, bel tipi, işlemeli", ArtKinds.Quiver, "#6B3F24", true,
+                [("Malzeme", "Hakiki deri"), ("Kapasite", "15 ok"), ("Giyim şekli", "Bel")], V("AT-R", 3900, 5, hand: "Sağ"), V("AT-L", 3900, 2, hand: "Sol")),
+            P("tasima", "yay-kilifi", "Yay Kılıfı", "Keçe astarlı, 52\" yaylara uygun", ArtKinds.Sadak, "#2E2A26", false,
+                [("Malzeme", "Keçe"), ("Uyumlu boy", "52\" yaylar")], V("YK-52", 1250, 9)),
+            P("aksesuar", "boynuz-zihgir", "Boynuz Zihgir", "El yapımı başparmak yüzüğü", ArtKinds.Ring, "#E2D6BF", true,
+                [("Malzeme", "Boynuz")], V("BZH-S", 1150, 4, size: "S", hand: "Sağ"), V("BZH-M", 1150, 6, size: "M", hand: "Sağ"), V("BZH-L", 1150, 3, size: "L", hand: "Sağ")),
+            P("aksesuar", "deri-zihgir", "Deri Zihgir", "Başlangıç için yumuşak deri", ArtKinds.Ring, "#8A5A35", false,
+                [("Malzeme", "Deri")], V("DZH-STD", 390, 25)),
+            P("giyim", "atis-kaftani", "Atış Kaftanı", "Keten, geniş koltuk altı kesimi", ArtKinds.Kaftan, "#1F3A44", false,
+                [("Kumaş", "Keten"), ("Kesim", "Atışa uygun geniş kol")],
+                V("AKF-S-GC", 4200, 3, "S", "Gece mavisi"), V("AKF-M-GC", 4200, 5, "M", "Gece mavisi"), V("AKF-L-GC", 4200, 4, "L", "Gece mavisi"),
+                V("AKF-XL-GC", 4200, 0, "XL", "Gece mavisi"), V("AKF-M-TB", 4200, 2, "M", "Taba"), V("AKF-L-TB", 4200, 2, "L", "Taba")),
+            P("hedefler", "eva-puta", "EVA Puta", "İç ve dış mekân hedefi, 60×80 cm", ArtKinds.Target, "#E8E2D2", false,
+                [("Malzeme", "EVA"), ("Boyut", "60×80 cm")], V("EVA-6080", 2100, 7)),
+            P("setler", "ilk-yay-seti", "İlk Yay Seti", "Yay, 6 ok, tirkeş ve zihgir", ArtKinds.Set, "#C9A27A", false,
+                [("İçerik", "Bozkır yay, 6 bambu ok, bel tirkeşi, deri zihgir")],
+                V("IYS-25-R", 4650, 6, hand: "Sağ", lb: 25), V("IYS-25-L", 4650, 3, hand: "Sol", lb: 25))
+        );
+        await db.SaveChangesAsync(ct);
+    }
+}

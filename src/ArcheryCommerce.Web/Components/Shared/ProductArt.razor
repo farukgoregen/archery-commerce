@@ -1,0 +1,86 @@
+@* Gerçek ürün fotoğrafı yüklenene kadar kullanılan özgün SVG çizimler (Konsept 1 prototipinden). *@
+@if (!string.IsNullOrWhiteSpace(ImageUrl))
+{
+    <img src="@ImageUrl" alt="@Alt" loading="@(Eager ? "eager" : "lazy")" />
+}
+else
+{
+    <svg class="prod" viewBox="@View" role="img" aria-label="@Alt">
+        @switch (Kind)
+        {
+            case ArtKinds.Arrows:
+                @for (var i = 0; i < 3; i++)
+                {
+                    var dx = i * 16 - 16;
+                    <g transform="translate(@dx 0) rotate(-8 100 150)">
+                        <path d="M100 30 L100 268" stroke="@Color" stroke-width="4" stroke-linecap="round" />
+                        <path d="M100 22 l-6 14 h12 Z" fill="#3D403D" />
+                        <path d="M100 268 l-9 -26 l9 6 Z M100 268 l9 -26 l-9 6 Z" fill="#A63825" />
+                    </g>
+                }
+                break;
+            case ArtKinds.Quiver:
+                <g transform="rotate(-6 100 150)">
+                    <path d="M84 92 L80 24 M100 92 L100 24 M116 92 L120 24" stroke="#8A6A44" stroke-width="3" />
+                    <path d="M80 24 l-6 16 l6 -4 l6 4 Z M100 24 l-6 16 l6 -4 l6 4 Z M120 24 l-6 16 l6 -4 l6 4 Z" fill="#A63825" />
+                    <path d="M70 88 L130 88 L122 276 Q100 290 78 276 Z" fill="@Color" />
+                    <path d="M70 88 L130 88 L129 104 L71 104 Z" fill="#AD946C" />
+                    <path d="M76 132 L124 132 M78 236 L122 236" stroke="#AD946C" stroke-width="2.5" />
+                    <path d="M80 112 L80 226 M120 112 L118 226" stroke="#AD946C" stroke-width="1.2" stroke-dasharray="3 4" />
+                    <path d="M100 150 l14 16 l-14 16 l-14 -16 Z" fill="none" stroke="#AD946C" stroke-width="2" />
+                </g>
+                break;
+            case ArtKinds.Ring:
+                <ellipse cx="100" cy="150" rx="56" ry="50" fill="none" stroke="@Color" stroke-width="24" />
+                <path d="M146 126 C176 124 186 150 170 168 L150 168" fill="@Color" />
+                <ellipse cx="100" cy="150" rx="56" ry="50" fill="none" stroke="#5A3420" stroke-width="1.5" opacity=".4" />
+                break;
+            case ArtKinds.Kaftan:
+                <path d="M74 46 L126 46 L172 112 L150 128 L138 102 L146 272 L54 272 L62 102 L50 128 L28 112 Z" fill="@Color" />
+                <path d="M100 50 L100 272" stroke="#AD946C" stroke-width="2" />
+                <path d="M86 46 L100 70 L114 46" fill="none" stroke="#AD946C" stroke-width="2" />
+                <rect x="60" y="148" width="80" height="10" fill="#AD946C" />
+                <path d="M90 84 h-10 M90 100 h-10 M90 116 h-10" stroke="#AD946C" stroke-width="3" />
+                break;
+            case ArtKinds.Target:
+                <rect x="30" y="60" width="140" height="180" fill="@Color" />
+                <circle cx="100" cy="150" r="58" fill="#F7F7F4" stroke="#111312" stroke-width="2" />
+                <circle cx="100" cy="150" r="40" fill="none" stroke="#111312" stroke-width="2" />
+                <circle cx="100" cy="150" r="20" fill="#A63825" />
+                <path d="M100 150 L150 110" stroke="#8A6A44" stroke-width="3" />
+                break;
+            case ArtKinds.Sadak:
+                <path d="M70 40 Q130 60 132 150 Q130 240 70 262 L92 150 Z" fill="@Color" />
+                <path d="M80 70 Q120 90 120 150 Q120 210 80 232" fill="none" stroke="#AD946C" stroke-width="2" stroke-dasharray="4 4" />
+                <circle cx="112" cy="150" r="8" fill="none" stroke="#AD946C" stroke-width="2" />
+                break;
+            case ArtKinds.Set:
+                <g transform="translate(-28 0)">
+                    <path d="M80 62 L80 238" stroke="#3D403D" stroke-width="1.6" />
+                    <path d="M130 150 C128 110 112 82 82 62 L96 26 M130 150 C128 190 112 218 82 238 L96 274" fill="none" stroke="@Color" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" />
+                    <rect x="124" y="134" width="13" height="32" rx="4" fill="#111312" />
+                </g>
+                <g transform="translate(70 70) scale(.65)">
+                    <path d="M70 88 L130 88 L122 276 Q100 290 78 276 Z" fill="#4A2E1C" />
+                    <path d="M70 88 L130 88 L129 104 L71 104 Z" fill="#AD946C" />
+                </g>
+                break;
+            default:
+                <path d="M80 62 L80 238" stroke="#3D403D" stroke-width="1.6" />
+                <path d="M130 150 C128 110 112 82 82 62 L96 26" fill="none" stroke="@Color" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M130 150 C128 190 112 218 82 238 L96 274" fill="none" stroke="@Color" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" />
+                <rect x="124" y="134" width="13" height="32" rx="4" fill="#111312" />
+                <path d="M82 62 l6 -14 M82 238 l6 14" stroke="#AD946C" stroke-width="3" stroke-linecap="round" />
+                break;
+        }
+    </svg>
+}
+
+@code {
+    [Parameter] public string Kind { get; set; } = ArtKinds.Bow;
+    [Parameter] public string Color { get; set; } = "#5A3420";
+    [Parameter] public string? ImageUrl { get; set; }
+    [Parameter] public string Alt { get; set; } = "";
+    [Parameter] public string View { get; set; } = "0 0 200 300";
+    [Parameter] public bool Eager { get; set; }
+}

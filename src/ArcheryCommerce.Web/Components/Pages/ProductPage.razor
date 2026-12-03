@@ -1,0 +1,230 @@
+@page "/urun/{Slug}"
+@using System.Text.Json
+@inject CatalogQueries Catalog
+@inject ICartService Carts
+@inject CartCookie CartCookie
+@inject NavigationManager Nav
+
+@if (product is null)
+{
+    <PageTitle>Ürün bulunamadı</PageTitle>
+    <div class="inner"><div class="empty"><h1 class="h-page">Ürün bulunamadı</h1><p class="muted">Bu ürün satıştan kalkmış ya da bağlantı eski olabilir. Aramayı dene ya da kategorilere göz at.</p><a class="btn btn-primary" href="/kategori/yaylar">Yaylara git</a></div></div>
+}
+else
+{
+    var p = product;
+    var v = selected;
+    <PageTitle>@p.Name | @(p.Category?.Name)</PageTitle>
+    <HeadContent>
+        <meta name="description" content="@($"{p.Name}: {p.Subtitle}")" />
+        <link rel="canonical" href="@(Nav.BaseUri + "urun/" + p.Slug)" />
+        <script type="application/ld+json">@((MarkupString)JsonLd)</script>
+    </HeadContent>
+    <div class="inner @(v is not null ? "has-mbar" : null)">
+        <nav class="crumbs" aria-label="Konum"><ol><li><a href="/">Ana sayfa</a></li><li><a href="/kategori/@p.Category!.Slug">@p.Category.Name</a></li><li aria-current="page">@p.Name</li></ol></nav>
+        <div class="pdp">
+            <div>
+                <div class="main-img">
+                    <ProductArt Kind="@p.ArtKind" Color="@p.ArtColor" ImageUrl="@p.ImageUrl" Alt="@p.Name" Eager="true" />
+                    @if (p.ImageUrl is null) { <span class="note">Ürün fotoğrafları yakında</span> }
+                </div>
+            </div>
+            <div class="buy">
+                <div>
+                    <h1>@p.Name</h1>
+                    @if (!string.IsNullOrWhiteSpace(p.Subtitle)) { <p class="muted" style="margin-top:8px">@p.Subtitle</p> }
+                </div>
+                <div class="meta-row">
+                    @if (v is null || v.Stock == 0) { <span class="stock out">Stokta yok</span> }
+                    else if (v.Stock <= 3) { <span class="stock low">Son @v.Stock adet</span> }
+                    else { <span class="stock">Stokta</span> }
+                    @if (v is not null) { <span>Ürün kodu @v.Sku</span> }
+                    @if (p.IsSample) { <span class="tag-sample">Örnek ürün</span> }
+                </div>
+                <p class="price">@(v is not null ? Money.Format(v.Price) : "")</p>
+
+                @foreach (var d in Dimensions)
+                {
+                    <div>
+                        <p class="opt-title" id="opt-@d.Key">@d.Label <span>@d.Hint</span></p>
+                        <div class="seg" role="group" aria-labelledby="opt-@d.Key">
+                            @foreach (var o in d.Options)
+                            {
+                                if (o.IsSelected) { <span class="on" aria-current="true">@o.Label</span> }
+                                else { <a class="@(o.InStock ? null : "off")" href="/urun/@p.Slug?v=@o.VariantId" aria-label="@(o.Label + (o.InStock ? "" : ", stokta yok"))">@o.Label</a> }
+                            }
+                        </div>
+                    </div>
+                }
+
+                @if (error is not null) { <div class="alert alert-danger" role="alert">@error</div> }
+
+                <form method="post" @onsubmit="AddToCart" @formname="add-to-cart" class="qty-row">
+                    <AntiforgeryToken />
+                    <input type="hidden" name="VariantId" value="@v?.Id" />
+                    <label class="sr-only" for="qty">Adet</label>
+                    <select id="qty" name="Quantity" class="qty-sel" disabled="@(v is null || v.Stock == 0)">
+                        @for (var i = 1; i <= Math.Max(1, Math.Min(10, v?.Stock ?? 1)); i++) { <option value="@i">@i adet</option> }
+                    </select>
+                    <button class="btn btn-primary" type="submit" disabled="@(v is null || v.Stock == 0)">@(v is null || v.Stock == 0 ? "Stokta yok" : "Sepete ekle")</button>
+                </form>
+
+                <div class="ship">
+                    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7" /><circle cx="7" cy="17" r="2" /><circle cx="17" cy="17" r="2" /></svg><span><b>Kargo ücreti sepette görünür.</b> 5.000 ₺ üzeri ücretsiz@(p.ArtKind == ArtKinds.Bow ? "; yaylar korumalı uzun pakette gönderilir." : ".")</span></div>
+                    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v4h4" /></svg><span><b>14 gün cayma hakkı.</b> Kişiye özel üretilen ürünler hariç.</span></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="details">
+            <details open><summary>Açıklama</summary><div class="body">@p.Description</div></details>
+            @if (p.Specs.Count > 0)
+            {
+                <details open>
+                    <summary>Teknik özellikler</summary>
+                    <div class="body">
+                        <table class="spec"><tbody>
+                            @if (Lbs.Count > 0) { <tr><th>Çekiş ağırlığı</th><td>@string.Join(", ", Lbs) lb (28" çekişte)</td></tr> }
+                            @foreach (var s in p.Specs.OrderBy(s => s.SortOrder)) { <tr><th>@s.Name</th><td>@s.Value</td></tr> }
+                            @if (v?.DrawWeightLb is { } lbv) { <tr><th>Önerilen en düşük ok ağırlığı</th><td>@(lbv * 9) grain (@lbv lb için)</td></tr> }
+                        </tbody></table>
+                    </div>
+                </details>
+            }
+            @if (v?.DrawWeightLb is { } lb && p.ArtKind == ArtKinds.Bow)
+            {
+                <details open>
+                    <summary>Uyumlu oklar</summary>
+                    <div class="body">
+                        <div class="gpp">
+                            <span class="muted">Geleneksel yaylarda libre başına en az 9 grain (GPP) önerilir. Daha hafif ok kuru atışa yaklaşır ve yaya zarar verebilir.</span>
+                            <b>@lb lb × 9 = @(lb * 9) grain</b>
+                            <span class="muted">Seçtiğin @lb lb yay için ok ağırlığı en az @(lb * 9) grain olmalı.</span>
+                            <a class="link" href="/kategori/oklar">Ok setlerine göz at</a>
+                        </div>
+                    </div>
+                </details>
+            }
+            <details><summary>Teslimat ve iade</summary><div class="body">Yaylar ve oklar korumalı uzun kutuda gönderilir. 14 gün içinde cayma hakkını kullanabilirsin. Kişiye özel üretilen ürünler cayma hakkının dışındadır; bu durum sipariş öncesi bilgilendirmede açıkça belirtilir.</div></details>
+        </div>
+
+        @if (related.Count > 0)
+        {
+            <section class="band tight" aria-labelledby="relT">
+                <div class="band-head"><h2 class="h-sec" id="relT">Bunlara da göz at</h2></div>
+                <div class="grid">@foreach (var r in related) { <ProductCard P="r" /> }</div>
+            </section>
+        }
+    </div>
+
+    @if (v is not null && v.Stock > 0)
+    {
+        <div class="mbar" aria-label="Hızlı satın alma">
+            <div><p class="price">@Money.Format(v.Price)</p><small class="muted">@v.Label</small></div>
+            <form method="post" @onsubmit="AddToCart" @formname="add-to-cart-mobile">
+                <AntiforgeryToken />
+                <input type="hidden" name="VariantId" value="@v.Id" />
+                <input type="hidden" name="Quantity" value="1" />
+                <button class="btn btn-primary" type="submit">Sepete ekle</button>
+            </form>
+        </div>
+    }
+}
+
+@code {
+    [Parameter] public string Slug { get; set; } = "";
+    [SupplyParameterFromQuery(Name = "v")] private int? VariantParam { get; set; }
+    [SupplyParameterFromForm] private int? VariantId { get; set; }
+    [SupplyParameterFromForm] private int? Quantity { get; set; }
+
+    private Product? product;
+    private ProductVariant? selected;
+    private List<Product> related = [];
+    private string? error;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        product = await Catalog.GetBySlugAsync(Slug);
+        if (product is null) return;
+        var variants = product.ActiveVariants.ToList();
+        selected = variants.FirstOrDefault(x => x.Id == (VariantId ?? VariantParam))
+                   ?? variants.Where(x => x.Stock > 0).OrderBy(x => x.Price).ThenBy(x => x.DrawWeightLb).FirstOrDefault()
+                   ?? variants.FirstOrDefault();
+        related = await Catalog.GetRelatedAsync(product, 4);
+    }
+
+    private async Task AddToCart()
+    {
+        if (VariantId is not { } id) { error = "Önce bir seçenek seç."; return; }
+        var result = await Carts.AddAsync(CartCookie.Get(), id, Math.Clamp(Quantity ?? 1, 1, 10));
+        if (!result.Succeeded) { error = result.Error; return; }
+        CartCookie.Set(result.Value);
+        Nav.NavigateTo(result.Error is null ? "/sepet?eklendi=1" : "/sepet?sinir=1");
+    }
+
+    private List<int> Lbs => product!.ActiveVariants.Where(x => x.DrawWeightLb is not null).Select(x => x.DrawWeightLb!.Value).Distinct().Order().ToList();
+
+    private sealed record Option(string Label, int VariantId, bool IsSelected, bool InStock);
+    private sealed record Dim(string Key, string Label, string Hint, List<Option> Options);
+
+    private List<Dim> Dimensions
+    {
+        get
+        {
+            var dims = new List<Dim>();
+            if (product is null || selected is null) return dims;
+            var variants = product.ActiveVariants.ToList();
+            (string Key, string Label, string Hint, Func<ProductVariant, string?> Get)[] defs =
+            [
+                ("lb", "Çekiş ağırlığı", "28\" çekişte ölçülür", x => x.DrawWeightLb is { } l ? $"{l} lb" : null),
+                ("el", "El yönü", "Sağ el: yay sol elde tutulur", x => x.Hand is { } h ? $"{h} el" : null),
+                ("beden", "Beden", "", x => x.Size),
+                ("renk", "Renk", "", x => x.Color),
+            ];
+            var active = defs.Where(d => variants.Any(x => d.Get(x) is not null)).ToList();
+            foreach (var d in active)
+            {
+                var values = variants.Select(d.Get).Where(x => x is not null).Distinct().ToList();
+                if (values.Count < 1) continue;
+                var options = values.Select(val =>
+                {
+                    var others = active.Where(o => o.Key != d.Key).ToList();
+                    var exact = variants.FirstOrDefault(x => d.Get(x) == val && others.All(o => o.Get(x) == o.Get(selected)));
+                    var any = exact ?? variants.Where(x => d.Get(x) == val).OrderByDescending(x => x.Stock > 0).First();
+                    return new Option(val!, any.Id, d.Get(selected) == val, any.Stock > 0);
+                }).ToList();
+                if (d.Key == "lb") options = options.OrderBy(o => int.Parse(o.Label.Split(' ')[0])).ToList();
+                dims.Add(new Dim(d.Key, d.Label, d.Hint, options));
+            }
+            return dims;
+        }
+    }
+
+    private string JsonLd
+    {
+        get
+        {
+            var p = product!;
+            var active = p.ActiveVariants.ToList();
+            object offers = active.Count == 1
+                ? new Dictionary<string, object?>
+                {
+                    ["@type"] = "Offer", ["price"] = active[0].Price, ["priceCurrency"] = "TRY",
+                    ["availability"] = active[0].Stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+                    ["url"] = Nav.BaseUri + "urun/" + p.Slug,
+                }
+                : new Dictionary<string, object?>
+                {
+                    ["@type"] = "AggregateOffer", ["lowPrice"] = p.MinPrice, ["highPrice"] = p.MaxPrice, ["priceCurrency"] = "TRY",
+                    ["offerCount"] = active.Count,
+                    ["availability"] = p.InStock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+                };
+            var data = new Dictionary<string, object?>
+            {
+                ["@context"] = "https://schema.org", ["@type"] = "Product", ["name"] = p.Name, ["description"] = p.Subtitle,
+                ["sku"] = selected?.Sku, ["category"] = p.Category?.Name, ["offers"] = offers,
+            };
+            return JsonSerializer.Serialize(data);
+        }
+    }
+}

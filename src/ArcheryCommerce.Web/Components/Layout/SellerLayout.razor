@@ -1,0 +1,27 @@
+@inherits LayoutComponentBase
+@inject IConfiguration Config
+
+<a class="skip" href="#seller-main">İçeriğe geç</a>
+<div class="seller">
+    <nav class="seller-nav" aria-label="Satıcı paneli">
+        <a class="logo" href="/satici"><LogoMark /><span>@(Config["Store:Name"] ?? "ArcheryCommerce")<small>Satıcı paneli</small></span></a>
+        <NavLink class="nl" href="/satici" Match="NavLinkMatch.All">Özet</NavLink>
+        <NavLink class="nl" href="/satici/siparisler">Siparişler</NavLink>
+        <NavLink class="nl" href="/satici/urunler">Ürünler</NavLink>
+        <NavLink class="nl" href="/satici/kategoriler">Kategoriler</NavLink>
+        <NavLink class="nl" href="/satici/musteriler">Müşteriler</NavLink>
+        <div class="bottom">
+            <a href="/" style="color:var(--porcelain)">Mağazayı görüntüle</a>
+            <AuthorizeView><span>@context.User.Identity?.Name</span></AuthorizeView>
+            <form action="/Account/Logout" method="post">
+                <AntiforgeryToken />
+                <input type="hidden" name="ReturnUrl" value="/" />
+                <button class="link" type="submit" style="color:var(--mist)">Çıkış yap</button>
+            </form>
+        </div>
+    </nav>
+    <main id="seller-main" class="seller-main" tabindex="-1">
+        @Body
+    </main>
+</div>
+<div id="blazor-error-ui" data-nosnippet>Beklenmeyen bir hata oluştu. <a href="." class="reload">Yenile</a> <span class="dismiss">🗙</span></div>

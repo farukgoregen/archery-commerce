@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/ArcheryCommerce.Modules/ArcheryCommerce.Modules.csproj" />
+    <Project Path="src/ArcheryCommerce.Web/ArcheryCommerce.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/ArcheryCommerce.Tests/ArcheryCommerce.Tests.csproj" />
+  </Folder>
+</Solution>

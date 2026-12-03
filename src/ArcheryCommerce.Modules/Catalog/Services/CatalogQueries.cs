@@ -1,0 +1,151 @@
+using ArcheryCommerce.Catalog.Data;
+using ArcheryCommerce.Catalog.Domain;
+using ArcheryCommerce.SharedKernel;
+using Microsoft.EntityFrameworkCore;
+
+namespace ArcheryCommerce.Catalog.Services;
+
+public sealed record FacetOption(string Value, string Label, int Count, bool Selected);
+public sealed record Facet(string Key, string Label, IReadOnlyList<FacetOption> Options);
+public sealed record BrowseResult(Category Category, PagedResult<Product> Products, IReadOnlyList<Facet> Facets, int ActiveFilterCount);
+
+/// <summary>Vitrin sorguları. Katalog küçük olduğu için (yüzlerce SKU) faceting kategori içinde bellekte yapılır.</summary>
+public sealed class CatalogQueries(CatalogDbContext db)
+{
+    public const int PageSize = 24;
+
+    public static readonly (string Value, string Label, int Min, int Max)[] DrawWeightRanges =
+    [
+        ("0-25", "25 lb ve altı", 0, 25), ("26-35", "26–35 lb", 26, 35),
+        ("36-45", "36–45 lb", 36, 45), ("46-999", "46 lb ve üstü", 46, 999),
+    ];
+
+    private IQueryable<Product> Published =>
+        db.Products.AsNoTracking().Where(p => p.IsPublished && p.Category!.IsActive)
+            .Include(p => p.Specs).Include(p => p.Variants).Include(p => p.Category);
+
+    public Task<List<Category>> GetCategoriesAsync(CancellationToken ct = default) =>
+        db.Categories.AsNoTracking().Where(c => c.IsActive).OrderBy(c => c.SortOrder).ThenBy(c => c.Name).ToListAsync(ct);
+
+    public async Task<Dictionary<int, int>> CountByCategoryAsync(CancellationToken ct = default) =>
+        await db.Products.Where(p => p.IsPublished).GroupBy(p => p.CategoryId)
+            .Select(g => new { g.Key, Count = g.Count() }).ToDictionaryAsync(x => x.Key, x => x.Count, ct);
+
+    public Task<List<Product>> GetFeaturedAsync(int take, CancellationToken ct = default) =>
+        Published.Where(p => p.IsFeatured).OrderByDescending(p => p.UpdatedAt).Take(take).AsSplitQuery().ToListAsync(ct);
+
+    public Task<Product?> GetBySlugAsync(string slug, CancellationToken ct = default) =>
+        Published.AsSplitQuery().FirstOrDefaultAsync(p => p.Slug == slug, ct);
+
+    public Task<List<Product>> GetRelatedAsync(Product product, int take, CancellationToken ct = default) =>
+        Published.Where(p => p.CategoryId == product.CategoryId && p.Id != product.Id)
+            .OrderByDescending(p => p.IsFeatured).ThenBy(p => p.Name).Take(take).AsSplitQuery().ToListAsync(ct);
+
+    public async Task<BrowseResult?> BrowseAsync(string categorySlug, IReadOnlyDictionary<string, string[]> filters,
+        string? sort, int page, CancellationToken ct = default)
+    {
+        var category = await db.Categories.AsNoTracking().FirstOrDefaultAsync(c => c.Slug == categorySlug && c.IsActive, ct);
+        if (category is null) return null;
+
+        var all = await Published.Where(p => p.CategoryId == category.Id).AsSplitQuery().ToListAsync(ct);
+        var dimensions = BuildDimensions(category, all);
+
+        string[] Selected(string key) => filters.TryGetValue(key, out var v) ? v : [];
+        bool Matches(Product p, Dimension? except) => dimensions.All(d =>
+            d == except || Selected(d.Key).Length == 0 || Selected(d.Key).Any(v => d.Test(p, v)));
+
+        var filtered = all.Where(p => Matches(p, null)).ToList();
+        var facets = dimensions
+            .Select(d => new Facet(d.Key, d.Label, d.Options
+                .Select(o => new FacetOption(o.Value, o.Label, all.Count(p => Matches(p, d) && d.Test(p, o.Value)), Selected(d.Key).Contains(o.Value)))
+                .Where(o => o.Count > 0 || o.Selected).ToList()))
+            .Where(f => f.Options.Count > 0)
+            .ToList();
+
+        IEnumerable<Product> ordered = sort switch
+        {
+            "fiyat-artan" => filtered.OrderBy(p => p.MinPrice),
+            "fiyat-azalan" => filtered.OrderByDescending(p => p.MinPrice),
+            "yeni" => filtered.OrderByDescending(p => p.CreatedAt),
+            _ => filtered.OrderByDescending(p => p.InStock).ThenByDescending(p => p.IsFeatured).ThenBy(p => p.Name),
+        };
+        page = Math.Max(1, page);
+        var items = ordered.Skip((page - 1) * PageSize).Take(PageSize).ToList();
+        var active = dimensions.Sum(d => Selected(d.Key).Length);
+        return new BrowseResult(category, new PagedResult<Product>(items, filtered.Count, page, PageSize), facets, active);
+    }
+
+    public async Task<List<Product>> SearchAsync(string query, int take = 48, CancellationToken ct = default)
+    {
+        var parsed = SearchIndex.Parse(query);
+        if (parsed.Terms.Count == 0 && parsed.DrawWeightLb is null) return [];
+        var q = Published;
+        foreach (var term in parsed.Terms)
+        {
+            var pattern = "%" + term + "%";
+            q = q.Where(p => EF.Functions.ILike(p.SearchText, pattern));
+        }
+        if (parsed.DrawWeightLb is { } lb)
+            q = q.Where(p => p.Variants.Any(v => v.IsActive && v.DrawWeightLb == lb));
+        return await q.OrderByDescending(p => p.IsFeatured).ThenBy(p => p.Name).Take(take).AsSplitQuery().ToListAsync(ct);
+    }
+
+    public sealed record Suggestion(string Kind, string Label, string Url, string? Meta);
+
+    public async Task<List<Suggestion>> SuggestAsync(string query, CancellationToken ct = default)
+    {
+        var list = new List<Suggestion>();
+        if (TurkishText.Normalize(query).Length < 2) return list;
+        var n = TurkishText.Normalize(query);
+        var cats = await GetCategoriesAsync(ct);
+        list.AddRange(cats.Where(c => TurkishText.Normalize(c.Name).Contains(n)).Take(3)
+            .Select(c => new Suggestion("Kategori", c.Name, $"/kategori/{c.Slug}", null)));
+        var products = await SearchAsync(query, 6, ct);
+        list.AddRange(products.Select(p => new Suggestion("Ürün", p.Name, $"/urun/{p.Slug}", p.MinPrice is { } m ? Money.Format(m) : null)));
+        return list;
+    }
+
+    // ---- filtre boyutları ----
+    private sealed record Dimension(string Key, string Label, IReadOnlyList<(string Value, string Label)> Options, Func<Product, string, bool> Test);
+
+    private static List<Dimension> BuildDimensions(Category category, List<Product> products)
+    {
+        var dims = new List<Dimension>();
+        var variants = products.SelectMany(p => p.ActiveVariants).ToList();
+
+        if (variants.Any(v => v.DrawWeightLb is not null))
+            dims.Add(new Dimension("lb", "Çekiş ağırlığı",
+                DrawWeightRanges.Select(r => (r.Value, r.Label)).ToList(),
+                (p, v) =>
+                {
+                    var r = DrawWeightRanges.FirstOrDefault(x => x.Value == v);
+                    return r.Value is not null && p.ActiveVariants.Any(x => x.DrawWeightLb >= r.Min && x.DrawWeightLb <= r.Max);
+                }));
+
+        AddVariantDimension(dims, variants, "el", "El yönü", v => v.Hand, (p, val) => p.ActiveVariants.Any(x => x.Hand == val));
+        AddVariantDimension(dims, variants, "beden", "Beden", v => v.Size, (p, val) => p.ActiveVariants.Any(x => x.Size == val));
+        AddVariantDimension(dims, variants, "renk", "Renk", v => v.Color, (p, val) => p.ActiveVariants.Any(x => x.Color == val));
+
+        foreach (var specName in category.FilterKeyList)
+        {
+            var values = products.Select(p => p.Spec(specName)).Where(v => !string.IsNullOrWhiteSpace(v))
+                .Distinct().OrderBy(v => v).ToList();
+            if (values.Count == 0) continue;
+            var key = TurkishText.Slugify(specName);
+            dims.Add(new Dimension(key, specName, values.Select(v => (v!, v!)).ToList(), (p, val) => p.Spec(specName) == val));
+        }
+
+        dims.Add(new Dimension("stok", "Stok durumu", [("var", "Stokta olanlar")], (p, _) => p.InStock));
+        return dims;
+    }
+
+    private static void AddVariantDimension(List<Dimension> dims, List<ProductVariant> variants, string key, string label,
+        Func<ProductVariant, string?> selector, Func<Product, string, bool> test)
+    {
+        var values = variants.Select(selector).Where(v => !string.IsNullOrWhiteSpace(v)).Distinct()
+            .OrderBy(v => SizeOrder(v!)).ThenBy(v => v).ToList();
+        if (values.Count > 0) dims.Add(new Dimension(key, label, values.Select(v => (v!, v!)).ToList(), test));
+    }
+
+    private static int SizeOrder(string v) => Array.IndexOf<string>(["XS", "S", "M", "L", "XL", "2XL", "3XL"], v) is var i and >= 0 ? i : 100;
+}

@@ -1,0 +1,76 @@
+@page "/satici/kategoriler"
+@rendermode InteractiveServer
+
+<PageTitle>Kategoriler · Satıcı paneli</PageTitle>
+
+<div class="seller-head"><h1>Kategoriler</h1></div>
+
+@if (Error is not null) { <div class="alert alert-danger" role="alert" style="margin-bottom:12px">@Error</div> }
+@if (Notice is not null) { <div class="alert alert-success" role="status" style="margin-bottom:12px">@Notice</div> }
+
+<div class="edit-grid">
+    <div class="tbl-wrap">
+        <table class="data">
+            <thead><tr><th>Sıra</th><th>Kategori</th><th>Adres</th><th>Filtreler</th><th>Durum</th><th></th></tr></thead>
+            <tbody>
+                @foreach (var c in categories)
+                {
+                    <tr>
+                        <td class="num">@c.SortOrder</td>
+                        <td><b>@c.Name</b></td>
+                        <td><a class="link" href="/kategori/@c.Slug" target="_blank" rel="noopener">/kategori/@c.Slug</a></td>
+                        <td>@(string.IsNullOrEmpty(c.FilterKeys) ? "—" : c.FilterKeys.Replace(",", ", "))</td>
+                        <td><span class="pill @(c.IsActive ? "on" : "off")">@(c.IsActive ? "Aktif" : "Gizli")</span></td>
+                        <td style="white-space:nowrap"><button class="link" type="button" @onclick="() => Edit(c)">Düzenle</button> · <button class="link" type="button" @onclick="() => Delete(c.Id)">Sil</button></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <section class="panel">
+        <h2>@(model.Id is null ? "Yeni kategori" : "Kategoriyi düzenle")</h2>
+        <EditForm Model="model" OnValidSubmit="Save">
+            <DataAnnotationsValidator />
+            <div style="display:grid;gap:12px">
+                <div class="field"><label for="n">Ad</label><InputText id="n" @bind-Value="model.Name" /><ValidationMessage For="() => model.Name" /></div>
+                <div class="field"><label for="s">Adres</label><InputText id="s" @bind-Value="model.Slug" placeholder="boşsa addan üretilir" /></div>
+                <div class="field"><label for="d">Açıklama</label><InputTextArea id="d" @bind-Value="model.Description" rows="3" /><span class="help">Kategori sayfasında başlığın altında görünür.</span></div>
+                <div class="field"><label for="f">Filtre olarak gösterilecek özellikler</label><InputText id="f" @bind-Value="model.FilterKeys" placeholder="Stil, Malzeme, Seviye" /><span class="help">Ürün özelliklerindeki adlarla aynı yazılmalı. Çekiş ağırlığı, el yönü, beden ve renk filtreleri otomatik eklenir.</span></div>
+                <div class="field"><label for="o">Sıra</label><InputNumber id="o" @bind-Value="model.SortOrder" /></div>
+                <label class="consent"><InputCheckbox @bind-Value="model.IsActive" /> Vitrinde göster</label>
+                <div style="display:flex;gap:8px;flex-wrap:wrap">
+                    <button class="btn btn-primary btn-sm" type="submit" disabled="@Busy">Kaydet</button>
+                    @if (model.Id is not null) { <button class="btn btn-secondary btn-sm" type="button" @onclick="() => model = new()">Yeni kategori</button> }
+                </div>
+            </div>
+        </EditForm>
+    </section>
+</div>
+
+@code {
+    private List<Category> categories = [];
+    private CategoryEditModel model = new();
+
+    protected override Task OnInitializedAsync() => Load();
+    private async Task Load() => categories = await Use<CatalogAdmin, List<Category>>(s => s.ListCategoriesAsync());
+
+    private void Edit(Category c) => model = new CategoryEditModel
+    {
+        Id = c.Id, Name = c.Name, Slug = c.Slug, Description = c.Description, SortOrder = c.SortOrder, IsActive = c.IsActive, FilterKeys = c.FilterKeys,
+    };
+
+    private Task Save() => Guard(async () =>
+    {
+        var r = await Use<CatalogAdmin, Result<int>>(s => s.SaveCategoryAsync(model));
+        if (!r.Succeeded) { Error = r.Error; return; }
+        Notice = "Kategori kaydedildi."; model = new(); await Load();
+    });
+
+    private Task Delete(int id) => Guard(async () =>
+    {
+        var r = await Use<CatalogAdmin, Result>(s => s.DeleteCategoryAsync(id));
+        if (!r.Succeeded) { Error = r.Error; return; }
+        Notice = "Kategori silindi."; await Load();
+    });
+}

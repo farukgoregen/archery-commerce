@@ -1,0 +1,113 @@
+@page "/odeme"
+@using System.Security.Claims
+@inject ICartService Carts
+@inject CartCookie CartCookie
+@inject OrderService Orders
+@inject CustomerService Customers
+@inject OrderLinkProtector Links
+@inject NavigationManager Nav
+
+<PageTitle>Siparişi tamamla</PageTitle>
+<HeadContent><meta name="robots" content="noindex" /></HeadContent>
+
+<div class="inner">
+    <nav class="crumbs" aria-label="Konum"><ol><li><a href="/">Ana sayfa</a></li><li><a href="/sepet">Sepet</a></li><li aria-current="page">Siparişi tamamla</li></ol></nav>
+    <h1 class="h-page" style="margin-bottom:24px">Siparişi tamamla</h1>
+
+    @if (cart.IsEmpty)
+    {
+        <div class="empty"><h2>Sepetin boş</h2><p class="muted">Sipariş verebilmek için önce sepete ürün ekle.</p><a class="btn btn-primary" href="/kategori/yaylar">Yaylara göz at</a></div>
+    }
+    else
+    {
+        <EditForm Model="Input" FormName="checkout" OnValidSubmit="PlaceOrder" class="checkout" Enhance>
+            <DataAnnotationsValidator />
+            <div>
+                @if (error is not null) { <div class="alert alert-danger" role="alert" style="margin-bottom:20px">@error</div> }
+                <ValidationSummary class="validation-errors" />
+
+                <section aria-labelledby="contactT">
+                    <h2 id="contactT">İletişim</h2>
+                    <AuthorizeView>
+                        <NotAuthorized Context="auth"><p class="muted">Üye olmadan sipariş verebilirsin. Hesabın varsa <a class="link" href="/Account/Login?ReturnUrl=%2Fodeme">giriş yap</a>.</p></NotAuthorized>
+                    </AuthorizeView>
+                    <div class="form-grid">
+                        <div class="field"><label for="email">E-posta</label><InputText id="email" @bind-Value="Input.Email" type="email" autocomplete="email" /><span class="help">Sipariş onayı ve kargo bilgisi bu adrese gelir.</span><ValidationMessage For="() => Input.Email" /></div>
+                        <div class="field"><label for="phone">Telefon</label><InputText id="phone" @bind-Value="Input.Phone" type="tel" autocomplete="tel" inputmode="tel" /><span class="help">Kargo firması teslimat için arayabilir.</span><ValidationMessage For="() => Input.Phone" /></div>
+                    </div>
+                </section>
+
+                <section aria-labelledby="addrT">
+                    <h2 id="addrT">Teslimat adresi</h2>
+                    <div class="form-grid">
+                        <div class="field full"><label for="name">Ad soyad</label><InputText id="name" @bind-Value="Input.FullName" autocomplete="name" /><ValidationMessage For="() => Input.FullName" /></div>
+                        <div class="field full"><label for="line1">Adres</label><InputTextArea id="line1" @bind-Value="Input.Line1" autocomplete="street-address" rows="2" /><span class="help">Mahalle, sokak, bina ve daire numarası.</span><ValidationMessage For="() => Input.Line1" /></div>
+                        <div class="field"><label for="district">İlçe</label><InputText id="district" @bind-Value="Input.District" autocomplete="address-level2" /><ValidationMessage For="() => Input.District" /></div>
+                        <div class="field"><label for="city">İl</label><InputText id="city" @bind-Value="Input.City" autocomplete="address-level1" /><ValidationMessage For="() => Input.City" /></div>
+                        <div class="field"><label for="zip">Posta kodu <span class="muted">(isteğe bağlı)</span></label><InputText id="zip" @bind-Value="Input.PostalCode" autocomplete="postal-code" inputmode="numeric" /><ValidationMessage For="() => Input.PostalCode" /></div>
+                        <div class="field full"><label for="note">Sipariş notu <span class="muted">(isteğe bağlı)</span></label><InputTextArea id="note" @bind-Value="Input.Note" rows="2" /></div>
+                    </div>
+                </section>
+
+                <section aria-labelledby="payT">
+                    <h2 id="payT">Ödeme</h2>
+                    <div class="alert alert-info">Online ödeme altyapısı sonraki aşamada eklenecek. Siparişin <b>"Ödeme bekleniyor"</b> durumunda kaydedilir; mağaza seninle iletişime geçer.</div>
+                    <label class="consent">
+                        <InputCheckbox @bind-Value="Input.AcceptTerms" />
+                        <span>Ön bilgilendirme formunu ve mesafeli satış sözleşmesini okudum, onaylıyorum. <span class="muted">(Metinler hukuk incelemesinden sonra yayımlanacak.)</span></span>
+                    </label>
+                    <ValidationMessage For="() => Input.AcceptTerms" />
+                </section>
+            </div>
+
+            <aside class="summary" aria-label="Sipariş özeti">
+                <h2>Siparişin</h2>
+                @foreach (var l in cart.Lines)
+                {
+                    <div class="row"><span>@l.Quantity × @l.ProductName <small class="muted">(@l.VariantLabel)</small></span><span>@Money.Format(l.LineTotal)</span></div>
+                }
+                <div class="row" style="border-top:1px solid var(--stone);padding-top:10px"><span>Ara toplam</span><span>@Money.Format(cart.Subtotal)</span></div>
+                <div class="row"><span>Kargo</span><span>@(cart.Shipping == 0 ? "Ücretsiz" : Money.Format(cart.Shipping))</span></div>
+                <div class="row tot"><span>Toplam</span><span>@Money.Format(cart.Total)</span></div>
+                <button class="btn btn-primary btn-block" type="submit">Siparişi ver</button>
+                <a class="link" href="/sepet" style="justify-self:center;margin-top:6px">Sepete dön</a>
+            </aside>
+        </EditForm>
+    }
+</div>
+
+@code {
+    [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+    [SupplyParameterFromForm(FormName = "checkout")] private CheckoutInput Input { get; set; } = new();
+
+    private CartView cart = CartView.Empty(0);
+    private string? error;
+    private string? userId;
+
+    protected override async Task OnInitializedAsync()
+    {
+        cart = await Carts.GetAsync(CartCookie.Get());
+        var user = AuthState is null ? null : (await AuthState).User;
+        userId = user?.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        // İlk GET'te üye bilgilerini önceden doldur (form verisi geldiyse dokunma)
+        if (userId is not null && string.IsNullOrEmpty(Input.Email) && string.IsNullOrEmpty(Input.FullName))
+        {
+            Input.Email = user!.FindFirstValue(ClaimTypes.Email) ?? user.Identity?.Name ?? "";
+            var addr = (await Customers.GetAddressesAsync(userId)).FirstOrDefault();
+            if (addr is not null)
+            {
+                Input.FullName = addr.FullName; Input.Phone = addr.Phone; Input.Line1 = addr.Line1;
+                Input.District = addr.District; Input.City = addr.City; Input.PostalCode = addr.PostalCode;
+            }
+        }
+    }
+
+    private async Task PlaceOrder()
+    {
+        if (CartCookie.Get() is not { } cartId) { error = "Sepet bulunamadı."; return; }
+        var result = await Orders.PlaceOrderAsync(cartId, Input, userId);
+        if (!result.Succeeded) { error = result.Error; cart = await Carts.GetAsync(cartId); return; }
+        Nav.NavigateTo($"/siparis/tamamlandi?t={Uri.EscapeDataString(Links.Create(result.Value!.Number))}");
+    }
+}

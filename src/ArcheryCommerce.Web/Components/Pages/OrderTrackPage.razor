@@ -1,0 +1,48 @@
+@page "/siparis-takip"
+@using System.ComponentModel.DataAnnotations
+@inject OrderService Orders
+
+<PageTitle>Sipariş takibi</PageTitle>
+
+<div class="inner" style="padding-block:24px 48px">
+    <nav class="crumbs" aria-label="Konum"><ol><li><a href="/">Ana sayfa</a></li><li aria-current="page">Sipariş takibi</li></ol></nav>
+    <h1 class="h-page" style="margin-bottom:20px">Sipariş takibi</h1>
+    <div style="display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:40px;align-items:start" class="track">
+        <EditForm Model="Input" FormName="track" OnValidSubmit="Find" Enhance style="display:grid;gap:16px">
+            <DataAnnotationsValidator />
+            <p class="muted">Üye olmadan verdiğin siparişin durumunu sipariş numaran ve e-posta adresinle görebilirsin. Üyeysen <a class="link" href="/hesap">Hesabım</a> sayfasına bak.</p>
+            <div class="field"><label for="no">Sipariş numarası</label><InputText id="no" @bind-Value="Input.Number" placeholder="AC-2026-000001" /><ValidationMessage For="() => Input.Number" /></div>
+            <div class="field"><label for="em">E-posta</label><InputText id="em" @bind-Value="Input.Email" type="email" autocomplete="email" /><ValidationMessage For="() => Input.Email" /></div>
+            <button class="btn btn-primary" type="submit">Siparişi göster</button>
+        </EditForm>
+        <div>
+            @if (searched && order is null) { <div class="alert alert-danger" role="alert">Bu sipariş numarası ve e-posta ile eşleşen bir sipariş bulamadık. Numarayı onay e-postasındaki gibi yaz.</div> }
+            @if (order is not null)
+            {
+                <div style="display:grid;gap:14px">
+                    <h2 class="h-sec">@order.Number</h2>
+                    <p><span class="status s@((int)order.Status)">@OrderStatusText.Label(order.Status)</span> <span class="muted">· @order.CreatedAt.ToLocalTime().ToString("d MMMM yyyy HH:mm", new System.Globalization.CultureInfo("tr-TR"))</span></p>
+                    <OrderLines Order="order" ShowAddress="false" />
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@code {
+    [SupplyParameterFromForm(FormName = "track")] private TrackInput Input { get; set; } = new();
+    private Order? order;
+    private bool searched;
+
+    private async Task Find()
+    {
+        searched = true;
+        order = await Orders.FindForGuestAsync(Input.Number, Input.Email);
+    }
+
+    private sealed class TrackInput
+    {
+        [Required(ErrorMessage = "Sipariş numarasını yaz."), StringLength(32)] public string Number { get; set; } = "";
+        [Required(ErrorMessage = "E-posta adresini yaz."), EmailAddress(ErrorMessage = "Geçerli bir e-posta yaz.")] public string Email { get; set; } = "";
+    }
+}

@@ -1,0 +1,64 @@
+@page "/satici/siparisler"
+@rendermode InteractiveServer
+
+<PageTitle>Siparişler · Satıcı paneli</PageTitle>
+
+<div class="seller-head"><h1>Siparişler</h1></div>
+
+<div class="filters-bar">
+    <div class="field"><label for="s">Ara</label><input id="s" class="input" @bind="search" @bind:event="oninput" @bind:after="Reload" placeholder="Sipariş no, e-posta veya ad" /></div>
+    <div class="field">
+        <label for="st">Durum</label>
+        <select id="st" class="input" @bind="statusFilter" @bind:after="Reload">
+            <option value="">Tümü</option>
+            @foreach (var s in Enum.GetValues<OrderStatus>()) { <option value="@((int)s)">@OrderStatusText.Label(s)</option> }
+        </select>
+    </div>
+</div>
+
+@if (result is null) { <p class="muted">Yükleniyor…</p> }
+else if (result.Items.Count == 0) { <div class="panel">Bu ölçütlere uyan sipariş yok.</div> }
+else
+{
+    <div class="tbl-wrap">
+        <table class="data">
+            <thead><tr><th>Sipariş</th><th>Tarih</th><th>Müşteri</th><th>E-posta</th><th class="num">Ürün</th><th>Durum</th><th class="num">Tutar</th></tr></thead>
+            <tbody>
+                @foreach (var o in result.Items)
+                {
+                    <tr>
+                        <td><a class="link" href="/satici/siparisler/@o.Id">@o.Number</a></td>
+                        <td>@o.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</td>
+                        <td>@o.CustomerName</td>
+                        <td>@o.Email</td>
+                        <td class="num">@o.ItemCount</td>
+                        <td><span class="status s@((int)o.Status)">@OrderStatusText.Label(o.Status)</span></td>
+                        <td class="num">@Money.Format(o.Total)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <div class="pager">
+        <button class="btn btn-secondary btn-sm" disabled="@(page <= 1)" @onclick="() => Go(page - 1)">Önceki</button>
+        <span>@result.Page / @result.PageCount · @result.Total sipariş</span>
+        <button class="btn btn-secondary btn-sm" disabled="@(page >= result.PageCount)" @onclick="() => Go(page + 1)">Sonraki</button>
+    </div>
+}
+
+@code {
+    private PagedResult<OrderSummary>? result;
+    private string? search;
+    private string statusFilter = "";
+    private int page = 1;
+
+    protected override Task OnInitializedAsync() => Load();
+    private async Task Reload() { page = 1; await Load(); }
+    private async Task Go(int p) { page = p; await Load(); }
+
+    private async Task Load()
+    {
+        OrderStatus? st = int.TryParse(statusFilter, out var n) ? (OrderStatus)n : null;
+        result = await Use<OrderService, PagedResult<OrderSummary>>(s => s.ListAsync(st, search, page));
+    }
+}

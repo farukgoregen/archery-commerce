@@ -1,0 +1,41 @@
+<article class="card">
+    <div class="img">
+        <ProductArt Kind="@P.ArtKind" Color="@P.ArtColor" ImageUrl="@P.ImageUrl" Alt="@P.Name" />
+        @if (!P.InStock) { <span class="flag out">Stokta yok</span> }
+    </div>
+    @if (Specs.Count > 0)
+    {
+        <div class="specs">@foreach (var s in Specs) { <span>@s</span> }</div>
+    }
+    <h3><a href="/urun/@P.Slug">@P.Name</a></h3>
+    @if (!string.IsNullOrWhiteSpace(P.Subtitle)) { <p class="sub">@P.Subtitle</p> }
+    <p class="price">
+        @if (P.MinPrice is { } min)
+        {
+            @(P.MaxPrice > min ? Money.Format(min) + "'den" : Money.Format(min))
+        }
+    </p>
+    @if (P.IsSample) { <span class="tag-sample">Örnek ürün</span> }
+</article>
+
+@code {
+    [Parameter, EditorRequired] public Product P { get; set; } = default!;
+
+    private List<string> Specs
+    {
+        get
+        {
+            var list = new List<string>();
+            var lbs = P.ActiveVariants.Where(v => v.DrawWeightLb is not null).Select(v => v.DrawWeightLb!.Value).Distinct().Order().ToList();
+            if (lbs.Count == 1) list.Add($"{lbs[0]} lb");
+            else if (lbs.Count > 1) list.Add($"{lbs[0]}–{lbs[^1]} lb");
+            var length = P.Spec("Kirişli boy"); if (length is not null) list.Add(length);
+            var hands = P.ActiveVariants.Select(v => v.Hand).Where(h => h is not null).Distinct().ToList();
+            if (hands.Count > 0) list.Add(string.Join("/", hands));
+            var sizes = P.ActiveVariants.Select(v => v.Size).Where(s => s is not null).Distinct().ToList();
+            if (sizes.Count > 0) list.Add(sizes.Count > 2 ? $"{sizes[0]}–{sizes[^1]}" : string.Join("/", sizes));
+            if (list.Count == 0) list.AddRange(P.Specs.Take(2).Select(s => s.Value));
+            return list;
+        }
+    }
+}

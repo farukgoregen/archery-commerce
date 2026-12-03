@@ -1,0 +1,28 @@
+﻿@using ArcheryCommerce.Web.Components.Account.Shared
+<Router AppAssembly="typeof(Program).Assembly" NotFoundPage="typeof(Pages.NotFound)">
+    <Found Context="routeData">
+        <AuthorizeRouteView RouteData="routeData" DefaultLayout="typeof(Layout.MainLayout)">
+            <NotAuthorized>
+                @if (context.User.Identity?.IsAuthenticated == true)
+                {
+                    <div class="inner account-page">
+                        <h1>Bu sayfaya erişimin yok</h1>
+                        @if (context.User.IsInRole(ArcheryCommerce.Customers.Roles.Admin))
+                        {
+                            <p>Satıcı paneli iki adımlı doğrulama ister. <a class="link" href="Account/Manage/TwoFactorAuthentication">İki adımlı doğrulamayı aç</a>, sonra çıkış yapıp doğrulama koduyla tekrar giriş yap.</p>
+                        }
+                        else
+                        {
+                            <p>Bu alan yalnızca mağaza yöneticileri içindir. <a class="link" href="/">Mağazaya dön</a></p>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <RedirectToLogin />
+                }
+            </NotAuthorized>
+        </AuthorizeRouteView>
+        <FocusOnNavigate RouteData="routeData" Selector="h1" />
+    </Found>
+</Router>

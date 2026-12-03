@@ -1,0 +1,38 @@
+@page "/siparis/tamamlandi"
+@inject OrderService Orders
+@inject OrderLinkProtector Links
+
+<PageTitle>Siparişin alındı</PageTitle>
+<HeadContent><meta name="robots" content="noindex" /></HeadContent>
+
+<div class="inner" style="padding-block:24px 48px">
+    @if (order is null)
+    {
+        <div class="empty">
+            <h1 class="h-page">Bağlantının süresi dolmuş</h1>
+            <p class="muted">Sipariş özetini görmek için sipariş numaran ve e-posta adresinle sipariş takibini kullan.</p>
+            <a class="btn btn-primary" href="/siparis-takip">Sipariş takibi</a>
+        </div>
+    }
+    else
+    {
+        <div style="max-width:760px;display:grid;gap:20px">
+            <h1 class="h-page">Siparişin alındı</h1>
+            <p style="font-size:1.125rem">Sipariş numaran <b>@order.Number</b>. Özeti <b>@order.Email</b> adresine göndereceğiz.</p>
+            <div class="alert alert-info">Sipariş durumu: <b>@OrderStatusText.Label(order.Status)</b>. Online ödeme sonraki aşamada eklenecek; mağaza ödeme için seninle iletişime geçecek.</div>
+            <OrderLines Order="order" />
+            <div style="display:flex;gap:12px;flex-wrap:wrap"><a class="btn btn-primary" href="/">Alışverişe devam et</a><a class="btn btn-secondary" href="/siparis-takip">Sipariş takibi</a></div>
+        </div>
+    }
+</div>
+
+@code {
+    [SupplyParameterFromQuery(Name = "t")] private string? Token { get; set; }
+    private Order? order;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var number = Links.Read(Token);
+        if (number is not null) order = await Orders.GetByNumberAsync(number);
+    }
+}

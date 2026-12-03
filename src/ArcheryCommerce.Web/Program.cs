@@ -1,0 +1,100 @@
+using ArcheryCommerce;
+using ArcheryCommerce.Catalog.Services;
+using ArcheryCommerce.Customers;
+using ArcheryCommerce.Web;
+using ArcheryCommerce.Web.Components;
+using ArcheryCommerce.Web.Components.Account;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Components.Authorization;
+using Microsoft.AspNetCore.Identity;
+
+var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddRazorComponents()
+    .AddInteractiveServerComponents();
+
+builder.Services.AddArcheryModules(builder.Configuration);
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<CartCookie>();
+builder.Services.AddSingleton<OrderLinkProtector>();
+
+// ---- kimlik ----
+builder.Services.AddCascadingAuthenticationState();
+builder.Services.AddScoped<IdentityRedirectManager>();
+builder.Services.AddScoped<AuthenticationStateProvider, IdentityRevalidatingAuthenticationStateProvider>();
+
+builder.Services.AddAuthentication(options =>
+    {
+        options.DefaultScheme = IdentityConstants.ApplicationScheme;
+        options.DefaultSignInScheme = IdentityConstants.ExternalScheme;
+    })
+    .AddIdentityCookies();
+
+builder.Services.ConfigureApplicationCookie(o =>
+{
+    o.Cookie.HttpOnly = true;
+    o.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+    o.Cookie.SameSite = SameSiteMode.Lax;
+    o.LoginPath = "/Account/Login";
+    o.AccessDeniedPath = "/Account/AccessDenied";
+});
+
+builder.Services.AddDatabaseDeveloperPageExceptionFilter();
+
+builder.Services.AddIdentityCore<ApplicationUser>(options =>
+    {
+        options.SignIn.RequireConfirmedAccount = true;
+        options.Stores.SchemaVersion = IdentitySchemaVersions.Version3;
+        options.User.RequireUniqueEmail = true;
+        options.Password.RequiredLength = 10;
+        options.Lockout.MaxFailedAccessAttempts = 5;
+    })
+    .AddRoles<IdentityRole>()
+    .AddErrorDescriber<TurkishIdentityErrorDescriber>()
+    .AddEntityFrameworkStores<CustomersDbContext>()
+    .AddSignInManager()
+    .AddDefaultTokenProviders();
+
+builder.Services.AddSingleton<IEmailSender<ApplicationUser>, IdentityNoOpEmailSender>();
+
+// ---- satıcı paneli yetkisi: Admin rolü + (üretimde) iki adımlı doğrulama ----
+var requireSellerMfa = builder.Configuration.GetValue("Seller:RequireMfa", true);
+builder.Services.AddAuthorizationBuilder()
+    .AddPolicy(SellerPolicy.Name, p =>
+    {
+        p.RequireRole(Roles.Admin);
+        if (requireSellerMfa) p.RequireClaim("amr", "mfa");
+    });
+
+var app = builder.Build();
+
+if (app.Environment.IsDevelopment())
+{
+    app.UseMigrationsEndPoint();
+    await DatabaseSetup.MigrateAsync(app.Services);
+    await DatabaseSetup.SeedDevelopmentAsync(app.Services, app.Configuration);
+}
+else
+{
+    app.UseExceptionHandler("/Error", createScopeForErrors: true);
+    app.UseHsts();
+}
+
+app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
+app.UseHttpsRedirection();
+app.UseSecurityHeaders();
+
+app.MapStaticAssets();
+app.MapRazorComponents<App>()
+    .AddInteractiveServerRenderMode();
+
+app.MapAdditionalIdentityEndpoints();
+
+// Arama önerileri (header'daki otomatik tamamlama). Sonuçlar herkese açık katalog verisidir.
+app.MapGet("/api/arama/oneri", async (string? q, CatalogQueries catalog, CancellationToken ct) =>
+        Results.Ok(string.IsNullOrWhiteSpace(q) || q.Length > 80 ? [] : await catalog.SuggestAsync(q, ct)))
+    .WithName("SearchSuggestions");
+
+app.Run();
+
+public partial class Program;

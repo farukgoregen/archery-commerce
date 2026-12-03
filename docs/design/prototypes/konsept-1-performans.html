@@ -1,0 +1,876 @@
+<title>BOZOK Konsept 1</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Konsept 1 "Performans". Layout: dark compact commerce header, light shopping surfaces, one dark hero where a drawn bow releases its arrow.
+   Single deliberate look (light shop + dark brand bands), so no dark-theme switch: every color is set explicitly. */
+:root{
+  --porcelain:#F7F7F4;
+  --white:#FFFFFF;
+  --stone:#DCDDD7;
+  --stone-2:#ECEDE8;
+  --obsidian:#111312;
+  --obsidian-2:#1C1F1D;
+  --graphite:#5C615C;
+  --kizil:#A63825;
+  --kizil-d:#8C2E1E;
+  --bronze:#AD946C;
+  --ok:#2F6B3A;
+  --font-display:"Archivo","Arial Narrow",ui-sans-serif,system-ui,sans-serif;
+  --font-body:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --r:2px;
+  --gutter:max(16px,env(safe-area-inset-left,0px));
+  --max:1440px;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--porcelain);color:var(--obsidian);font-family:var(--font-body);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+img,svg{max-width:100%}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--kizil);outline-offset:2px}
+.dark :focus-visible{outline-color:var(--bronze)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.inner{max-width:var(--max);margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+@media (min-width:1024px){.inner{padding-left:max(48px,env(safe-area-inset-left,0px));padding-right:max(48px,env(safe-area-inset-right,0px))}}
+.display{font-family:var(--font-display);font-stretch:68%;font-weight:850;text-transform:uppercase;line-height:.9;letter-spacing:-.01em;margin:0;text-wrap:balance}
+h1,h2,h3{margin:0;text-wrap:balance}
+h2.sec{font-family:var(--font-display);font-stretch:75%;font-weight:800;font-size:clamp(1.75rem,3.2vw,2.5rem);line-height:1;letter-spacing:-.01em}
+p{margin:0}
+.muted{color:var(--graphite)}
+.price{font-family:var(--font-display);font-stretch:85%;font-weight:700;font-variant-numeric:tabular-nums}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 28px;border-radius:var(--r);border:2px solid transparent;font-family:var(--font-display);font-stretch:85%;font-weight:700;font-size:.9375rem;text-transform:uppercase;letter-spacing:.05em;text-decoration:none;transition:background-color .16s ease,color .16s ease,border-color .16s ease}
+.btn-primary{background:var(--kizil);color:var(--white)}
+.btn-primary:hover{background:var(--kizil-d)}
+.btn-secondary{background:transparent;border-color:var(--obsidian);color:var(--obsidian)}
+.btn-secondary:hover{background:var(--obsidian);color:var(--white)}
+.dark .btn-secondary{border-color:var(--porcelain);color:var(--porcelain)}
+.dark .btn-secondary:hover{background:var(--porcelain);color:var(--obsidian)}
+.btn[disabled]{background:var(--stone);color:var(--graphite);border-color:var(--stone);cursor:not-allowed}
+.btn-sm{min-height:40px;padding:0 18px;font-size:.8125rem}
+.link{background:none;border:0;padding:0;font-weight:600;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.link:hover{color:var(--kizil)}
+.ibtn{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:var(--r);background:transparent;border:0;position:relative}
+.ibtn svg{width:22px;height:22px}
+.ibtn:hover{background:rgba(255,255,255,.08)}
+.light .ibtn:hover,.ibtn.on-light:hover{background:var(--stone-2)}
+.badge{position:absolute;top:4px;right:2px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--kizil);color:var(--white);font-size:11px;font-weight:600;display:grid;place-items:center;line-height:1}
+
+/* ribbon + header */
+.proto{background:var(--bronze);color:var(--obsidian);font-size:.8125rem;text-align:center;padding:6px 16px}
+.proto a{font-weight:600}
+.announce{background:var(--obsidian-2);color:#C9CBC5;font-size:.8125rem}
+.announce .inner{display:flex;gap:28px;justify-content:center;align-items:center;min-height:32px;flex-wrap:wrap}
+.site-head{background:var(--obsidian);color:var(--porcelain);position:sticky;top:env(safe-area-inset-top,0px);z-index:40}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:50;background:var(--obsidian)}
+.head-main{display:grid;grid-template-columns:auto 1fr auto;gap:32px;align-items:center;min-height:76px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none}
+.logo svg{width:30px;height:30px}
+.logo span{font-family:var(--font-display);font-stretch:70%;font-weight:900;font-size:1.75rem;letter-spacing:.04em;line-height:1}
+.search{position:relative;max-width:640px;width:100%;justify-self:center}
+.search input{width:100%;height:46px;border-radius:var(--r);border:1px solid #3A3E3B;background:#F2F2EE;color:var(--obsidian);padding:0 48px 0 16px;font:inherit;font-size:.9375rem}
+.search input::placeholder{color:#6A6F6A}
+.search input:focus{outline:2px solid var(--bronze);outline-offset:1px}
+.search .go{position:absolute;right:3px;top:3px;width:40px;height:40px;border:0;background:var(--obsidian);color:var(--porcelain);border-radius:var(--r);display:grid;place-items:center}
+.search .go svg{width:18px;height:18px}
+.suggest{position:absolute;left:0;right:0;top:52px;background:var(--white);color:var(--obsidian);border:1px solid var(--stone);box-shadow:0 12px 32px rgba(17,19,18,.18);padding:8px 0;z-index:60}
+.suggest h4{margin:8px 16px 4px;font-size:.75rem;color:var(--graphite);font-weight:600}
+.suggest a{display:flex;justify-content:space-between;gap:12px;padding:8px 16px;text-decoration:none;font-size:.9375rem}
+.suggest a:hover,.suggest a[aria-selected="true"]{background:var(--stone-2)}
+.suggest a small{color:var(--graphite)}
+.head-icons{display:flex;gap:4px}
+.cats{border-top:1px solid #2A2E2B}
+.cats ul{list-style:none;margin:0;padding:0;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.cats ul::-webkit-scrollbar{display:none}
+.cats a{display:flex;align-items:center;height:48px;padding:0 14px;text-decoration:none;font-size:.9375rem;font-weight:500;white-space:nowrap;color:#D9DAD5;border-bottom:2px solid transparent}
+.cats a:hover,.cats a[aria-current="page"]{color:var(--white);border-bottom-color:var(--kizil)}
+.cats li:first-child a{padding-left:0}
+.cats a.studio{color:var(--bronze)}
+@media (max-width:860px){
+  .head-main{grid-template-columns:1fr auto;gap:8px;min-height:56px}
+  .search{grid-column:1/-1;grid-row:2;max-width:none;padding-bottom:10px}
+  .announce .inner span:nth-child(n+2){display:none}
+  .logo span{font-size:1.5rem}
+}
+
+/* hero */
+.hero{background:var(--obsidian);color:var(--porcelain);overflow:hidden;position:relative}
+.hero .inner{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:24px;align-items:end;min-height:560px;padding-block:56px 64px}
+.hero h1{font-size:clamp(3.5rem,9vw,8.5rem)}
+.hero .lede{margin-top:24px;max-width:46ch;font-size:1.125rem;color:#C9CBC5}
+.hero .ctas{display:flex;gap:12px;flex-wrap:wrap;margin-top:32px}
+.hero-art{align-self:stretch;position:relative;min-height:320px}
+.hero-art svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.streak{stroke-dasharray:1200;stroke-dashoffset:1200;animation:release .9s cubic-bezier(.2,.7,.1,1) .5s forwards}
+.arrow-fly{animation:fly .9s cubic-bezier(.2,.7,.1,1) .5s forwards}
+.string-snap{animation:snap .25s ease-out .5s forwards}
+@keyframes release{to{stroke-dashoffset:0}}
+@keyframes fly{to{transform:translateX(560px);opacity:0}}
+@keyframes snap{to{d:path("M150 70 L150 330")}}
+@media (prefers-reduced-motion:reduce){.streak{stroke-dashoffset:0;animation:none}.arrow-fly,.string-snap{animation:none}}
+@media (max-width:860px){.hero .inner{grid-template-columns:1fr;min-height:0;padding-block:40px 48px}.hero-art{order:-1;min-height:220px}}
+
+/* sections */
+.band{padding-block:72px}
+.band.tight{padding-block:48px}
+.band-head{display:flex;justify-content:space-between;align-items:end;gap:16px;margin-bottom:28px;flex-wrap:wrap}
+.dark{background:var(--obsidian);color:var(--porcelain)}
+.dark .muted{color:#A9ADA7}
+
+/* category strip */
+.catstrip{display:grid;grid-template-columns:repeat(7,minmax(140px,1fr));gap:2px;overflow-x:auto;scrollbar-width:thin}
+.catstrip a{background:var(--white);text-decoration:none;display:grid;grid-template-rows:auto auto;gap:4px;padding:16px 16px 18px;border-bottom:3px solid transparent;transition:border-color .16s ease}
+.catstrip a:hover{border-bottom-color:var(--kizil)}
+.catstrip .art{aspect-ratio:1;background:var(--stone-2);display:grid;place-items:center;margin-bottom:10px}
+.catstrip .art svg{width:70%;height:70%}
+.catstrip b{font-family:var(--font-display);font-stretch:80%;font-weight:700;font-size:1.0625rem}
+.catstrip small{color:var(--graphite)}
+
+/* levels */
+.levels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:2px solid var(--obsidian)}
+.level{padding:28px 28px 32px 0;display:grid;gap:12px;align-content:start;border-right:1px solid var(--stone)}
+.level+.level{padding-left:28px}
+.level:last-child{border-right:0}
+.level .lb{font-family:var(--font-display);font-stretch:62%;font-weight:900;font-size:clamp(3rem,6vw,5rem);line-height:.85;letter-spacing:-.02em}
+.level .lb small{font-size:.35em;font-stretch:85%;font-weight:700;letter-spacing:0;margin-left:6px;color:var(--graphite)}
+.level h3{font-size:1.125rem;font-weight:600}
+.level p{color:var(--graphite);max-width:38ch}
+@media (max-width:860px){.levels{grid-template-columns:1fr}.level,.level+.level{padding:24px 0;border-right:0;border-bottom:1px solid var(--stone)}}
+
+/* product cards */
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:32px 20px}
+.grid.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:1100px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:760px){.grid,.grid.g3{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 12px}}
+.card{position:relative;display:grid;gap:10px;align-content:start}
+.card .img{display:block;aspect-ratio:4/5;background:var(--stone-2);position:relative;overflow:hidden}
+.card .img svg.prod{position:absolute;inset:8% 12%;width:76%;height:84%;transition:transform .3s ease}
+.card:hover .img svg.prod{transform:scale(1.04)}
+.card .fav{position:absolute;top:6px;right:6px;z-index:2}
+.card .fav[aria-pressed="true"] svg{fill:var(--kizil);stroke:var(--kizil)}
+.card .tag3d{position:absolute;left:10px;bottom:10px;background:var(--obsidian);color:var(--porcelain);font-size:.75rem;font-weight:600;padding:3px 8px;border-radius:var(--r)}
+.card h3{font-size:1rem;font-weight:600;line-height:1.3}
+.card h3 a{text-decoration:none}
+.card h3 a::after{content:"";position:absolute;inset:0}
+.card .sub{font-size:.875rem;color:var(--graphite)}
+.specs{display:flex;flex-wrap:wrap;gap:6px}
+.specs span{font-size:.75rem;font-weight:500;background:var(--white);border:1px solid var(--stone);padding:2px 7px;border-radius:var(--r);font-variant-numeric:tabular-nums}
+.card .price{font-size:1.25rem}
+.sample{font-size:.75rem;color:var(--graphite);font-weight:400;font-family:var(--font-body);margin-left:6px}
+
+/* disciplines */
+.disc{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border-top:1px solid #343835}
+.disc div{padding:28px 24px 8px 0;display:grid;gap:10px;align-content:start}
+.disc div+div{padding-left:24px;border-left:1px solid #343835}
+.disc h3{font-family:var(--font-display);font-stretch:70%;font-weight:850;text-transform:uppercase;font-size:2rem;line-height:.95}
+@media (max-width:860px){.disc{grid-template-columns:1fr 1fr}.disc div:nth-child(3){padding-left:0;border-left:0}}
+
+/* studio teaser */
+.studio{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:48px;align-items:center}
+.stage{aspect-ratio:5/4;background:radial-gradient(ellipse at 50% 18%,#3A3D3A 0%,#1C1F1D 46%,#111312 80%);display:grid;place-items:center;position:relative}
+.stage svg{height:86%;width:auto}
+.stage .floor{position:absolute;bottom:12%;left:20%;right:20%;height:14px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.6),transparent)}
+.swatches{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+.swatch{width:44px;height:44px;border-radius:50%;border:2px solid #3A3E3B;padding:0;position:relative}
+.swatch[aria-pressed="true"]{border-color:var(--porcelain);box-shadow:0 0 0 3px var(--obsidian),0 0 0 5px var(--bronze)}
+.opt-label{font-size:.875rem;color:#A9ADA7;margin-top:20px}
+.pricebreak{margin-top:24px;border-top:1px solid #343835;font-variant-numeric:tabular-nums}
+.pricebreak div{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #2A2E2B;font-size:.9375rem}
+.pricebreak .tot{font-weight:600;font-size:1.0625rem}
+@media (max-width:860px){.studio{grid-template-columns:1fr;gap:28px}}
+
+/* guides */
+.guides{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
+.guide{display:grid;gap:10px;align-content:start;text-decoration:none;padding-top:16px;border-top:2px solid var(--obsidian)}
+.guide h3{font-size:1.25rem;font-weight:600;line-height:1.25}
+.guide:hover h3{color:var(--kizil)}
+.guide p{color:var(--graphite)}
+.guide .read{font-size:.875rem;font-weight:600}
+@media (max-width:860px){.guides{grid-template-columns:1fr}}
+
+/* trust + footer */
+.trust{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;padding-block:32px;border-top:1px solid var(--stone);border-bottom:1px solid var(--stone)}
+.trust div{display:grid;gap:4px}
+.trust b{font-weight:600}
+.trust span{font-size:.875rem;color:var(--graphite)}
+@media (max-width:860px){.trust{grid-template-columns:1fr 1fr}}
+footer.site{background:var(--obsidian);color:#C9CBC5;margin-top:72px;position:relative;overflow:hidden}
+footer.site .motif{display:block;width:100%;height:56px}
+.foot{display:grid;grid-template-columns:2fr repeat(3,1fr);gap:32px;padding-block:40px 32px}
+.foot h4{color:var(--porcelain);font-size:.9375rem;margin:0 0 12px}
+.foot ul{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:.9375rem}
+.foot a{text-decoration:none}
+.foot a:hover{color:var(--white);text-decoration:underline}
+.legal{border-top:1px solid #2A2E2B;padding-block:20px;font-size:.8125rem;display:flex;gap:16px;justify-content:space-between;flex-wrap:wrap}
+@media (max-width:860px){.foot{grid-template-columns:1fr 1fr}}
+
+/* breadcrumb */
+.crumbs{font-size:.875rem;color:var(--graphite);padding-block:20px 8px}
+.crumbs ol{list-style:none;margin:0;padding:0;display:flex;gap:8px;flex-wrap:wrap}
+.crumbs li+li::before{content:"/";margin-right:8px;color:var(--stone)}
+.crumbs a{text-decoration:none}
+.crumbs a:hover{text-decoration:underline}
+
+/* PLP */
+.plp-head{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;padding-bottom:20px}
+.plp-head h1{font-size:clamp(2.75rem,6vw,4.5rem)}
+.plp-head p{margin-top:10px;max-width:60ch}
+.plp{display:grid;grid-template-columns:260px minmax(0,1fr);gap:40px;align-items:start}
+.filters{position:sticky;top:150px;max-height:calc(100vh - 170px);overflow:auto;padding-right:8px}
+.fgroup{border-top:1px solid var(--stone);padding-block:14px}
+.fgroup legend,.fgroup h3{font-weight:600;font-size:.9375rem;margin-bottom:10px;padding:0}
+.fgroup fieldset{border:0;margin:0;padding:0;min-width:0}
+.check{display:flex;align-items:center;gap:10px;min-height:36px;font-size:.9375rem;cursor:pointer}
+.check input{width:18px;height:18px;accent-color:var(--kizil);margin:0}
+.check small{margin-left:auto;color:var(--graphite);font-variant-numeric:tabular-nums}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding-bottom:16px;border-bottom:1px solid var(--stone);margin-bottom:24px}
+.toolbar select{height:40px;border:1px solid var(--stone);background:var(--white);border-radius:var(--r);padding:0 12px;font:inherit;font-size:.9375rem}
+.chips{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chip{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 10px;background:var(--obsidian);color:var(--porcelain);border:0;border-radius:var(--r);font-size:.8125rem;font-weight:500}
+.chip svg{width:14px;height:14px}
+.filter-open{display:none}
+.empty{padding:48px 0;display:grid;gap:14px;justify-items:start;max-width:52ch}
+.empty h2{font-size:1.5rem}
+@media (max-width:960px){
+  .plp{grid-template-columns:1fr}
+  .filter-open{display:inline-flex}
+  .filters{position:fixed;inset:0 auto 0 0;width:min(360px,88vw);max-height:none;background:var(--porcelain);z-index:80;padding:20px max(20px,env(safe-area-inset-left,0px));transform:translateX(-102%);transition:transform .25s ease;box-shadow:8px 0 32px rgba(0,0,0,.2)}
+  .filters.open{transform:none}
+  .toolbar{position:sticky;top:116px;background:var(--porcelain);z-index:5;padding-top:10px}
+}
+.drawer-head{display:none}
+@media (max-width:960px){.drawer-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.drawer-foot{position:sticky;bottom:0;background:var(--porcelain);padding-top:12px}}
+.drawer-foot{display:none}
+@media (max-width:960px){.drawer-foot{display:block}}
+
+/* PDP */
+.pdp{display:grid;grid-template-columns:minmax(0,58fr) minmax(0,42fr);gap:48px;align-items:start;padding-top:8px}
+.gallery{display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px}
+.thumbs{display:grid;gap:8px;align-content:start}
+.thumbs button{aspect-ratio:1;background:var(--stone-2);border:2px solid transparent;border-radius:var(--r);padding:6px}
+.thumbs button[aria-current="true"]{border-color:var(--obsidian)}
+.thumbs svg{width:100%;height:100%}
+.main-img{aspect-ratio:4/5;background:var(--stone-2);position:relative;display:grid;place-items:center}
+.main-img svg.prod{width:72%;height:86%}
+.main-img .tools{position:absolute;left:12px;bottom:12px;display:flex;gap:8px}
+.tool{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 14px;background:var(--white);border:1px solid var(--stone);border-radius:var(--r);font-size:.875rem;font-weight:600}
+.tool svg{width:18px;height:18px}
+.tool:hover{border-color:var(--obsidian)}
+.buy{position:sticky;top:148px;display:grid;gap:20px}
+.buy h1{font-family:var(--font-display);font-stretch:75%;font-weight:800;font-size:clamp(2rem,3.4vw,2.75rem);line-height:1;text-transform:uppercase}
+.meta-row{display:flex;gap:16px;align-items:center;flex-wrap:wrap;font-size:.875rem;color:var(--graphite)}
+.stock{display:inline-flex;align-items:center;gap:6px;color:var(--ok);font-weight:600}
+.stock::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.buy .price{font-size:1.75rem}
+.opt h3{font-size:.9375rem;font-weight:600;margin-bottom:8px;display:flex;justify-content:space-between;gap:12px}
+.opt h3 span{font-weight:400;color:var(--graphite)}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button{min-width:64px;height:44px;padding:0 14px;border:1px solid var(--stone);background:var(--white);border-radius:var(--r);font-weight:600;font-variant-numeric:tabular-nums}
+.seg button:hover{border-color:var(--obsidian)}
+.seg button[aria-pressed="true"]{background:var(--obsidian);border-color:var(--obsidian);color:var(--white)}
+.seg button[disabled]{color:#9A9E99;text-decoration:line-through;background:var(--porcelain);cursor:not-allowed}
+.qty-row{display:grid;grid-template-columns:auto 1fr auto;gap:10px}
+.qty{display:flex;align-items:center;border:1px solid var(--stone);border-radius:var(--r);background:var(--white);height:52px}
+.qty button{width:44px;height:100%;border:0;background:none;font-size:1.25rem}
+.qty output{min-width:28px;text-align:center;font-weight:600;font-variant-numeric:tabular-nums}
+.ship{display:grid;gap:10px;border-top:1px solid var(--stone);padding-top:16px;font-size:.9375rem}
+.ship div{display:grid;grid-template-columns:22px 1fr;gap:10px}
+.ship svg{width:20px;height:20px;margin-top:2px}
+.details{margin-top:64px;max-width:920px}
+.details details{border-top:1px solid var(--stone)}
+.details details:last-child{border-bottom:1px solid var(--stone)}
+.details summary{list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:64px;cursor:pointer;font-family:var(--font-display);font-stretch:80%;font-weight:700;font-size:1.25rem}
+.details summary::-webkit-details-marker{display:none}
+.details summary::after{content:"+";font-family:var(--font-body);font-weight:400;font-size:1.5rem}
+.details details[open] summary::after{content:"–"}
+.details .body{padding-bottom:24px;display:grid;gap:12px;max-width:70ch}
+table.spec{border-collapse:collapse;width:100%;font-size:.9375rem;font-variant-numeric:tabular-nums}
+table.spec th,table.spec td{text-align:left;padding:10px 12px 10px 0;border-bottom:1px solid var(--stone);vertical-align:top}
+table.spec th{font-weight:500;color:var(--graphite);width:42%}
+.gpp{background:var(--white);border:1px solid var(--stone);padding:16px;display:grid;gap:8px}
+.gpp b{font-family:var(--font-display);font-stretch:80%;font-size:1.5rem}
+.mbar{display:none}
+@media (max-width:960px){
+  .pdp{grid-template-columns:1fr;gap:28px}
+  .buy{position:static}
+  .gallery{grid-template-columns:1fr}
+  .thumbs{grid-auto-flow:column;grid-auto-columns:64px;order:2;overflow-x:auto}
+  .mbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:45;background:var(--white);border-top:1px solid var(--stone);gap:12px;align-items:center;justify-content:space-between;padding:10px max(16px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));box-shadow:0 -6px 20px rgba(0,0,0,.08)}
+  .mbar .price{font-size:1.25rem}
+  .mbar .btn{flex:1;max-width:240px}
+  body.has-mbar footer.site{padding-bottom:80px}
+}
+
+/* drawer + dialog + toast */
+.scrim{position:fixed;inset:0;background:rgba(17,19,18,.5);z-index:70}
+.cart{position:fixed;top:0;right:0;bottom:0;width:min(440px,100vw);background:var(--porcelain);z-index:90;display:grid;grid-template-rows:auto 1fr auto;transform:translateX(102%);transition:transform .28s ease;box-shadow:-8px 0 32px rgba(0,0,0,.2);padding-top:env(safe-area-inset-top,0px)}
+.cart.open{transform:none}
+.cart header{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid var(--stone)}
+.cart header h2{font-family:var(--font-display);font-stretch:80%;font-weight:800;font-size:1.5rem;text-transform:uppercase}
+.cart .lines{overflow:auto;padding:8px 20px}
+.line{display:grid;grid-template-columns:72px 1fr auto;gap:14px;padding:14px 0;border-bottom:1px solid var(--stone)}
+.line .thumb{aspect-ratio:4/5;background:var(--stone-2);display:grid;place-items:center}
+.line .thumb svg{width:70%;height:80%}
+.line h3{font-size:.9375rem;font-weight:600}
+.line .v{font-size:.8125rem;color:var(--graphite)}
+.line .rm{font-size:.8125rem}
+.cart .sum{padding:16px 20px calc(20px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--stone);display:grid;gap:8px;font-variant-numeric:tabular-nums}
+.cart .sum div{display:flex;justify-content:space-between}
+.cart .sum .tot{font-weight:600;font-size:1.125rem;padding-top:6px;border-top:1px solid var(--stone)}
+.cart .sum .btn{margin-top:8px;width:100%}
+.cart .emptycart{padding:40px 0;display:grid;gap:12px;justify-items:start}
+dialog.viewer{border:0;padding:0;width:min(880px,94vw);background:var(--obsidian);color:var(--porcelain)}
+dialog.viewer::backdrop{background:rgba(17,19,18,.7)}
+.viewer header{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid #2A2E2B}
+.viewer .canvas{aspect-ratio:16/10;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 20%,#3A3D3A,#111312 75%);cursor:grab;touch-action:none;perspective:900px}
+.viewer .canvas svg{height:82%;transform-style:preserve-3d}
+.viewer footer{padding:12px 16px;font-size:.875rem;color:#A9ADA7;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--obsidian);color:var(--porcelain);padding:12px 18px;border-radius:var(--r);font-size:.9375rem;z-index:100;box-shadow:0 8px 24px rgba(0,0,0,.25);max-width:calc(100vw - 32px)}
+
+/* wizard + system */
+.wiz{max-width:760px;display:grid;gap:28px;padding-block:24px 8px}
+.wiz fieldset{border:0;margin:0;padding:0;display:grid;gap:10px}
+.wiz legend{font-family:var(--font-display);font-stretch:80%;font-weight:700;font-size:1.375rem;margin-bottom:6px}
+.wiz .seg button{min-width:0;padding:0 18px}
+.result{background:var(--obsidian);color:var(--porcelain);padding:28px;display:grid;gap:12px}
+.result .lb{font-family:var(--font-display);font-stretch:62%;font-weight:900;font-size:4.5rem;line-height:.85}
+.sys{display:grid;gap:56px;padding-block:16px 0}
+.palette{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.sw-card{border:1px solid var(--stone);background:var(--white)}
+.sw-card .c{height:96px}
+.sw-card div:last-child{padding:12px;font-size:.8125rem;display:grid;gap:2px}
+.sw-card b{font-size:.9375rem}
+.typescale{display:grid;gap:18px}
+.typescale div{display:grid;grid-template-columns:160px 1fr;gap:16px;align-items:baseline;border-bottom:1px solid var(--stone);padding-bottom:14px}
+.typescale small{color:var(--graphite);font-size:.8125rem}
+.btnrow{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.dodont{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.dodont div{padding:20px;border-top:3px solid var(--ok);background:var(--white);display:grid;gap:8px}
+.dodont div.no{border-top-color:var(--kizil)}
+.dodont ul{margin:0;padding-left:18px;display:grid;gap:4px;font-size:.9375rem}
+@media (max-width:760px){.dodont{grid-template-columns:1fr}.typescale div{grid-template-columns:1fr}}
+main{min-height:60vh}
+</style>
+
+<div class="proto" role="note">Konsept 1 "Performans" prototipi. BOZOK geçici çalışma adı; ürünler, fiyatlar ve stok bilgileri örnektir. <a href="#/sistem">Tasarım sistemi</a></div>
+<div class="announce"><div class="inner"><span>Türkiye'nin her yerine kargo, uzun paketler dahil</span><span>14 gün cayma hakkı</span><span>Yay seçiminde usta desteği</span></div></div>
+<header class="site-head">
+  <div class="inner head-main">
+    <a class="logo" href="#/" aria-label="BOZOK ana sayfa">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 L26 18 L16 14 L6 18 Z" fill="#A63825"/><path d="M16 14 V30" stroke="#F7F7F4" stroke-width="2.5"/><path d="M9 25 H23" stroke="#AD946C" stroke-width="2"/></svg>
+      <span>BOZOK</span>
+    </a>
+    <form class="search" role="search" id="searchForm" autocomplete="off">
+      <label class="sr" for="q">Ürün, kategori veya rehber ara</label>
+      <input id="q" name="q" type="search" placeholder="Ara: türk yayı, zihgir, 35 lb, kaftan" aria-autocomplete="list" aria-controls="suggest" aria-expanded="false">
+      <button class="go" type="submit" aria-label="Ara"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button>
+      <div class="suggest" id="suggest" role="listbox" hidden></div>
+    </form>
+    <div class="head-icons">
+      <button class="ibtn" type="button" aria-label="Hesabım" data-toast="Hesap sayfaları Phase 4'te gelecek."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></button>
+      <button class="ibtn" type="button" aria-label="Favoriler" id="favBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/></svg><span class="badge" id="favCount" hidden>0</span></button>
+      <button class="ibtn" type="button" aria-label="Sepet" id="cartBtn" aria-controls="cart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 8h14l-1 12H6L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span class="badge" id="cartCount" hidden>0</span></button>
+    </div>
+  </div>
+  <nav class="cats" aria-label="Kategoriler"><div class="inner"><ul id="catNav"></ul></div></nav>
+</header>
+
+<main id="main" tabindex="-1"></main>
+
+<footer class="site">
+  <svg class="motif" viewBox="0 0 1440 56" preserveAspectRatio="none" aria-hidden="true">
+    <g fill="none" stroke="#AD946C" stroke-width="1.2" opacity=".55">
+      <path d="M0 28 H1440"/>
+      <path d="M0 18 H380 l24 10 -24 10 H0" /><path d="M1440 18 H1060 l-24 10 24 10 H1440"/>
+      <path d="M420 28 l20 -14 h560 l20 14 -20 14 h-560 Z"/>
+      <path d="M470 28 h500" stroke-dasharray="2 10"/>
+    </g>
+  </svg>
+  <div class="inner">
+    <div class="foot">
+      <div>
+        <a class="logo" href="#/"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 L26 18 L16 14 L6 18 Z" fill="#A63825"/><path d="M16 14 V30" stroke="#F7F7F4" stroke-width="2.5"/><path d="M9 25 H23" stroke="#AD946C" stroke-width="2"/></svg><span style="color:#F7F7F4">BOZOK</span></a>
+        <p style="margin-top:14px;max-width:36ch">Geleneksel Türk okçuluğu için yaylar, oklar, ekipman ve giyim. Yeni başlayandan yarışmacıya.</p>
+      </div>
+      <div><h4>Mağaza</h4><ul><li><a href="#/kategori/yaylar">Yaylar</a></li><li><a href="#/kategori/oklar">Oklar ve temrenler</a></li><li><a href="#/kategori/giyim">Giyim</a></li><li><a href="#/sihirbaz">Yay seçim sihirbazı</a></li></ul></div>
+      <div><h4>Yardım</h4><ul><li><a href="#/" data-toast="Örnek bağlantı">Kargo ve teslimat</a></li><li><a href="#/" data-toast="Örnek bağlantı">İade ve cayma</a></li><li><a href="#/" data-toast="Örnek bağlantı">Sipariş takibi</a></li><li><a href="#/" data-toast="Örnek bağlantı">Usta destek hattı</a></li></ul></div>
+      <div><h4>Yasal</h4><ul><li><a href="#/" data-toast="Yasal metinler hukuk incelemesinden sonra eklenecek">KVKK aydınlatma metni</a></li><li><a href="#/" data-toast="Yasal metinler hukuk incelemesinden sonra eklenecek">Çerez politikası</a></li><li><a href="#/" data-toast="Yasal metinler hukuk incelemesinden sonra eklenecek">Mesafeli satış sözleşmesi</a></li></ul></div>
+    </div>
+    <div class="legal"><span>Prototip. Ticari bilgiler (unvan, MERSİS, ETBİS) canlıya çıkıştan önce eklenecek.</span><span>Ödemeler, kart bilgisi saklamayan güvenli ödeme sağlayıcısı üzerinden alınır.</span></div>
+  </div>
+</footer>
+
+<div class="scrim" id="scrim" hidden></div>
+<aside class="cart" id="cart" aria-label="Sepet" aria-hidden="true">
+  <header><h2>Sepet</h2><button class="ibtn on-light" type="button" id="cartClose" aria-label="Sepeti kapat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
+  <div class="lines" id="cartLines"></div>
+  <div class="sum" id="cartSum"></div>
+</aside>
+
+<dialog class="viewer" id="viewer" aria-labelledby="viewerTitle">
+  <header><h2 id="viewerTitle" style="font-size:1rem;font-weight:600">3D incele</h2><button class="ibtn" type="button" id="viewerClose" aria-label="Kapat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
+  <div class="canvas" id="viewerCanvas" role="img" aria-label="Ürünü döndürmek için sürükleyin veya ok tuşlarını kullanın" tabindex="0"></div>
+  <footer><span>Sürükleyerek veya ← → tuşlarıyla döndürün.</span><span>Gerçek sürümde GLB model, &lt;model-viewer&gt; ile yalnızca bu butona basıldığında yüklenecek.</span></footer>
+</dialog>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+(() => {
+  const $ = (s, el = document) => el.querySelector(s);
+  const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+  const TL = n => n.toLocaleString('tr-TR') + ' ₺';
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+  /* ---------- product art (original SVG drawings) ---------- */
+  const art = {
+    bow: (c = '#5A3420', grip = '#111312', view = '0 0 200 300') => `<svg class="prod" viewBox="${view}" aria-hidden="true"><path d="M80 62 L80 238" stroke="#3D403D" stroke-width="1.6"/><path d="M130 150 C128 110 112 82 82 62 L96 26" fill="none" stroke="${c}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M130 150 C128 190 112 218 82 238 L96 274" fill="none" stroke="${c}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><rect x="124" y="134" width="13" height="32" rx="4" fill="${grip}"/><path d="M82 62 l6 -14 M82 238 l6 14" stroke="#AD946C" stroke-width="3" stroke-linecap="round"/></svg>`,
+    arrows: (c = '#8A6A44', f = '#A63825') => `<svg class="prod" viewBox="0 0 200 300" aria-hidden="true">${[0, 16, 32].map(d => `<g transform="translate(${d - 16} 0) rotate(-8 100 150)"><path d="M100 30 L100 268" stroke="${c}" stroke-width="4" stroke-linecap="round"/><path d="M100 22 l-6 14 h12 Z" fill="#3D403D"/><path d="M100 268 l-9 -26 l9 6 Z M100 268 l9 -26 l-9 6 Z" fill="${f}"/></g>`).join('')}</svg>`,
+    quiver: (c = '#6B3F24', s = '#AD946C', id = 'q') => `<svg class="prod" viewBox="0 0 200 300" aria-hidden="true"><g transform="rotate(-6 100 150)">${[84, 100, 116].map((x, i) => `<path d="M${x} 92 L${x - 4 + i * 4} 24" stroke="#8A6A44" stroke-width="3"/><path d="M${x - 4 + i * 4} 24 l-6 16 l6 -4 l6 4 Z" fill="#A63825"/>`).join('')}<path d="M70 88 L130 88 L122 276 Q100 290 78 276 Z" fill="${c}"/><path d="M70 88 L130 88 L129 104 L71 104 Z" fill="${s}"/><path d="M76 132 L124 132 M78 236 L122 236" stroke="${s}" stroke-width="2.5"/><path d="M80 112 L80 226 M120 112 L118 226" stroke="${s}" stroke-width="1.2" stroke-dasharray="3 4"/><path d="M100 150 l14 16 l-14 16 l-14 -16 Z" fill="none" stroke="${s}" stroke-width="2"/></g></svg>`,
+    ring: (c = '#E2D6BF', l = '#5A3420') => `<svg class="prod" viewBox="0 0 200 300" aria-hidden="true"><ellipse cx="100" cy="150" rx="56" ry="50" fill="none" stroke="${c}" stroke-width="24"/><path d="M146 126 C176 124 186 150 170 168 L150 168" fill="${c}"/><ellipse cx="100" cy="150" rx="56" ry="50" fill="none" stroke="${l}" stroke-width="1.5" opacity=".5"/></svg>`,
+    kaftan: (c = '#1F3A44', t = '#AD946C') => `<svg class="prod" viewBox="0 0 200 300" aria-hidden="true"><path d="M74 46 L126 46 L172 112 L150 128 L138 102 L146 272 L54 272 L62 102 L50 128 L28 112 Z" fill="${c}"/><path d="M100 50 L100 272" stroke="${t}" stroke-width="2"/><path d="M86 46 L100 70 L114 46" fill="none" stroke="${t}" stroke-width="2"/><rect x="60" y="148" width="80" height="10" fill="${t}"/><path d="M90 84 h-10 M90 100 h-10 M90 116 h-10" stroke="${t}" stroke-width="3"/></svg>`,
+    target: () => `<svg class="prod" viewBox="0 0 200 300" aria-hidden="true"><rect x="30" y="60" width="140" height="180" fill="#E8E2D2"/><circle cx="100" cy="150" r="58" fill="#F7F7F4" stroke="#111312" stroke-width="2"/><circle cx="100" cy="150" r="40" fill="none" stroke="#111312" stroke-width="2"/><circle cx="100" cy="150" r="20" fill="#A63825"/><path d="M100 150 L150 110" stroke="#8A6A44" stroke-width="3"/></svg>`,
+    sadak: (c = '#2E2A26', s = '#AD946C') => `<svg class="prod" viewBox="0 0 200 300" aria-hidden="true"><path d="M70 40 Q130 60 132 150 Q130 240 70 262 L92 150 Z" fill="${c}"/><path d="M80 70 Q120 90 120 150 Q120 210 80 232" fill="none" stroke="${s}" stroke-width="2" stroke-dasharray="4 4"/><circle cx="112" cy="150" r="8" fill="none" stroke="${s}" stroke-width="2"/></svg>`,
+    set: () => `<svg class="prod" viewBox="0 0 200 300" aria-hidden="true"><g transform="translate(-28 0)">${art.bow('#C9A27A').replace('<svg class="prod" viewBox="0 0 200 300" aria-hidden="true">','').replace('</svg>','')}</g><g transform="translate(40 30) scale(.8)">${art.quiver('#4A2E1C').replace('<svg class="prod" viewBox="0 0 200 300" aria-hidden="true">','').replace('</svg>','')}</g></svg>`
+  };
+
+  /* ---------- sample catalog (örnek veri) ---------- */
+  const P = [
+    {id:'menzil-lamine', cat:'yaylar', name:'Menzil Lamine', sub:'Lamine Türk yayı, puta ve menzil için', type:'bow', color:'#5A3420', price:16500, lbs:[30,35,40,45,50], out:[50], hand:['Sağ','Sol'], style:'Türk', mat:'Lamine', level:'Orta', len:'52"', m3d:true},
+    {id:'bozkir-40', cat:'yaylar', name:'Bozkır', sub:'Fiberglas Türk yayı, ilk yay için', type:'bow', color:'#2F3A33', price:2400, lbs:[20,25,30,35], out:[], hand:['Sağ','Sol'], style:'Türk', mat:'Fiberglas', level:'Başlangıç', len:'50"'},
+    {id:'kepaze-egitim', cat:'yaylar', name:'Kepaze Eğitim', sub:'Kirişsiz form ve çekiş çalışması', type:'bow', color:'#8A6A44', price:1650, lbs:[15,20,25], out:[], hand:['Sağ','Sol'], style:'Kepaze', mat:'Fiberglas', level:'Başlangıç', len:'48"'},
+    {id:'puta-pro', cat:'yaylar', name:'Puta Pro', sub:'Karbon laminasyonlu yarışma yayı', type:'bow', color:'#111312', price:24800, lbs:[35,40,45,50,55], out:[55], hand:['Sağ','Sol'], style:'Türk', mat:'Karbon', level:'İleri', len:'52"', m3d:true},
+    {id:'akin-macar', cat:'yaylar', name:'Akın', sub:'Macar tipi atlı okçuluk yayı', type:'bow', color:'#6B3F24', price:7900, lbs:[25,30,35,40], out:[], hand:['Sağ','Sol'], style:'Macar', mat:'Lamine', level:'Orta', len:'54"'},
+    {id:'tolga-mogol', cat:'yaylar', name:'Tolga', sub:'Moğol tipi uzun siyahlı yay', type:'bow', color:'#3B2B20', price:9400, lbs:[35,40,45,50], out:[35], hand:['Sağ'], style:'Moğol', mat:'Lamine', level:'Orta', len:'58"'},
+    {id:'hwal-kore', cat:'yaylar', name:'Kıvrım', sub:'Kore tipi kısa yay, hızlı çekiş', type:'bow', color:'#7A2E22', price:5600, lbs:[30,35,40,45], out:[], hand:['Sağ','Sol'], style:'Kore', mat:'Fiberglas', level:'Orta', len:'48"'},
+    {id:'atli-hafif', cat:'yaylar', name:'Rüzgâr', sub:'Hafif atlı okçuluk yayı', type:'bow', color:'#4F5B4A', price:4300, lbs:[20,25,30,35], out:[], hand:['Sağ','Sol'], style:'Macar', mat:'Fiberglas', level:'Başlangıç', len:'53"'},
+    {id:'usta-boynuz', cat:'yaylar', name:'Usta Serisi', sub:'Boynuz-sinir kompozit, tezhipli', type:'bow', color:'#2A1A12', price:46000, lbs:[40,45,50], out:[40,45], hand:['Sağ'], style:'Türk', mat:'Boynuz-sinir', level:'İleri', len:'46"'},
+    {id:'menzil-flight', cat:'yaylar', name:'Menzil Flight', sub:'Uçuş atışı için kısa, sert yay', type:'bow', color:'#5B1F17', price:19900, lbs:[50,55,60,70], out:[], hand:['Sağ','Sol'], style:'Türk', mat:'Karbon', level:'İleri', len:'44"'},
+    {id:'bambu-ok', cat:'oklar', name:'Bambu Ok Seti', sub:'6 adet, doğal tüy, 30"', type:'arrows', price:1450, specs:['6 adet','30"','400 gr'], m3d:false},
+    {id:'karbon-ok', cat:'oklar', name:'Karbon Geleneksel Ok', sub:'12 adet, spine 500', type:'arrows', price:2650, specs:['12 adet','Spine 500','31"']},
+    {id:'tirkes-deri', cat:'tasima', name:'Atlı Tirkeş', sub:'Hakiki deri, bel tipi, işlemeli', type:'quiver', price:3900, specs:['Hakiki deri','Sağ el','15 ok'], m3d:true, custom:true},
+    {id:'sadak-kece', cat:'tasima', name:'Yay Kılıfı', sub:'Keçe astarlı, 52" yaylara uygun', type:'sadak', price:1250, specs:['Keçe','52"']},
+    {id:'zihgir-boynuz', cat:'aksesuar', name:'Boynuz Zihgir', sub:'El yapımı, ölçüye göre', type:'ring', price:1150, specs:['Boynuz','Sağ el'], custom:true},
+    {id:'zihgir-deri', cat:'aksesuar', name:'Deri Zihgir', sub:'Başlangıç için yumuşak deri', type:'ring', color:'#8A5A35', price:390, specs:['Deri','Ayarlanabilir']},
+    {id:'kaftan-gece', cat:'giyim', name:'Atış Kaftanı', sub:'Keten, geniş koltuk altı kesimi', type:'kaftan', price:4200, specs:['Keten','S–3XL']},
+    {id:'puta-eva', cat:'hedef', name:'EVA Puta', sub:'İç ve dış mekân hedefi', type:'target', price:2100, specs:['EVA','60×80 cm']},
+    {id:'baslangic-seti', cat:'setler', name:'İlk Yay Seti', sub:'Yay, 6 ok, tirkeş ve zihgir', type:'set', price:4650, specs:['20–30 lb','Sağ/sol']}
+  ];
+  const CATS = [
+    {id:'yaylar', name:'Yaylar', art:() => art.bow()},
+    {id:'oklar', name:'Oklar ve temrenler', art:() => art.arrows()},
+    {id:'tasima', name:'Tirkeş ve kılıf', art:() => art.quiver()},
+    {id:'aksesuar', name:'Zihgir ve aksesuar', art:() => art.ring()},
+    {id:'hedef', name:'Hedefler', art:() => art.target()},
+    {id:'giyim', name:'Giyim', art:() => art.kaftan()},
+    {id:'setler', name:'Setler', art:() => art.set()}
+  ];
+  const GUIDES = [
+    {t:'Kaç libre yayla başlamalıyım?', d:'Kaynakların çoğu yeni başlayanlara 20–35 lb aralığını öneriyor. Çekiş boyunun etiketteki değeri nasıl değiştirdiğini anlatıyoruz.'},
+    {t:'Ok ağırlığı ve GPP', d:'Geleneksel yaylarda libre başına 9–10 grain kuralı neden önemli, ok setini yayına nasıl eşlersin?'},
+    {t:'Zihgir ölçüsü nasıl alınır?', d:'Başparmak tabanını ve eklemini ayrı ölç, ikisinin arasını seç. Gün sonunda ölçmek neden daha doğru?'}
+  ];
+  const artFor = (p, view) => p.type === 'bow' ? art.bow(p.color, '#111312', view) : p.type === 'ring' && p.color ? art.ring(p.color) : art[p.type]();
+  const priceFrom = p => p.price;
+
+  /* ---------- state ---------- */
+  const state = {cart: [], favs: new Set()};
+  const toastEl = $('#toast'); let tTimer;
+  const toast = msg => { toastEl.textContent = msg; toastEl.hidden = false; clearTimeout(tTimer); tTimer = setTimeout(() => toastEl.hidden = true, 2600); };
+  document.addEventListener('click', e => { const t = e.target.closest('[data-toast]'); if (t) { e.preventDefault(); toast(t.dataset.toast); } });
+
+  /* ---------- search normalisation + synonyms ---------- */
+  const norm = s => s.toLocaleLowerCase('tr-TR').replace(/ç/g,'c').replace(/ğ/g,'g').replace(/ı/g,'i').replace(/ö/g,'o').replace(/ş/g,'s').replace(/ü/g,'u').replace(/â/g,'a').replace(/î/g,'i').replace(/û/g,'u');
+  const SYN = {'basparmak yuzugu':'zihgir','thumb ring':'zihgir','yay kilifi':'sadak kilif','okluk':'tirkes','quiver':'tirkes','horsebow':'macar atli','atli yay':'atli macar','geleneksel yay':'yay','turkish bow':'turk yay','hedef':'puta hedef'};
+  const expand = q => { let n = norm(q); Object.entries(SYN).forEach(([k, v]) => { if (n.includes(k)) n += ' ' + v; }); return n; };
+  const hay = p => norm([p.name, p.sub, p.style || '', p.mat || '', p.cat, p.type === 'ring' ? 'zihgir basparmak' : '', p.type === 'bow' ? 'yay yaylar' : '', p.type === 'quiver' ? 'tirkes okluk' : '', (p.lbs || []).map(l => l + ' lb').join(' ')].join(' '));
+  const search = q => {
+    const words = expand(q).split(/\s+/).filter(w => w.length > 1 && w !== 'lb');
+    const lbm = norm(q).match(/(\d{2})\s*lb/); const lbn = lbm ? +lbm[1] : null;
+    return P.map(p => { const h = hay(p); let s = 0; words.forEach(w => { if (h.includes(w)) s += 2; }); if (lbn && p.lbs && p.lbs.includes(lbn)) s += 3; if (lbn && p.lbs && !p.lbs.includes(lbn)) s = 0; return [p, s]; })
+      .filter(([, s]) => s > 0).sort((a, b) => b[1] - a[1]).map(([p]) => p);
+  };
+
+  /* ---------- router ---------- */
+  const main = $('#main');
+  const parse = () => { const h = location.hash.slice(1) || '/'; const [path, qs] = h.split('?'); return {parts: path.split('/').filter(Boolean), q: new URLSearchParams(qs || '')}; };
+  const setTitle = t => document.title = t ? `${t} | BOZOK Konsept 1` : 'BOZOK Konsept 1';
+  function route() {
+    const {parts, q} = parse();
+    document.body.classList.remove('has-mbar');
+    const [a, b] = parts;
+    if (!a) home(); else if (a === 'kategori') plp(b || 'yaylar', q); else if (a === 'urun') pdp(b); else if (a === 'ara') results(q.get('q') || ''); else if (a === 'sihirbaz') wizard(); else if (a === 'sistem') system(); else home();
+    $$('#catNav a').forEach(x => x.toggleAttribute('aria-current', x.getAttribute('href') === '#/kategori/' + b && a === 'kategori'));
+    $$('#catNav a[aria-current]').forEach(x => x.setAttribute('aria-current', 'page'));
+    window.scrollTo(0, 0);
+    if (location.hash) main.focus({preventScroll: true});
+  }
+  window.addEventListener('hashchange', route);
+
+  $('#catNav').innerHTML = CATS.map(c => `<li><a href="#/kategori/${c.id}">${c.name}</a></li>`).join('') + `<li><a class="studio" href="#/" data-studio>3D Studio</a></li><li><a href="#/sihirbaz">Yay seçim sihirbazı</a></li>`;
+  $('#catNav').addEventListener('click', e => { if (e.target.closest('[data-studio]')) { e.preventDefault(); if (parse().parts.length) { location.hash = '#/'; setTimeout(() => $('#studio')?.scrollIntoView(), 60); } else $('#studio')?.scrollIntoView(); } });
+
+  /* ---------- card ---------- */
+  const specsOf = p => p.type === 'bow' ? [`${Math.min(...p.lbs)}–${Math.max(...p.lbs)} lb`, p.len, p.hand.join('/')] : (p.specs || []);
+  const card = p => `<article class="card">
+      <div class="img">${artFor(p)}${p.m3d ? '<span class="tag3d">3D</span>' : ''}</div>
+      <button class="ibtn on-light fav" type="button" data-fav="${p.id}" aria-pressed="${state.favs.has(p.id)}" aria-label="${esc(p.name)} favorilere ekle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/></svg></button>
+      <div class="specs">${specsOf(p).map(s => `<span>${esc(s)}</span>`).join('')}</div>
+      <h3><a href="#/urun/${p.id}">${esc(p.name)}</a></h3>
+      <p class="sub">${esc(p.sub)}</p>
+      <p class="price">${p.type === 'bow' && p.lbs.length > 1 ? '' : ''}${TL(priceFrom(p))}<span class="sample">örnek</span></p>
+    </article>`;
+  document.addEventListener('click', e => {
+    const f = e.target.closest('[data-fav]'); if (!f) return;
+    e.preventDefault(); const id = f.dataset.fav;
+    state.favs.has(id) ? state.favs.delete(id) : state.favs.add(id);
+    $$(`[data-fav="${id}"]`).forEach(x => x.setAttribute('aria-pressed', state.favs.has(id)));
+    const n = state.favs.size; $('#favCount').hidden = !n; $('#favCount').textContent = n;
+    toast(state.favs.has(id) ? 'Favorilere eklendi' : 'Favorilerden çıkarıldı');
+  });
+  $('#favBtn').addEventListener('click', () => toast(state.favs.size ? `${state.favs.size} ürün favorilerde. Favori listesi v1 sürümünde.` : 'Henüz favori ürün yok. Kartlardaki kalp ile ekleyebilirsin.'));
+
+  /* ---------- HOME ---------- */
+  function home() {
+    setTitle('');
+    main.innerHTML = `
+    <section class="hero" aria-labelledby="heroT">
+      <div class="inner">
+        <div>
+          <h1 class="display" id="heroT">Çek.<br>Nefes al.<br>Bırak.</h1>
+          <p class="lede">Geleneksel Türk okçuluğu için yaylar, oklar ve ekipman. İlk yayını arıyorsan da, puta için yeni bir yay arıyorsan da doğru yerdesin.</p>
+          <div class="ctas"><a class="btn btn-primary" href="#/kategori/yaylar">Koleksiyonu keşfet</a><a class="btn btn-secondary" href="#/sihirbaz">Bana uygun yayı bul</a></div>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <svg viewBox="0 0 640 400" preserveAspectRatio="xMidYMid meet">
+            <g stroke="#2E322F" stroke-width="1">${Array.from({length: 13}, (_, i) => `<path d="M${40 + i * 48} 340 v${i % 4 === 0 ? -16 : -8}"/>`).join('')}<path d="M40 340 H640"/></g>
+            <path class="streak" d="M250 200 H1200" stroke="#A63825" stroke-width="2"/>
+            <path class="string-snap" d="M150 70 L40 200 L150 330" fill="none" stroke="#C9CBC5" stroke-width="2"/>
+            <path d="M250 200 C246 130 210 90 150 70 L166 22" fill="none" stroke="#AD946C" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M250 200 C246 270 210 310 150 330 L166 378" fill="none" stroke="#AD946C" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+            <rect x="240" y="176" width="22" height="48" rx="6" fill="#F7F7F4"/>
+            <g class="arrow-fly"><path d="M40 200 H330" stroke="#F7F7F4" stroke-width="4" stroke-linecap="round"/><path d="M330 200 l-16 -8 v16 Z" fill="#F7F7F4"/><path d="M44 200 l22 -12 h10 l-18 12 Z M44 200 l22 12 h10 l-18 -12 Z" fill="#A63825"/></g>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="band tight" aria-labelledby="catT"><div class="inner">
+      <div class="band-head"><h2 class="sec" id="catT">Kategoriler</h2><a class="link" href="#/kategori/yaylar">Tüm yaylar</a></div>
+      <div class="catstrip">${CATS.map(c => `<a href="#/kategori/${c.id}"><span class="art">${c.art()}</span><b>${c.name}</b><small>${P.filter(p => p.cat === c.id).length} örnek ürün</small></a>`).join('')}</div>
+    </div></section>
+
+    <section class="band" aria-labelledby="lvlT"><div class="inner">
+      <div class="band-head"><div><h2 class="sec" id="lvlT">Seviyene göre başla</h2><p class="muted" style="margin-top:8px;max-width:56ch">Çekiş ağırlığı (lb) yay seçiminde ilk karar. Aralıklar, yayın 28" çekiş boyunda ölçülen değerine göre verildi.</p></div><a class="link" href="#/sihirbaz">Sihirbazla seç</a></div>
+      <div class="levels">
+        <div class="level"><div class="lb">20–35<small>lb</small></div><h3>İlk yayım</h3><p>Formu öğrenmek için hafif bir Türk yayı ya da eğitim yayı. Sette ok, tirkeş ve zihgir hazır gelir.</p><a class="link" href="#/kategori/yaylar?seviye=Başlangıç">Başlangıç yayları</a></div>
+        <div class="level"><div class="lb">30–45<small>lb</small></div><h3>Puta ve menzile hazırım</h3><p>Lamine ve karbon yaylar, yay ağırlığına eşlenmiş ok setleri, siper ve kolçak.</p><a class="link" href="#/kategori/yaylar?seviye=Orta">Orta seviye</a></div>
+        <div class="level"><div class="lb">Atlı</div><h3>At üstünden atış</h3><p>Kısa, hafif ve hızlı kurulan yaylar. Bel ve eyer tirkeşleri.</p><a class="link" href="#/kategori/yaylar?stil=Macar">Atlı okçuluk yayları</a></div>
+      </div>
+    </div></section>
+
+    <section class="band tight" aria-labelledby="featT"><div class="inner">
+      <div class="band-head"><h2 class="sec" id="featT">Öne çıkanlar</h2><a class="link" href="#/kategori/yaylar">Hepsini gör</a></div>
+      <div class="grid">${['menzil-lamine','tirkes-deri','bozkir-40','zihgir-boynuz'].map(id => card(P.find(p => p.id === id))).join('')}</div>
+    </div></section>
+
+    <section class="band dark" aria-labelledby="discT"><div class="inner">
+      <div class="band-head"><h2 class="sec" id="discT">Dört disiplin, tek kültür</h2><p class="muted" style="max-width:52ch">Geleneksel Türk okçuluğu 2019'dan beri UNESCO'nun Somut Olmayan Kültürel Miras listesinde. Bugün dört ana disiplinde yarışılıyor.</p></div>
+      <div class="disc">
+        <div><h3>Puta</h3><p class="muted">Hedefe isabet. Salon ve açık hava yarışmaları.</p><a class="link" href="#/kategori/yaylar?stil=Türk">Puta yayları</a></div>
+        <div><h3>Menzil</h3><p class="muted">En uzağa atış. Kısa, sert yaylar ve hafif oklar.</p><a class="link" href="#/urun/menzil-flight">Menzil Flight</a></div>
+        <div><h3>Hava koşusu</h3><p class="muted">Koşarak ve hareket halinde atış.</p><a class="link" href="#/kategori/tasima">Bel tirkeşleri</a></div>
+        <div><h3>Atlı</h3><p class="muted">At üstünden atış, Macar ve Moğol tipi yaylar.</p><a class="link" href="#/kategori/yaylar?stil=Macar">Atlı yaylar</a></div>
+      </div>
+    </div></section>
+
+    <section class="band dark" id="studio" aria-labelledby="stT" style="padding-top:24px"><div class="inner studio">
+      <div class="stage"><div class="floor"></div><div id="stageArt">${art.quiver('#6B3F24', '#AD946C')}</div></div>
+      <div>
+        <h2 class="sec" id="stT">3D Studio: tirkeşini tasarla</h2>
+        <p class="muted" style="margin-top:12px;max-width:46ch">Deri rengini ve dikiş rengini seç, monogramını ekle. Seçimlerin siparişine olduğu gibi kaydedilir ve atölyede bu kayda göre üretilir.</p>
+        <p class="opt-label" id="leatherL">Deri: <span id="leatherN">Taba</span></p>
+        <div class="swatches" role="group" aria-labelledby="leatherL">${[['Taba','#6B3F24'],['Siyah','#1E1C1A'],['Bordo','#5B1F17'],['Zeytin','#4F5B4A']].map(([n, c], i) => `<button class="swatch" type="button" style="background:${c}" data-leather="${c}" data-name="${n}" aria-pressed="${i === 0}" aria-label="${n}"></button>`).join('')}</div>
+        <p class="opt-label" id="stitchL">Dikiş: <span id="stitchN">Pirinç</span></p>
+        <div class="swatches" role="group" aria-labelledby="stitchL">${[['Pirinç','#AD946C'],['Kemik','#E2D6BF'],['Kızıl','#A63825']].map(([n, c], i) => `<button class="swatch" type="button" style="background:${c}" data-stitch="${c}" data-name="${n}" aria-pressed="${i === 0}" aria-label="${n}"></button>`).join('')}</div>
+        <div class="pricebreak"><div><span>Atlı tirkeş (temel)</span><span>3.900 ₺</span></div><div><span>Deri rengi</span><span id="pbL">0 ₺</span></div><div><span>Dikiş rengi</span><span>0 ₺</span></div><div class="tot"><span>Toplam (örnek)</span><span id="pbT">3.900 ₺</span></div></div>
+        <div class="ctas" style="display:flex;gap:12px;flex-wrap:wrap;margin-top:24px"><button class="btn btn-primary" type="button" id="studioAdd">Sepete ekle</button><a class="btn btn-secondary" href="#/urun/tirkes-deri">Ürün sayfası</a></div>
+      </div>
+    </div></section>
+
+    <section class="band" aria-labelledby="gT"><div class="inner">
+      <div class="band-head"><h2 class="sec" id="gT">Rehberler</h2><a class="link" href="#/" data-toast="Rehber sayfaları Phase 4'te">Tüm rehberler</a></div>
+      <div class="guides">${GUIDES.map(g => `<a class="guide" href="#/" data-toast="Rehber içeriği Phase 4'te yazılacak"><h3>${g.t}</h3><p>${g.d}</p><span class="read">Rehberi oku</span></a>`).join('')}</div>
+    </div></section>
+
+    <div class="inner"><div class="trust">
+      <div><b>Uzun paket kargosu</b><span>Yaylar ve oklar korumalı uzun kutuda gönderilir.</span></div>
+      <div><b>14 gün cayma</b><span>Kişiye özel üretilen ürünler hariç.</span></div>
+      <div><b>Güvenli ödeme</b><span>Kart bilgin bizde saklanmaz, 3D Secure ile.</span></div>
+      <div><b>Ustaya sor</b><span>Yay ve ok seçimi için hafta içi destek.</span></div>
+    </div></div>`;
+    let leather = '#6B3F24', stitch = '#AD946C';
+    const draw = () => { $('#stageArt').innerHTML = art.quiver(leather, stitch); const extra = leather === '#6B3F24' ? 0 : 250; $('#pbL').textContent = TL(extra); $('#pbT').textContent = TL(3900 + extra); };
+    $$('[data-leather]').forEach(b => b.addEventListener('click', () => { leather = b.dataset.leather; $$('[data-leather]').forEach(x => x.setAttribute('aria-pressed', x === b)); $('#leatherN').textContent = b.dataset.name; draw(); }));
+    $$('[data-stitch]').forEach(b => b.addEventListener('click', () => { stitch = b.dataset.stitch; $$('[data-stitch]').forEach(x => x.setAttribute('aria-pressed', x === b)); $('#stitchN').textContent = b.dataset.name; draw(); }));
+    $('#studioAdd').addEventListener('click', () => { const p = P.find(x => x.id === 'tirkes-deri'); addToCart(p, `Deri ${$('#leatherN').textContent}, dikiş ${$('#stitchN').textContent}`, 1, 3900 + (leather === '#6B3F24' ? 0 : 250)); });
+  }
+
+  /* ---------- PLP ---------- */
+  const LB_RANGES = [['≤25', 0, 25], ['26–35', 26, 35], ['36–45', 36, 45], ['46+', 46, 999]];
+  function plp(catId, q) {
+    const cat = CATS.find(c => c.id === catId) || CATS[0];
+    setTitle(cat.name);
+    const items = P.filter(p => p.cat === cat.id);
+    const isBow = cat.id === 'yaylar';
+    const facets = isBow ? [
+      {key:'lb', label:'Çekiş ağırlığı', opts: LB_RANGES.map(r => r[0]), test:(p, v) => { const r = LB_RANGES.find(x => x[0] === v); return p.lbs.some(l => l >= r[1] && l <= r[2]); }},
+      {key:'el', label:'El yönü', opts:['Sağ','Sol'], test:(p, v) => p.hand.includes(v)},
+      {key:'stil', label:'Stil', opts:['Türk','Macar','Moğol','Kore','Kepaze'], test:(p, v) => p.style === v},
+      {key:'malzeme', label:'Malzeme', opts:['Fiberglas','Lamine','Karbon','Boynuz-sinir'], test:(p, v) => p.mat === v},
+      {key:'seviye', label:'Seviye', opts:['Başlangıç','Orta','İleri'], test:(p, v) => p.level === v}
+    ] : [];
+    const sel = {}; facets.forEach(f => { sel[f.key] = q.getAll(f.key); });
+    const sort = q.get('sirala') || 'onerilen';
+    const filtered = items.filter(p => facets.every(f => !sel[f.key].length || sel[f.key].some(v => f.test(p, v))));
+    if (sort === 'artan') filtered.sort((a, b) => a.price - b.price); if (sort === 'azalan') filtered.sort((a, b) => b.price - a.price);
+    const count = (f, v) => items.filter(p => f.test(p, v) && facets.every(g => g === f || !sel[g.key].length || sel[g.key].some(x => g.test(p, x)))).length;
+    const active = facets.flatMap(f => sel[f.key].map(v => ({f, v})));
+    main.innerHTML = `<div class="inner">
+      <nav class="crumbs" aria-label="Konum"><ol><li><a href="#/">Ana sayfa</a></li><li aria-current="page">${cat.name}</li></ol></nav>
+      <div class="plp-head"><div><h1 class="display">${cat.name}</h1>${isBow ? '<p class="muted">Çekiş ağırlıkları 28" çekiş boyunda ölçülmüştür. Kendi çekiş boyun daha kısaysa yay daha hafif hissettirir.</p>' : ''}</div></div>
+      <div class="plp">
+        ${isBow ? `<aside class="filters" id="filters" aria-label="Filtreler">
+          <div class="drawer-head"><h2 style="font-family:var(--font-display);font-stretch:80%;font-size:1.5rem;font-weight:800">Filtrele</h2><button class="ibtn on-light" type="button" id="fClose" aria-label="Filtreleri kapat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+          <form id="fForm">${facets.map(f => `<div class="fgroup"><fieldset><legend>${f.label}</legend>${f.opts.map(v => { const n = count(f, v); return `<label class="check"><input type="checkbox" name="${f.key}" value="${v}" ${sel[f.key].includes(v) ? 'checked' : ''} ${!n && !sel[f.key].includes(v) ? 'disabled' : ''}>${v}${f.key === 'lb' ? ' lb' : ''}<small>${n}</small></label>`; }).join('')}</fieldset></div>`).join('')}</form>
+          <div class="drawer-foot"><button class="btn btn-primary" type="button" id="fApply" style="width:100%">${filtered.length} ürünü göster</button></div>
+        </aside>` : ''}
+        <div style="${isBow ? '' : 'grid-column:1/-1'}">
+          <div class="toolbar">
+            <div class="chips">${isBow ? `<button class="btn btn-secondary btn-sm filter-open" type="button" id="fOpen"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M7 12h10M10 18h4"/></svg>Filtrele${active.length ? ` (${active.length})` : ''}</button>` : ''}
+              <span class="muted" aria-live="polite">${filtered.length} ürün</span>
+              ${active.map(({f, v}) => `<button class="chip" type="button" data-rm="${f.key}" data-v="${v}" aria-label="${f.label}: ${v} filtresini kaldır">${v}${f.key === 'lb' ? ' lb' : ''}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 6l12 12M18 6 6 18"/></svg></button>`).join('')}
+              ${active.length ? '<button class="link" type="button" id="clearAll">Tümünü temizle</button>' : ''}</div>
+            <label style="display:flex;gap:8px;align-items:center;font-size:.9375rem"><span class="muted">Sırala</span><select id="sort"><option value="onerilen">Önerilen</option><option value="artan">Fiyat: düşükten yükseğe</option><option value="azalan">Fiyat: yüksekten düşüğe</option></select></label>
+          </div>
+          ${filtered.length ? `<div class="grid ${isBow ? 'g3' : ''}">${filtered.map(card).join('')}</div>` : `<div class="empty"><h2>Bu filtrelerle eşleşen yay yok</h2><p class="muted">En son eklediğin filtreyi kaldırmayı dene ya da sihirbazdan sana uygun aralığı bul.</p><div style="display:flex;gap:12px;flex-wrap:wrap"><button class="btn btn-secondary btn-sm" type="button" id="clearAll2">Filtreleri temizle</button><a class="btn btn-primary btn-sm" href="#/sihirbaz">Sihirbazı aç</a></div></div>`}
+        </div>
+      </div></div>`;
+    $('#sort').value = sort;
+    const go = (params) => { location.hash = `#/kategori/${cat.id}${params.toString() ? '?' + params : ''}`; };
+    const current = () => { const p = new URLSearchParams(); facets.forEach(f => sel[f.key].forEach(v => p.append(f.key, v))); if (sort !== 'onerilen') p.set('sirala', sort); return p; };
+    $('#sort').addEventListener('change', e => { const p = current(); e.target.value === 'onerilen' ? p.delete('sirala') : p.set('sirala', e.target.value); go(p); });
+    const fForm = $('#fForm');
+    if (fForm) {
+      const wide = () => matchMedia('(min-width:961px)').matches;
+      const fromForm = () => { const p = new URLSearchParams(new FormData(fForm)); if (sort !== 'onerilen') p.set('sirala', sort); return p; };
+      fForm.addEventListener('change', () => { if (wide()) go(fromForm()); else { const n = items.filter(p => facets.every(f => { const vs = new FormData(fForm).getAll(f.key); return !vs.length || vs.some(v => f.test(p, v)); })).length; $('#fApply').textContent = `${n} ürünü göster`; } });
+      $('#fApply').addEventListener('click', () => go(fromForm()));
+      const panel = $('#filters');
+      $('#fOpen').addEventListener('click', () => openLayer(panel, 'open', $('#fOpen')));
+      $('#fClose').addEventListener('click', closeLayer);
+    }
+    $$('[data-rm]').forEach(b => b.addEventListener('click', () => { const p = current(); const rest = p.getAll(b.dataset.rm).filter(v => v !== b.dataset.v); p.delete(b.dataset.rm); rest.forEach(v => p.append(b.dataset.rm, v)); go(p); }));
+    [$('#clearAll'), $('#clearAll2')].forEach(b => b && b.addEventListener('click', () => go(new URLSearchParams(sort !== 'onerilen' ? {sirala: sort} : {}))));
+  }
+
+  /* ---------- PDP ---------- */
+  function pdp(id) {
+    const p = P.find(x => x.id === id); if (!p) { main.innerHTML = `<div class="inner"><div class="empty"><h1 class="display" style="font-size:3rem">Ürün bulunamadı</h1><p class="muted">Bu bağlantı eski olabilir. Aramayı dene ya da kategorilere göz at.</p><a class="btn btn-primary" href="#/kategori/yaylar">Yaylara git</a></div></div>`; return; }
+    const cat = CATS.find(c => c.id === p.cat); setTitle(p.name);
+    const isBow = p.type === 'bow';
+    let lb = isBow ? (p.lbs.find(l => !p.out.includes(l))) : null, hand = isBow ? p.hand[0] : null, qty = 1;
+    const views = isBow ? [['Tam görünüm', '0 0 200 300'], ['Siyah detayı', '60 10 70 80'], ['Kabza', '100 115 60 70'], ['Alt kol', '60 200 80 90']] : [['Tam görünüm', '0 0 200 300'], ['Yakın', '40 60 120 160']];
+    const sku = 'BZK-' + p.id.toUpperCase().replace(/-/g, '').slice(0, 8);
+    main.innerHTML = `<div class="inner">
+      <nav class="crumbs" aria-label="Konum"><ol><li><a href="#/">Ana sayfa</a></li><li><a href="#/kategori/${cat.id}">${cat.name}</a></li><li aria-current="page">${esc(p.name)}</li></ol></nav>
+      <div class="pdp">
+        <div class="gallery">
+          <div class="thumbs" role="group" aria-label="Görseller">${views.map((v, i) => `<button type="button" data-view="${v[1]}" aria-current="${i === 0}" aria-label="${v[0]}">${artFor(p, v[1])}</button>`).join('')}</div>
+          <div class="main-img" id="mainImg">${artFor(p)}<div class="tools">${p.m3d ? `<button class="tool" type="button" id="open3d"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3 4 7.5v9L12 21l8-4.5v-9L12 3Z"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/></svg>3D incele</button>` : ''}<button class="tool" type="button" data-toast="Yakınlaştırma gerçek fotoğraflarla çalışacak"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4M11 8v6M8 11h6"/></svg>Büyüt</button></div></div>
+        </div>
+        <div class="buy">
+          <div>
+            <h1>${esc(p.name)}</h1>
+            <p class="muted" style="margin-top:8px">${esc(p.sub)}</p>
+          </div>
+          <div class="meta-row"><span class="stock">Stokta (örnek)</span><span>Ürün kodu ${sku}</span><span>Henüz değerlendirme yok</span></div>
+          <p class="price" id="pPrice">${TL(p.price)}<span class="sample">örnek fiyat</span></p>
+          ${isBow ? `<div class="opt"><h3 id="lbL">Çekiş ağırlığı <span>28" çekişte ölçülür</span></h3><div class="seg" role="group" aria-labelledby="lbL">${p.lbs.map(l => `<button type="button" data-lb="${l}" aria-pressed="${l === lb}" ${p.out.includes(l) ? 'disabled aria-label="' + l + ' lb, stokta yok"' : ''}>${l} lb</button>`).join('')}</div></div>
+          <div class="opt"><h3 id="hL">El yönü <span>Sağ el: yay sol elde tutulur</span></h3><div class="seg" role="group" aria-labelledby="hL">${p.hand.map(h => `<button type="button" data-hand="${h}" aria-pressed="${h === hand}">${h} el</button>`).join('')}</div></div>` : ''}
+          <div class="qty-row">
+            <div class="qty"><button type="button" id="qm" aria-label="Adedi azalt">−</button><output id="qv" aria-live="polite">1</output><button type="button" id="qp" aria-label="Adedi artır">+</button></div>
+            <button class="btn btn-primary" type="button" id="addBtn">Sepete ekle</button>
+            <button class="ibtn on-light" type="button" data-fav="${p.id}" aria-pressed="${state.favs.has(p.id)}" aria-label="Favorilere ekle" style="border:1px solid var(--stone);width:52px;height:52px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/></svg></button>
+          </div>
+          ${p.custom ? `<a class="btn btn-secondary" href="#/" data-studio-link>Studio'da kişiselleştir</a>` : ''}
+          <div class="ship">
+            <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg><span><b>Kargo: 189 ₺ (örnek)</b>. 5.000 ₺ üzeri ücretsiz. ${isBow ? 'Uzun pakette' : ''} 2–4 iş gününde teslim.</span></div>
+            <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v4h4"/></svg><span><b>14 gün cayma hakkı.</b> ${p.custom ? 'Kişiselleştirilmiş siparişlerde cayma hakkı yoktur.' : 'Kullanılmamış ürünlerde iade kargosu bizden.'}</span></div>
+            <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16v11H8l-4 4z"/></svg><span><b>Emin değil misin?</b> <button class="link" type="button" data-toast="Usta destek hattı canlıda açılacak">Ustaya sor</button></span></div>
+          </div>
+        </div>
+      </div>
+      <div class="details">
+        <details open><summary>Açıklama</summary><div class="body"><p>${esc(p.sub)}. Bu metin örnektir. Gerçek ürün açıklaması usta ve atölye bilgileriyle birlikte yazılacak. Ürün metinlerinde av veya savaş vurgusu yapılmaz.</p></div></details>
+        <details ${isBow ? 'open' : ''}><summary>Teknik özellikler</summary><div class="body"><table class="spec"><tbody>${isBow ? `
+          <tr><th>Çekiş ağırlığı</th><td>${p.lbs.join(', ')} lb (28" çekişte)</td></tr><tr><th>Kirişli boy</th><td>${p.len}</td></tr><tr><th>Stil</th><td>${p.style}</td></tr><tr><th>Malzeme</th><td>${p.mat}</td></tr><tr><th>El yönü</th><td>${p.hand.join(', ')}</td></tr><tr><th>Seviye</th><td>${p.level}</td></tr><tr><th>Önerilen en düşük ok ağırlığı</th><td id="gppCell"></td></tr>` : (p.specs || []).map((s, i) => `<tr><th>Özellik ${i + 1}</th><td>${esc(s)}</td></tr>`).join('')}</tbody></table></div></details>
+        ${isBow ? `<details open><summary>Uyumlu oklar</summary><div class="body"><div class="gpp"><span class="muted">Geleneksel yaylarda libre başına en az 9 grain (GPP) önerilir. Daha hafif ok kuru atışa yaklaşır ve yaya zarar verebilir.</span><b id="gppB"></b><span class="muted" id="gppT"></span><a class="link" href="#/kategori/oklar">Uyumlu ok setlerini gör</a></div></div></details>` : ''}
+        <details><summary>Bakım</summary><div class="body"><p>Yayı nemli ortamda kirişli bırakma. Kirişi düzenli mumla. Örnek bakım metni.</p></div></details>
+        <details><summary>Teslimat ve iade</summary><div class="body"><p>Yaylar ve oklar korumalı uzun kutuda gönderilir. 14 gün içinde cayma hakkını kullanabilirsin. Kişiye özel üretilen ürünler cayma hakkının dışındadır; bu durum sipariş öncesi bilgilendirmede açıkça belirtilir.</p></div></details>
+      </div>
+    </div>
+    <div class="mbar" aria-label="Hızlı satın alma"><div><p class="price" id="mPrice" style="margin:0">${TL(p.price)}</p><small class="muted">${isBow ? `<span id="mVar">${lb} lb · ${hand} el</span>` : 'örnek fiyat'}</small></div><button class="btn btn-primary" type="button" id="mAdd">Sepete ekle</button></div>`;
+    document.body.classList.add('has-mbar');
+    const gpp = () => { if (!isBow) return; const g = lb * 9; $('#gppB').textContent = `${lb} lb × 9 = ${g} grain`; $('#gppT').textContent = `Seçtiğin ${lb} lb yay için ok ağırlığı en az ${g} grain olmalı.`; $('#gppCell').textContent = `${g} grain (${lb} lb için)`; $('#mVar') && ($('#mVar').textContent = `${lb} lb · ${hand} el`); };
+    gpp();
+    $$('[data-view]').forEach(b => b.addEventListener('click', () => { $$('[data-view]').forEach(x => x.setAttribute('aria-current', x === b)); const tools = $('#mainImg .tools'); $('#mainImg').innerHTML = artFor(p, b.dataset.view); $('#mainImg').append(tools); }));
+    $$('[data-lb]').forEach(b => b.addEventListener('click', () => { lb = +b.dataset.lb; $$('[data-lb]').forEach(x => x.setAttribute('aria-pressed', x === b)); gpp(); }));
+    $$('[data-hand]').forEach(b => b.addEventListener('click', () => { hand = b.dataset.hand; $$('[data-hand]').forEach(x => x.setAttribute('aria-pressed', x === b)); gpp(); }));
+    $('#qm').addEventListener('click', () => { qty = Math.max(1, qty - 1); $('#qv').textContent = qty; });
+    $('#qp').addEventListener('click', () => { qty = Math.min(9, qty + 1); $('#qv').textContent = qty; });
+    const add = () => addToCart(p, isBow ? `${lb} lb, ${hand} el` : '', qty, p.price);
+    $('#addBtn').addEventListener('click', add); $('#mAdd').addEventListener('click', add);
+    const s3 = $('#open3d'); if (s3) s3.addEventListener('click', () => open3d(p, s3));
+    const sl = $('[data-studio-link]'); if (sl) sl.addEventListener('click', e => { e.preventDefault(); location.hash = '#/'; setTimeout(() => $('#studio')?.scrollIntoView(), 60); });
+  }
+
+  /* ---------- 3D viewer stand-in ---------- */
+  const viewer = $('#viewer');
+  function open3d(p, opener) {
+    const c = $('#viewerCanvas'); c.innerHTML = artFor(p).replace('class="prod"', 'id="spin"'); let rot = 0, dragging = false, x0 = 0;
+    const apply = () => { const s = $('#spin'); if (s) s.style.transform = `rotateY(${rot}deg)`; };
+    c.onpointerdown = e => { dragging = true; x0 = e.clientX; c.setPointerCapture(e.pointerId); c.style.cursor = 'grabbing'; };
+    c.onpointermove = e => { if (!dragging) return; rot += (e.clientX - x0) * .6; x0 = e.clientX; apply(); };
+    c.onpointerup = () => { dragging = false; c.style.cursor = 'grab'; };
+    c.onkeydown = e => { if (e.key === 'ArrowLeft') { rot -= 15; apply(); } if (e.key === 'ArrowRight') { rot += 15; apply(); } };
+    $('#viewerTitle').textContent = `3D incele: ${p.name}`;
+    viewer.showModal(); viewer._opener = opener; c.focus();
+  }
+  $('#viewerClose').addEventListener('click', () => viewer.close());
+  viewer.addEventListener('close', () => viewer._opener && viewer._opener.focus());
+
+  /* ---------- layers (cart drawer, filter drawer) ---------- */
+  const scrim = $('#scrim'); let layer = null, layerOpener = null, layerClass = '';
+  function openLayer(el, cls, opener) { layer = el; layerClass = cls; layerOpener = opener; el.classList.add(cls); el.setAttribute('aria-hidden', 'false'); scrim.hidden = false; document.body.style.overflow = 'hidden'; setTimeout(() => (el.querySelector('button,a,input') || el).focus(), 30); }
+  function closeLayer() { if (!layer) return; layer.classList.remove(layerClass); layer.setAttribute('aria-hidden', 'true'); scrim.hidden = true; document.body.style.overflow = ''; layerOpener && layerOpener.focus(); layer = null; }
+  scrim.addEventListener('click', closeLayer);
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && layer) closeLayer();
+    if (e.key === 'Tab' && layer) { const f = $$('button:not([disabled]),a[href],input:not([disabled]),select', layer).filter(x => x.offsetParent !== null); if (!f.length) return; const first = f[0], last = f[f.length - 1]; if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); } else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); } }
+  });
+
+  /* ---------- cart ---------- */
+  const SHIP = 189, FREE = 5000;
+  function addToCart(p, variant, qty, unit) {
+    const key = p.id + '|' + variant; const ex = state.cart.find(l => l.key === key);
+    ex ? ex.qty = Math.min(9, ex.qty + qty) : state.cart.push({key, p, variant, qty, unit});
+    renderCart(); openLayer($('#cart'), 'open', $('#cartBtn'));
+  }
+  function renderCart() {
+    const n = state.cart.reduce((a, l) => a + l.qty, 0); $('#cartCount').hidden = !n; $('#cartCount').textContent = n;
+    const sub = state.cart.reduce((a, l) => a + l.qty * l.unit, 0); const ship = sub === 0 || sub >= FREE ? 0 : SHIP;
+    $('#cartLines').innerHTML = state.cart.length ? state.cart.map((l, i) => `<div class="line"><div class="thumb">${artFor(l.p)}</div><div><h3>${esc(l.p.name)}</h3><p class="v">${esc(l.variant || l.p.sub)}</p><div class="qty" style="height:40px;width:max-content;margin-top:8px"><button type="button" data-cq="${i}" data-d="-1" aria-label="Azalt">−</button><output>${l.qty}</output><button type="button" data-cq="${i}" data-d="1" aria-label="Artır">+</button></div></div><div style="display:grid;justify-items:end;align-content:space-between"><span class="price">${TL(l.qty * l.unit)}</span><button class="link rm" type="button" data-cr="${i}">Kaldır</button></div></div>`).join('') : `<div class="emptycart"><p><b>Sepetin boş.</b></p><p class="muted">Yay seçmekte zorlanıyorsan sihirbaz 3 soruda bir aralık önerir.</p><a class="btn btn-secondary btn-sm" href="#/sihirbaz" id="toWiz">Sihirbazı aç</a></div>`;
+    $('#cartSum').innerHTML = state.cart.length ? `<div><span>Ara toplam</span><span>${TL(sub)}</span></div><div><span>Kargo</span><span>${ship ? TL(ship) : 'Ücretsiz'}</span></div>${ship ? `<div class="muted" style="font-size:.8125rem"><span>Ücretsiz kargoya ${TL(FREE - sub)} kaldı</span></div>` : ''}<div class="tot"><span>Toplam</span><span>${TL(sub + ship)}</span></div><button class="btn btn-primary" type="button" id="checkout">Alışverişi tamamla</button><p class="muted" style="font-size:.8125rem">Tutarlar örnektir. Gerçek sürümde fiyat ve kargo sunucuda yeniden hesaplanır.</p>` : '';
+    $$('[data-cq]').forEach(b => b.addEventListener('click', () => { const l = state.cart[+b.dataset.cq]; l.qty = Math.max(1, Math.min(9, l.qty + +b.dataset.d)); renderCart(); }));
+    $$('[data-cr]').forEach(b => b.addEventListener('click', () => { state.cart.splice(+b.dataset.cr, 1); renderCart(); $('#cartClose').focus(); }));
+    const co = $('#checkout'); if (co) co.addEventListener('click', () => toast('Checkout akışı Phase 4 prototipinde: misafir alışverişi, adres, onaylar, güvenli ödeme.'));
+    const tw = $('#toWiz'); if (tw) tw.addEventListener('click', closeLayer);
+  }
+  $('#cartBtn').addEventListener('click', e => { renderCart(); openLayer($('#cart'), 'open', e.currentTarget); });
+  $('#cartClose').addEventListener('click', closeLayer);
+
+  /* ---------- search + suggestions ---------- */
+  const qIn = $('#q'), sug = $('#suggest');
+  function suggestions(v) {
+    if (v.trim().length < 2) { sug.hidden = true; qIn.setAttribute('aria-expanded', 'false'); return; }
+    const prods = search(v).slice(0, 5); const n = norm(v);
+    const cats = CATS.filter(c => norm(c.name).includes(n) || expand(v).split(' ').some(w => w.length > 2 && norm(c.name).includes(w))).slice(0, 3);
+    const guides = GUIDES.filter(g => expand(v).split(' ').some(w => w.length > 2 && norm(g.t + ' ' + g.d).includes(w))).slice(0, 2);
+    let html = '';
+    if (cats.length) html += '<h4>Kategoriler</h4>' + cats.map(c => `<a role="option" href="#/kategori/${c.id}">${c.name}</a>`).join('');
+    if (prods.length) html += '<h4>Ürünler</h4>' + prods.map(p => `<a role="option" href="#/urun/${p.id}"><span>${esc(p.name)}</span><small>${TL(p.price)}</small></a>`).join('');
+    if (guides.length) html += '<h4>Rehberler</h4>' + guides.map(g => `<a role="option" href="#/" data-toast="Rehber içeriği Phase 4'te">${g.t}</a>`).join('');
+    if (!html) html = `<h4>Sonuç yok</h4><a role="option" href="#/sihirbaz">Yay seçim sihirbazını dene</a>`;
+    sug.innerHTML = html; sug.hidden = false; qIn.setAttribute('aria-expanded', 'true');
+  }
+  let deb; qIn.addEventListener('input', () => { clearTimeout(deb); deb = setTimeout(() => suggestions(qIn.value), 150); });
+  qIn.addEventListener('keydown', e => { const opts = $$('a', sug); if (sug.hidden || !opts.length) return; const i = opts.findIndex(o => o.getAttribute('aria-selected') === 'true'); if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); const j = e.key === 'ArrowDown' ? (i + 1) % opts.length : (i - 1 + opts.length) % opts.length; opts.forEach((o, k) => o.setAttribute('aria-selected', k === j)); } if (e.key === 'Enter' && i >= 0) { e.preventDefault(); opts[i].click(); } if (e.key === 'Escape') { sug.hidden = true; } });
+  sug.addEventListener('click', e => { if (e.target.closest('a')) { sug.hidden = true; qIn.setAttribute('aria-expanded', 'false'); } });
+  document.addEventListener('click', e => { if (!e.target.closest('.search')) sug.hidden = true; });
+  $('#searchForm').addEventListener('submit', e => { e.preventDefault(); sug.hidden = true; if (qIn.value.trim()) location.hash = '#/ara?q=' + encodeURIComponent(qIn.value.trim()); });
+
+  function results(q) {
+    setTitle(`"${q}" araması`); qIn.value = q;
+    const r = search(q);
+    main.innerHTML = `<div class="inner">
+      <nav class="crumbs" aria-label="Konum"><ol><li><a href="#/">Ana sayfa</a></li><li aria-current="page">Arama</li></ol></nav>
+      <div class="plp-head"><div><h1 class="display" style="font-size:clamp(2.25rem,5vw,3.5rem)">"${esc(q)}"</h1><p class="muted">${r.length} ürün bulundu. Türkçe karakter olmadan da arayabilirsin; "basparmak yuzugu" zihgirleri bulur.</p></div></div>
+      ${r.length ? `<div class="grid">${r.map(card).join('')}</div>` : `<div class="empty"><h2>"${esc(q)}" için ürün bulamadık</h2><p class="muted">Daha genel bir kelime dene: "yay", "ok", "tirkeş". Libre ile arıyorsan "35 lb" gibi yaz.</p><div style="display:flex;gap:12px;flex-wrap:wrap"><a class="btn btn-secondary btn-sm" href="#/kategori/yaylar">Yaylara göz at</a><a class="btn btn-primary btn-sm" href="#/sihirbaz">Sihirbazı aç</a></div></div>`}
+    </div>`;
+  }
+
+  /* ---------- wizard ---------- */
+  function wizard() {
+    setTitle('Yay seçim sihirbazı');
+    const a = {exp: null, disc: null, hand: null};
+    main.innerHTML = `<div class="inner">
+      <nav class="crumbs" aria-label="Konum"><ol><li><a href="#/">Ana sayfa</a></li><li aria-current="page">Yay seçim sihirbazı</li></ol></nav>
+      <h1 class="display" style="font-size:clamp(2.75rem,6vw,4.5rem)">Sana uygun yay</h1>
+      <p class="muted" style="margin-top:12px;max-width:58ch">Üç soruyu yanıtla, sana bir çekiş ağırlığı aralığı ve filtrelenmiş yay listesi önerelim. Öneri genel kaynaklara dayanır; antrenörünün tavsiyesi her zaman önce gelir.</p>
+      <div class="wiz">
+        <fieldset><legend>Ne kadar süredir ok atıyorsun?</legend><div class="seg">${[['ilk','İlk yayım olacak'],['orta','1–2 yıldır'],['ileri','Yarışıyorum']].map(([k, t]) => `<button type="button" data-q="exp" data-v="${k}" aria-pressed="false">${t}</button>`).join('')}</div></fieldset>
+        <fieldset><legend>Nerede atacaksın?</legend><div class="seg">${[['puta','Hedefe (puta)'],['atli','At üstünden'],['menzil','Uzağa (menzil)']].map(([k, t]) => `<button type="button" data-q="disc" data-v="${k}" aria-pressed="false">${t}</button>`).join('')}</div></fieldset>
+        <fieldset><legend>Kirişi hangi elinle çekiyorsun?</legend><div class="seg">${[['Sağ','Sağ elimle'],['Sol','Sol elimle']].map(([k, t]) => `<button type="button" data-q="hand" data-v="${k}" aria-pressed="false">${t}</button>`).join('')}</div></fieldset>
+        <div id="wres" aria-live="polite"></div>
+      </div></div>`;
+    const show = () => {
+      if (!a.exp || !a.disc || !a.hand) { $('#wres').innerHTML = `<p class="muted">${[a.exp, a.disc, a.hand].filter(Boolean).length} / 3 soru yanıtlandı.</p>`; return; }
+      const rng = {ilk: ['≤25', '26–35', '20–35'], orta: ['26–35', '36–45', '30–45'], ileri: ['36–45', '46+', '35–55']}[a.exp];
+      const p = new URLSearchParams(); p.append('lb', rng[0]); p.append('lb', rng[1]); p.append('el', a.hand);
+      if (a.disc === 'atli') { p.append('stil', 'Macar'); p.append('stil', 'Moğol'); }
+      if (a.disc === 'menzil') p.append('malzeme', 'Karbon');
+      if (a.exp === 'ilk') p.append('seviye', 'Başlangıç');
+      $('#wres').innerHTML = `<div class="result"><span>Önerilen çekiş ağırlığı</span><div class="lb">${rng[2]} lb</div><p style="color:#C9CBC5;max-width:56ch">${a.exp === 'ilk' ? 'Formunu oturtana kadar hafif bir yayla başla. Çok ağır bir yay tekniği bozar.' : 'Bu aralık, düzenli antrenman yapan okçular için genel bir başlangıç noktası.'} ${a.disc === 'atli' ? 'Atlı atışta daha kısa ve hafif yaylar tercih edilir.' : ''}</p><div><a class="btn btn-primary" href="#/kategori/yaylar?${p}">Uygun yayları göster</a></div></div>`;
+    };
+    $$('[data-q]').forEach(b => b.addEventListener('click', () => { a[b.dataset.q] = b.dataset.v; $$(`[data-q="${b.dataset.q}"]`).forEach(x => x.setAttribute('aria-pressed', x === b)); show(); }));
+    show();
+  }
+
+  /* ---------- design system ---------- */
+  function system() {
+    setTitle('Tasarım sistemi');
+    const pal = [['Porselen','#F7F7F4','Ana zemin; listeleme ve satın alma yüzeyleri','Obsidyen metin 17.4:1'],['Obsidyen','#111312','Metin, header, koyu bantlar','Porselen üstünde 17.4:1'],['Kızıl','#A63825','Yalnızca ana aksiyon ve seçili durum','Beyaz metin 6.5:1'],['Taş','#DCDDD7','Ayırıcı çizgiler, pasif kenarlar','Dekoratif'],['Bronz','#AD946C','Yalnızca koyu zeminde: motif, vurgu','Obsidyen üstünde 6.4:1; açık zeminde 2.7:1, metin olarak kullanılmaz'],['Grafit','#5C615C','İkincil metin','Porselen üstünde 5.9:1']];
+    main.innerHTML = `<div class="inner">
+      <nav class="crumbs" aria-label="Konum"><ol><li><a href="#/">Ana sayfa</a></li><li aria-current="page">Tasarım sistemi</li></ol></nav>
+      <h1 class="display" style="font-size:clamp(2.75rem,6vw,4.5rem)">Konsept 1 sistemi</h1>
+      <p class="muted" style="margin-top:12px;max-width:60ch">Okçuluk bir spor olarak. Açık ve sade alışveriş yüzeyleri, koyu marka bantları, tek bir aksiyon rengi. Renk oranı hedefi: %65 açık, %25 koyu, %7 kızıl, %3 bronz.</p>
+      <div class="sys">
+        <section><h2 class="sec" style="margin-bottom:16px">Renk</h2><div class="palette">${pal.map(([n, h, r, c]) => `<div class="sw-card"><div class="c" style="background:${h}"></div><div><b>${n}</b><span>${h}</span><span class="muted">${r}</span><span class="muted">${c}</span></div></div>`).join('')}</div></section>
+        <section><h2 class="sec" style="margin-bottom:16px">Tipografi</h2><div class="typescale">
+          <div><small>Display · Archivo %68, 850</small><span class="display" style="font-size:4.5rem">Kemankeş ĞÜŞİÖÇ</span></div>
+          <div><small>H1 ürün · Archivo %75, 800</small><span style="font-family:var(--font-display);font-stretch:75%;font-weight:800;font-size:2.75rem;text-transform:uppercase;line-height:1">Menzil Lamine</span></div>
+          <div><small>H2 bölüm · Archivo %75, 800</small><span style="font-family:var(--font-display);font-stretch:75%;font-weight:800;font-size:2.5rem;line-height:1">Seviyene göre başla</span></div>
+          <div><small>Fiyat · Archivo %85, 700</small><span class="price" style="font-size:1.75rem">16.500 ₺</span></div>
+          <div><small>Gövde · Inter 16/24</small><span>Yayı nemli ortamda kirişli bırakma. Çekiş ağırlığı 28" çekiş boyunda ölçülür; ığdır, şişli, çağrı.</span></div>
+          <div><small>Yardımcı · Inter 14</small><span class="muted" style="font-size:.875rem">Ürün kodu BZK-MENZILLA · 2–4 iş günü</span></div>
+        </div></section>
+        <section><h2 class="sec" style="margin-bottom:16px">Butonlar</h2><div style="display:grid;gap:16px">
+          <div class="btnrow"><button class="btn btn-primary" type="button">Sepete ekle</button><button class="btn btn-secondary" type="button">Studio'da kişiselleştir</button><button class="link" type="button">Tüm yaylar</button><button class="ibtn on-light" type="button" aria-label="Favori" style="border:1px solid var(--stone)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/></svg></button></div>
+          <div class="btnrow"><button class="btn btn-primary btn-sm" type="button">Küçük 40 px</button><button class="btn btn-primary" type="button" disabled>Stokta yok</button><button class="btn btn-primary" type="button" aria-busy="true">Ekleniyor…</button></div>
+          <p class="muted" style="font-size:.875rem">Primary 52 px, radius 2 px, büyük harf, Archivo 700. Hover 160 ms. Focus: 2 px kızıl dış çizgi (koyu zeminde bronz). Mobil dokunma hedefleri en az 44×44 px.</p>
+        </div></section>
+        <section><h2 class="sec" style="margin-bottom:16px">Motif</h2><div class="dodont">
+          <div><b>Kullanılır</b><ul><li>Footer'daki geçme şeridi: hız çizgisi olarak yorumlanmış, ince bronz çizgi</li><li>Hero'daki atış çizgisi ve mesafe cetveli</li><li>Logo sembolü: ok ucu ve menzil işareti</li></ul></div>
+          <div class="no"><b>Kullanılmaz</b><ul><li>Arama, filtre ve form alanları</li><li>Ürün kartı çerçeveleri</li><li>Sepete ekle butonu ve checkout</li><li>Altın gradyanlar, parşömen dokusu</li></ul></div>
+        </div></section>
+      </div></div>`;
+  }
+
+  route();
+})();
+</script>

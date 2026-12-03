@@ -1,0 +1,105 @@
+@page "/sepet"
+@inject ICartService Carts
+@inject CartCookie CartCookie
+@inject NavigationManager Nav
+
+<PageTitle>Sepet</PageTitle>
+<HeadContent><meta name="robots" content="noindex" /></HeadContent>
+
+<div class="inner">
+    <nav class="crumbs" aria-label="Konum"><ol><li><a href="/">Ana sayfa</a></li><li aria-current="page">Sepet</li></ol></nav>
+    <h1 class="h-page" style="margin-bottom:24px">Sepet</h1>
+
+    @if (Added == 1) { <div class="alert alert-success" role="status" style="margin-bottom:20px">Ürün sepete eklendi.</div> }
+    @if (Limited == 1) { <div class="alert alert-warning" role="status" style="margin-bottom:20px">Stok sınırı nedeniyle eklenen adet azaltıldı.</div> }
+    @if (message is not null) { <div class="alert alert-warning" role="status" style="margin-bottom:20px">@message</div> }
+
+    @if (cart.IsEmpty)
+    {
+        <div class="empty">
+            <h2>Sepetin boş</h2>
+            <p class="muted">Yay seçmekte zorlanıyorsan sihirbaz üç soruda bir çekiş ağırlığı aralığı önerir.</p>
+            <div style="display:flex;gap:12px;flex-wrap:wrap"><a class="btn btn-primary" href="/kategori/yaylar">Yaylara göz at</a><a class="btn btn-secondary" href="/yay-secim-sihirbazi">Sihirbazı aç</a></div>
+        </div>
+    }
+    else
+    {
+        <div class="cart-wrap">
+            <div>
+                @foreach (var l in cart.Lines)
+                {
+                    <div class="line">
+                        <a class="thumb" href="/urun/@l.ProductSlug" tabindex="-1" aria-hidden="true"><ProductArt Kind="@l.ArtKind" Color="@l.ArtColor" ImageUrl="@l.ImageUrl" Alt="" /></a>
+                        <div>
+                            <h3><a href="/urun/@l.ProductSlug">@l.ProductName</a></h3>
+                            <p class="v">@l.VariantLabel · @l.Sku</p>
+                            @if (!l.IsAvailable) { <p class="field-error">Bu ürün artık satışta değil. Sepetten çıkar.</p> }
+                            else if (l.QuantityExceedsStock) { <p class="field-error">Stokta @l.Stock adet kaldı. Adedi güncelle.</p> }
+                            <div class="acts">
+                                <form method="post" @formname="@($"qty-{l.VariantId}")" @onsubmit="() => UpdateQuantity(l.VariantId)" data-autosubmit-always>
+                                    <AntiforgeryToken />
+                                    <label class="sr-only" for="q-@l.VariantId">Adet</label>
+                                    <select id="q-@l.VariantId" name="Quantity">
+                                        @for (var i = 1; i <= 10; i++) { <option value="@i" selected="@(i == l.Quantity)">@i</option> }
+                                    </select>
+                                    <noscript><button class="btn btn-secondary btn-sm" type="submit">Güncelle</button></noscript>
+                                </form>
+                                <form method="post" @formname="@($"rm-{l.VariantId}")" @onsubmit="() => Remove(l.VariantId)">
+                                    <AntiforgeryToken />
+                                    <button class="link" type="submit">Kaldır</button>
+                                </form>
+                            </div>
+                        </div>
+                        <div class="right">
+                            <span class="price">@Money.Format(l.LineTotal)</span>
+                            @if (l.Quantity > 1) { <small class="muted">Adet: @Money.Format(l.UnitPrice)</small> }
+                        </div>
+                    </div>
+                }
+            </div>
+            <aside class="summary" aria-label="Sipariş özeti">
+                <h2>Özet</h2>
+                <div class="row"><span>Ara toplam (@cart.ItemCount ürün)</span><span>@Money.Format(cart.Subtotal)</span></div>
+                <div class="row"><span>Kargo</span><span>@(cart.Shipping == 0 ? "Ücretsiz" : Money.Format(cart.Shipping))</span></div>
+                @if (cart.Shipping > 0) { <p class="hint">Ücretsiz kargoya @Money.Format(cart.RemainingForFreeShipping) kaldı.</p> }
+                <div class="row tot"><span>Toplam</span><span>@Money.Format(cart.Total)</span></div>
+                <p class="hint">KDV dahil. Fiyat ve kargo, siparişi verirken sunucuda yeniden hesaplanır.</p>
+                @if (cart.HasProblems)
+                {
+                    <button class="btn btn-primary btn-block" type="button" disabled>Önce sepeti düzelt</button>
+                }
+                else
+                {
+                    <a class="btn btn-primary btn-block" href="/odeme">Alışverişi tamamla</a>
+                }
+                <a class="link" href="/" style="justify-self:center;margin-top:6px">Alışverişe devam et</a>
+            </aside>
+        </div>
+    }
+</div>
+
+@code {
+    [SupplyParameterFromQuery(Name = "eklendi")] private int? Added { get; set; }
+    [SupplyParameterFromQuery(Name = "sinir")] private int? Limited { get; set; }
+    [SupplyParameterFromForm] private int? Quantity { get; set; }
+
+    private CartView cart = CartView.Empty(0);
+    private string? message;
+
+    protected override async Task OnInitializedAsync() => cart = await Carts.GetAsync(CartCookie.Get());
+
+    private async Task UpdateQuantity(int variantId)
+    {
+        if (CartCookie.Get() is not { } id) return;
+        var r = await Carts.SetQuantityAsync(id, variantId, Math.Clamp(Quantity ?? 1, 1, 10));
+        message = r.Error;
+        cart = await Carts.GetAsync(id);
+    }
+
+    private async Task Remove(int variantId)
+    {
+        if (CartCookie.Get() is not { } id) return;
+        await Carts.RemoveAsync(id, variantId);
+        cart = await Carts.GetAsync(id);
+    }
+}

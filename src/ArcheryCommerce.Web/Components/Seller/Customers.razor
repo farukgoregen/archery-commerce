@@ -1,0 +1,49 @@
+@page "/satici/musteriler"
+@rendermode InteractiveServer
+
+<PageTitle>Müşteriler · Satıcı paneli</PageTitle>
+
+<div class="seller-head"><h1>Müşteriler</h1></div>
+<p class="muted" style="margin:-12px 0 16px;max-width:70ch">Üye müşteriler. Misafir siparişler sipariş listesinde görünür. Kişisel veriler KVKK kapsamında yalnızca sipariş ve destek için kullanılmalı.</p>
+
+<div class="filters-bar">
+    <div class="field"><label for="s">Ara</label><input id="s" class="input" @bind="search" @bind:event="oninput" @bind:after="Reload" placeholder="E-posta veya ad" /></div>
+</div>
+
+@if (result is null) { <p class="muted">Yükleniyor…</p> }
+else if (result.Items.Count == 0) { <div class="panel">Henüz üye müşteri yok.</div> }
+else
+{
+    <div class="tbl-wrap">
+        <table class="data">
+            <thead><tr><th>E-posta</th><th>Ad soyad</th><th>E-posta doğrulandı</th><th>Rol</th><th>Kayıt</th></tr></thead>
+            <tbody>
+                @foreach (var c in result.Items)
+                {
+                    <tr>
+                        <td>@c.Email</td><td>@(c.FullName ?? "—")</td>
+                        <td><span class="pill @(c.EmailConfirmed ? "on" : "off")">@(c.EmailConfirmed ? "Evet" : "Hayır")</span></td>
+                        <td>@(c.IsAdmin ? "Satıcı" : "Müşteri")</td>
+                        <td>@c.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <div class="pager">
+        <button class="btn btn-secondary btn-sm" disabled="@(page <= 1)" @onclick="() => Go(page - 1)">Önceki</button>
+        <span>@result.Page / @result.PageCount · @result.Total kişi</span>
+        <button class="btn btn-secondary btn-sm" disabled="@(page >= result.PageCount)" @onclick="() => Go(page + 1)">Sonraki</button>
+    </div>
+}
+
+@code {
+    private PagedResult<CustomerRow>? result;
+    private string? search;
+    private int page = 1;
+
+    protected override Task OnInitializedAsync() => Load();
+    private async Task Reload() { page = 1; await Load(); }
+    private async Task Go(int p) { page = p; await Load(); }
+    private async Task Load() => result = await Use<CustomerService, PagedResult<CustomerRow>>(s => s.ListAsync(search, page));
+}

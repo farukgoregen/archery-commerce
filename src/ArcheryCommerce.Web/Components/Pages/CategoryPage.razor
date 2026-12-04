@@ -19,7 +19,7 @@ else
     <div class="inner">
         <nav class="crumbs" aria-label="Konum"><ol><li><a href="/">Ana sayfa</a></li><li aria-current="page">@cat.Name</li></ol></nav>
         <div class="plp-head">
-            <h1 class="h-page"><span class="bm" data-ciz="@Motifs.ForCategorySlug(cat.Slug)" data-boyut="44"></span>@cat.Name</h1>
+            <h1 class="h-page"><span class="bm" data-ciz="@Motifs.HeadingFor(cat.Slug)" data-boyut="44"></span>@cat.Name</h1>
             @if (!string.IsNullOrWhiteSpace(cat.Description)) { <p class="muted">@cat.Description</p> }
         </div>
         <div class="plp">

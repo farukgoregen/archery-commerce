@@ -81,6 +81,13 @@ public static class Motifs
         _ => "kocboynuzu",
     };
 
+    /// <summary>Kategori başlığının motifi: geleneksel motif değil, aynı çizim dilinde bizim çizimimiz (motifler.js "başlık motifleri").</summary>
+    public static string HeadingFor(string slug) => slug switch
+    {
+        "oklar" => "temren", "tasima" => "tirkes", "aksesuar" => "zihgir", "hedefler" => "puta",
+        "giyim" => "kaftan", "setler" => "set", _ => "yay",
+    };
+
     // Kart kenarlarında ürünü koruyan, bereket getiren motifler: her ürün kendi ikilisini alır, komşu kartlar farklı görünür.
     private static readonly string[] Pool =
         ["cengel", "hac", "pitrak", "orumcek", "kurtagzi", "kurtizi", "akrep", "goz", "ejder", "tarak", "el", "suyolu", "kupe", "sandikli", "askbirlesim", "hayatagaci", "yildiz"];

@@ -139,6 +139,70 @@
       { t: "line", mx: 1, p: [[41,24],[46,24]] }, { t: "line", my: 1, p: [[24,7],[24,2]] },
       { t: "line", mx: 1, p: [[24,17],[31,24],[24,31]] },
       { t: "dot", d: [24,24,2.4] } ] },
+
+    // Başlık motifleri: geleneksel motif değil, bizim çizimlerimiz. Aynı ızgara, aynı çift iplik dili; okçuluğun nesneleri.
+    yay: { ad: "Yay", kisa: "güç", anlam: "Kabzası, kolları ve siyahlarıyla Türk yayı", parts: [
+      { t: "poly", p: [[14,20],[18,20],[18,28],[14,28]] },
+      { t: "line", my: 1, p: [[16,20],[19,13],[24,8],[29,6],[33,2]] },
+      { t: "line", p: [[29,6],[29,42]] },
+      { t: "line", p: [[9,24],[29,24]] }, { t: "poly", p: [[3,24],[9,20.5],[9,27.5]] },
+      { t: "line", my: 1, p: [[29,24],[34,20]] },
+      { t: "dot", d: [38,24,1.6] } ] },
+    temren: { ad: "Temren", kisa: "isabet", anlam: "Kanatlı ok ucu ve sapı", parts: [
+      { t: "half", p: [[24,3],[37,21],[30,22],[28,30],[24,30]] },
+      { t: "line", p: [[24,10],[24,25]] },
+      { t: "line", p: [[24,30],[24,45]] },
+      { t: "line", p: [[20,35],[28,35]] }, { t: "line", p: [[20,39],[28,39]] },
+      { t: "dot", mx: 1, d: [33,30,1.5] } ] },
+    tirkes: { ad: "Tirkeş", kisa: "hazırlık", anlam: "Okları taşıyan kılıf", parts: [
+      { t: "half", p: [[24,14],[33,14],[35,18],[32,44],[24,44]] },
+      { t: "line", p: [[24,14],[24,3]] }, { t: "line", mx: 1, p: [[29,14],[33,4]] },
+      { t: "dot", d: [24,3,1.8] }, { t: "dot", mx: 1, d: [33,4,1.8] },
+      { t: "line", p: [[15,22],[33,22]] }, { t: "line", p: [[16,37],[32,37]] },
+      { t: "dot", d: [24,29.5,2.4] } ] },
+    zihgir: { ad: "Zihgir", kisa: "koruma", anlam: "Başparmağı kirişten koruyan yüzük", parts: [
+      { t: "half", p: [[24,8],[31,8],[38,15],[38,26],[31,33],[24,33]] },
+      { t: "line", mx: 1, p: [[24,15],[28,15],[32,19],[32,22],[28,26],[24,26]] },
+      { t: "poly", p: [[18,33],[30,33],[24,44]] },
+      { t: "dot", d: [24,20.5,1.8] } ] },
+    puta: { ad: "Puta", kisa: "odak", anlam: "Hedef ve ona saplanan ok", parts: [
+      { t: "half", p: [[24,6],[42,24],[24,42]] },
+      { t: "line", mx: 1, p: [[24,14],[34,24],[24,34]] },
+      { t: "line", p: [[27,21],[44,4]] },
+      { t: "line", p: [[44,4],[44,10]] }, { t: "line", p: [[44,4],[38,4]] },
+      { t: "dot", d: [24,24,2.8] } ] },
+    kaftan: { ad: "Kaftan", kisa: "gelenek", anlam: "Yakalı, kuşaklı kaftan", parts: [
+      { t: "half", p: [[24,14],[20,6],[14,9],[6,13],[4,25],[9,26],[11,18],[13,20],[11,44],[24,44]] },
+      { t: "line", p: [[24,14],[24,44]] },
+      { t: "line", p: [[12,28],[36,28]] },
+      { t: "dot", mx: 1, d: [28,21,1.4] }, { t: "dot", mx: 1, d: [28,36,1.4] } ] },
+    set: { ad: "Set", kisa: "bir aradalık", anlam: "Çaprazlanmış iki ok", parts: [
+      { t: "line", mx: 1, p: [[10,42],[37,7]] },
+      { t: "poly", mx: 1, p: [[39,4],[31,7],[36,12]] },
+      { t: "line", mx: 1, p: [[10,42],[10,36]] }, { t: "line", mx: 1, p: [[10,42],[16,42]] },
+      { t: "half", p: [[24,17],[31,24],[24,31]] },
+      { t: "dot", d: [24,24,1.8] } ] },
+    carsi: { ad: "Çarşı kapısı", kisa: "giriş", anlam: "Sivri kemerli kapı", parts: [
+      { t: "half", p: [[24,4],[31,8],[36,14],[38,22],[38,44],[24,44]] },
+      { t: "line", mx: 1, p: [[24,13],[29,17],[31,24],[31,44]] },
+      { t: "line", mx: 1, p: [[38,44],[45,44]] },
+      { t: "dot", d: [24,8,1.6] }, { t: "dot", d: [24,32,2] } ] },
+    seviye: { ad: "Basamak", kisa: "ilerleme", anlam: "Yükselen üç basamak", parts: [
+      { t: "poly", p: [[8,42],[16,42],[16,32],[8,32]] },
+      { t: "poly", p: [[20,42],[28,42],[28,22],[20,22]] },
+      { t: "poly", p: [[32,42],[40,42],[40,12],[32,12]] },
+      { t: "line", p: [[4,45],[44,45]] },
+      { t: "dot", d: [12,27,2] }, { t: "dot", d: [24,17,2] }, { t: "dot", d: [36,7,2] } ] },
+    tezgah: { ad: "Tezgâh", kisa: "ustalık", anlam: "Örs ve çekiç", parts: [
+      { t: "poly", p: [[5,22],[40,22],[40,28],[31,30],[29,36],[35,42],[13,42],[19,36],[17,30],[10,27]] },
+      { t: "poly", p: [[24,5],[38,5],[38,11],[24,11]] },
+      { t: "line", p: [[31,11],[31,18]] },
+      { t: "dot", d: [20,16,1.4] }, { t: "dot", d: [43,15,1.4] }, { t: "dot", d: [15,11,1.2] } ] },
+    disiplin: { ad: "Dört yön", kisa: "birlik", anlam: "Tek merkezden dört yöne ok", parts: [
+      { t: "half", p: [[24,17],[31,24],[24,31]] },
+      { t: "line", my: 1, p: [[24,17],[24,8]] }, { t: "line", mx: 1, p: [[31,24],[40,24]] },
+      { t: "poly", my: 1, p: [[24,3],[20.5,9],[27.5,9]] }, { t: "poly", mx: 1, p: [[45,24],[39,20.5],[39,27.5]] },
+      { t: "dot", mx: 1, my: 1, d: [36,12,1.6] }, { t: "dot", d: [24,24,2] } ] },
   };
 
   const mirX = (pts) => pts.map(([x, y]) => [2 * C - x, y]);

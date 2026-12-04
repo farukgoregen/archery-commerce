@@ -709,3 +709,14 @@ table.spec th::before { content: ""; position: absolute; left: 10px; top: 50%; w
 .cats a:hover::after, .cats a.active::after { opacity: 1; transform: scaleX(1); }
 .cats a:focus-visible { outline: 1px solid var(--bronze); outline-offset: -8px; }
 @media (prefers-reduced-motion: reduce) { .cats a::after { transition: none; } }
+
+/* ---------- logo işareti: motiflerle aynı çift iplik ---------- */
+.logo svg.logo-mark { width: 42px; height: 42px; }
+.logo-mark .lm-yildiz { fill: #8E2219; }
+.logo-mark .lm-sekizgen { fill: #241A13; }
+.logo-mark .lm-alt { fill: none; stroke: #3A2416; stroke-width: 3.4; }
+.logo-mark .lm-ust { fill: none; stroke: #D9B76E; stroke-width: 1.5; }
+.logo-mark .lm-goz { fill: #D9B76E; }
+.logo-mark .lm-kubbe { fill: #8E2219; }
+.logo-mark .lm-alt .lm-ic { stroke-width: 2.6; }
+.logo-mark .lm-ust .lm-ic { stroke-width: 1.2; }

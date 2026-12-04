@@ -90,11 +90,11 @@ else
         </div>
 
         <div class="details">
-            <details open><summary><span class="ozet-simge" data-ciz="el" data-boyut="30"></span>Açıklama</summary><div class="body">@p.Description</div></details>
+            <details open><summary>@OzetIkon("tomar")Açıklama</summary><div class="body">@p.Description</div></details>
             @if (p.Specs.Count > 0)
             {
                 <details open>
-                    <summary><span class="ozet-simge" data-ciz="sandikli" data-boyut="30"></span>Teknik özellikler</summary>
+                    <summary>@OzetIkon("olcu")Teknik özellikler</summary>
                     <div class="body">
                         <table class="spec"><tbody>
                             @if (Lbs.Count > 0) { <tr><th>Çekiş ağırlığı</th><td>@string.Join(", ", Lbs) lb (28" çekişte)</td></tr> }
@@ -107,7 +107,7 @@ else
             @if (v?.DrawWeightLb is { } lb && p.ArtKind == ArtKinds.Bow)
             {
                 <details open>
-                    <summary><span class="ozet-simge" data-ciz="kurtizi" data-boyut="30"></span>Uyumlu oklar</summary>
+                    <summary>@OzetIkon("ok")Uyumlu oklar</summary>
                     <div class="body">
                         <div class="gpp">
                             <span class="muted">Geleneksel yaylarda libre başına en az 9 grain (GPP) önerilir. Daha hafif ok kuru atışa yaklaşır ve yaya zarar verebilir.</span>
@@ -118,7 +118,7 @@ else
                     </div>
                 </details>
             }
-            <details><summary><span class="ozet-simge" data-ciz="suyolu" data-boyut="30"></span>Teslimat ve iade</summary><div class="body">Yaylar ve oklar korumalı uzun kutuda gönderilir. 14 gün içinde cayma hakkını kullanabilirsin. Kişiye özel üretilen ürünler cayma hakkının dışındadır; bu durum sipariş öncesi bilgilendirmede açıkça belirtilir.</div></details>
+            <details><summary>@OzetIkon("denk")Teslimat ve iade</summary><div class="body">Yaylar ve oklar korumalı uzun kutuda gönderilir. 14 gün içinde cayma hakkını kullanabilirsin. Kişiye özel üretilen ürünler cayma hakkının dışındadır; bu durum sipariş öncesi bilgilendirmede açıkça belirtilir.</div></details>
         </div>
 
         @if (related.Count > 0)
@@ -145,6 +145,20 @@ else
 }
 
 @code {
+    // Detay başlıklarının simgeleri: motif değil, motiflerle aynı çift iplik çizim dili (koyu alt iplik + altın üst iplik, kök boya nokta).
+    private static readonly Dictionary<string, (string Cizgi, string Dolgu)> Ikonlar = new()
+    {
+        ["tomar"] = ("M10 6h13a2.5 2.5 0 0 1 0 5H10a2.5 2.5 0 0 1 0-5z M10 21h13a2.5 2.5 0 0 1 0 5H10a2.5 2.5 0 0 1 0-5z M11 11v10 M22 11v10 M14 14.5h5 M14 17.5h3", "M23 15l2 2-2 2-2-2z"),
+        ["olcu"] = ("M4 22L22 4l6 6L10 28z M9 17l2.5 2.5 M12 14l3.5 3.5 M15 11l2.5 2.5 M18 8l3.5 3.5", "M8 22l2 2-2 2-2-2z"),
+        ["ok"] = ("M6 26L24 8 M6 26v-6 M6 26h6 M9.5 22.5v-6 M9.5 22.5h6", "M27 5l-1.5 7.5-6-6z"),
+        ["denk"] = ("M6 11l10-5 10 5v11l-10 5-10-5z M6 11l10 5 10-5 M16 16v11 M11 8.5l10 5v4", "M16 19l2 2-2 2-2-2z"),
+    };
+
+    private static MarkupString OzetIkon(string ad)
+    {
+        var (c, d) = Ikonlar[ad];
+        return new($"<svg class=\"ozet-ikon\" viewBox=\"0 0 32 32\" aria-hidden=\"true\"><path class=\"i-alt\" d=\"{c}\"/><path class=\"i-ust\" d=\"{c}\"/><path class=\"i-dolgu\" d=\"{d}\"/></svg>");
+    }
     [Parameter] public string Slug { get; set; } = "";
     [SupplyParameterFromQuery(Name = "v")] private int? VariantParam { get; set; }
     [SupplyParameterFromForm] private int? VariantId { get; set; }

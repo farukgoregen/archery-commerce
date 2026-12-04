@@ -694,3 +694,18 @@ table.spec th::before { content: ""; position: absolute; left: 10px; top: 50%; w
 #blazor-error-ui .dismiss { cursor: pointer; position: absolute; right: .75rem; top: .5rem; }
 
 @media (max-width: 960px) { .buy { position: relative; } }
+
+/* ---------- kategori menüsü: arama çerçevesiyle aynı baklava uçlu çizgi dili ---------- */
+.cats { border-top: 0; }
+.cats .inner { position: relative; padding-top: 1px; background: linear-gradient(90deg, transparent, rgba(201,164,92,.55) 12%, rgba(201,164,92,.55) 88%, transparent) no-repeat 50% 0 / calc(100% - 40px) 1px; }
+.cats .inner::before, .cats .inner::after { content: ""; position: absolute; top: -4px; width: 8px; height: 8px; background: var(--obsidian); border: 1px solid var(--bronze); transform: rotate(45deg); }
+.cats .inner::before { left: 16px; } .cats .inner::after { right: 16px; }
+.cats li + li::before { width: 5px; height: 5px; border-color: rgba(201,164,92,.6); opacity: 1; }
+.cats a { position: relative; height: 52px; border-bottom: 0; letter-spacing: .01em; transition: color .18s var(--ease); }
+.cats a::after { content: ""; position: absolute; left: 50%; bottom: 9px; width: 46px; height: 7px; margin-left: -23px; opacity: 0; transform: scaleX(.4); transition: opacity .2s var(--ease), transform .25s var(--ease);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='46' height='7'%3E%3Cpath d='M0 3.5h17M29 3.5h17' stroke='%23C9A45C' stroke-width='1'/%3E%3Cpath d='M23 .5l3 3-3 3-3-3z' fill='none' stroke='%23C9A45C'/%3E%3C/svg%3E") no-repeat center / 46px 7px; }
+.cats a.active::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='46' height='7'%3E%3Cpath d='M0 3.5h17M29 3.5h17' stroke='%23C9A45C' stroke-width='1'/%3E%3Cpath d='M23 .5l3 3-3 3-3-3z' fill='%23B8331F' stroke='%23C9A45C'/%3E%3C/svg%3E"); }
+.cats a:hover, .cats a.active { color: var(--bronze); border-bottom-color: transparent; }
+.cats a:hover::after, .cats a.active::after { opacity: 1; transform: scaleX(1); }
+.cats a:focus-visible { outline: 1px solid var(--bronze); outline-offset: -8px; }
+@media (prefers-reduced-motion: reduce) { .cats a::after { transition: none; } }

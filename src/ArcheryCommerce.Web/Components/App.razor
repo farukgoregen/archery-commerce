@@ -6,15 +6,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <BasePath />
     <ResourcePreloader />
-    @* Fontlar: canlıya çıkmadan önce self-host edilecek (KVKK + performans bütçesi, PERF-03) *@
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Inter:wght@400;500;600&display=swap" />
+    @* Fontlar yerel (Alegreya ailesi, OFL): ziyaretçi Google'a bağlanmaz (KVKK, PERF-03) *@
+    <link rel="preload" href="/fonts/alegreya-sc-700-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/alegreya-sans-400-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="@Assets["fonts.css"]" />
     <link rel="stylesheet" href="@Assets["app.css"]" />
     <link rel="stylesheet" href="@Assets["ArcheryCommerce.Web.styles.css"]" />
     <ImportMap />
     <link rel="icon" type="image/png" href="favicon.png" />
-    <meta name="theme-color" content="#111312" />
+    <meta name="theme-color" content="#1A1410" />
     <HeadOutlet />
 </head>
 
@@ -23,6 +23,7 @@
     <ReconnectModal />
     <script src="@Assets["_framework/blazor.web.js"]"></script>
     <script src="@Assets["js/site.js"]"></script>
+    <script src="@Assets["js/motifler.js"]"></script>
     <script src="@Assets["Components/Account/Shared/PasskeySubmit.razor.js"]" type="module"></script>
 </body>
 

@@ -24,15 +24,28 @@ else
         <nav class="crumbs" aria-label="Konum"><ol><li><a href="/">Ana sayfa</a></li><li><a href="/kategori/@p.Category!.Slug">@p.Category.Name</a></li><li aria-current="page">@p.Name</li></ol></nav>
         <div class="pdp">
             <div>
-                <div class="main-img">
-                    <ProductArt Kind="@p.ArtKind" Color="@p.ArtColor" ImageUrl="@p.ImageUrl" Alt="@p.Name" Eager="true" />
+                @{ var motif = Motifs.ForKind(p.ArtKind); var (motifName, motifMeaning) = Motifs.Describe(motif); }
+                @* Ürün görseli mihrabiye nişin içinde; köşebentlerde ürünün çarşı simgesi (K-19) *@
+                <div class="mihrap">
+                    <svg class="frame" viewBox="0 0 400 500" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+                        <path class="nis-ic" d="M30 500V200A262 262 0 0 1 200 26 262 262 0 0 1 370 200V500Z" fill="#E9E1D3" />
+                        <path d="M30 500V200A262 262 0 0 1 200 26 262 262 0 0 1 370 200V500" fill="none" stroke="#7A5226" stroke-width="1.6" vector-effect="non-scaling-stroke" />
+                        <path d="M44 500V204A248 248 0 0 1 200 41 248 248 0 0 1 356 204V500" fill="none" stroke="#8E2219" stroke-width="2.4" stroke-dasharray="0 8" stroke-linecap="round" vector-effect="non-scaling-stroke" />
+                        <path d="M56 500V208A236 236 0 0 1 200 54 236 236 0 0 1 344 208V500" fill="none" stroke="#BDAE96" vector-effect="non-scaling-stroke" />
+                        <path d="m200 12 13 13-13 13-13-13Z" fill="#EEE9DF" stroke="#7A5226" vector-effect="non-scaling-stroke" /><path d="m200 20 5 5-5 5-5-5Z" fill="#8E2219" />
+                    </svg>
+                    <div class="kosebent sol" data-ciz="@motif" data-boyut="80" data-gecikme="200"></div>
+                    <div class="kosebent sag" data-ciz="@motif" data-boyut="80" data-gecikme="350"></div>
+                    <div class="art"><ProductArt Kind="@p.ArtKind" Color="@p.ArtColor" ImageUrl="@p.ImageUrl" Alt="@p.Name" Eager="true" /></div>
                     @if (p.ImageUrl is null) { <span class="note">Ürün fotoğrafları yakında</span> }
                 </div>
+                <p class="urun-motif"><span data-ciz="@motif" data-boyut="44"></span><span>Bu çarşının simgesi <b>@motifName</b>: @Motifs.MessageFor(p.ArtKind) anlatır. Dokumacıların dilinde @motifMeaning. <a class="link" href="/motifler">Motif sözlüğü</a></span></p>
             </div>
             <div class="buy">
                 <div>
                     <h1>@p.Name</h1>
-                    @if (!string.IsNullOrWhiteSpace(p.Subtitle)) { <p class="muted" style="margin-top:8px">@p.Subtitle</p> }
+                    @if (!string.IsNullOrWhiteSpace(p.Subtitle)) { <p class="alt-baslik">@p.Subtitle</p> }
+                    <span class="kart-tezhip buy-tezhip" aria-hidden="true"></span>
                 </div>
                 <div class="meta-row">
                     @if (v is null || v.Stock == 0) { <span class="stock out">Stokta yok</span> }
@@ -41,7 +54,7 @@ else
                     @if (v is not null) { <span>Ürün kodu @v.Sku</span> }
                     @if (p.IsSample) { <span class="tag-sample">Örnek ürün</span> }
                 </div>
-                <p class="price">@(v is not null ? Money.Format(v.Price) : "")</p>
+                <div class="fiyat-levha"><p class="price">@(v is not null ? Money.Format(v.Price) : "")</p><span>KDV dahil</span></div>
 
                 @foreach (var d in Dimensions)
                 {
@@ -66,22 +79,22 @@ else
                     <select id="qty" name="Quantity" class="qty-sel" disabled="@(v is null || v.Stock == 0)">
                         @for (var i = 1; i <= Math.Max(1, Math.Min(10, v?.Stock ?? 1)); i++) { <option value="@i">@i adet</option> }
                     </select>
-                    <button class="btn btn-primary" type="submit" disabled="@(v is null || v.Stock == 0)">@(v is null || v.Stock == 0 ? "Stokta yok" : "Sepete ekle")</button>
+                    <button class="btn btn-primary" type="submit" disabled="@(v is null || v.Stock == 0)"><svg class="btn-ikon" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M12.5 12.5v-7h7v7" /><path d="M3.5 12.5h10.5v12.2a1.8 1.8 0 0 1-1.8 1.8H5.3a1.8 1.8 0 0 1-1.8-1.8Z" /><path d="M18 12.5h10.5v12.2a1.8 1.8 0 0 1-1.8 1.8h-6.9a1.8 1.8 0 0 1-1.8-1.8Z" /><path d="M14 14.5h4M3.5 17h10.5M18 17h10.5" /></g></svg>@(v is null || v.Stock == 0 ? "Stokta yok" : "Heybeye ekle")</button>
                 </form>
 
                 <div class="ship">
-                    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7" /><circle cx="7" cy="17" r="2" /><circle cx="17" cy="17" r="2" /></svg><span><b>Kargo ücreti sepette görünür.</b> 5.000 ₺ üzeri ücretsiz@(p.ArtKind == ArtKinds.Bow ? "; yaylar korumalı uzun pakette gönderilir." : ".")</span></div>
-                    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v4h4" /></svg><span><b>14 gün cayma hakkı.</b> Kişiye özel üretilen ürünler hariç.</span></div>
+                    <div><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15c1-3 2-4 4-4 1 0 1.5-2 3-2s2 2 3 2h2c1.5 0 2-1.5 3-1.5S20 11 20 13v2" /><path d="M5 15v5M8 15v5M15 15v5M18 15v5" /><path d="M20 13c.8-.6 1.5-1.8 1.5-3" /></g></svg><span><b>Kargo ücreti heybede görünür.</b> 5.000 ₺ üzeri ücretsiz@(p.ArtKind == ArtKinds.Bow ? "; yaylar korumalı uzun pakette gönderilir." : ".")</span></div>
+                    <div><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2.5 14.2 5h3.3v3.3L20 10.5 17.5 13v3.3h-3.3L12 18.5 9.8 16.3H6.5V13L4 10.5l2.5-2.2V5h3.3Z" /><path d="m9 10.5 2 2 4-4" /><path d="M8 18v3.5l4-1.5 4 1.5V18" /></g></svg><span><b>14 gün cayma hakkı.</b> Kişiye özel üretilen ürünler hariç.</span></div>
                 </div>
             </div>
         </div>
 
         <div class="details">
-            <details open><summary>Açıklama</summary><div class="body">@p.Description</div></details>
+            <details open><summary>@OzetIkon("tomar")Açıklama</summary><div class="body">@p.Description</div></details>
             @if (p.Specs.Count > 0)
             {
                 <details open>
-                    <summary>Teknik özellikler</summary>
+                    <summary>@OzetIkon("olcu")Teknik özellikler</summary>
                     <div class="body">
                         <table class="spec"><tbody>
                             @if (Lbs.Count > 0) { <tr><th>Çekiş ağırlığı</th><td>@string.Join(", ", Lbs) lb (28" çekişte)</td></tr> }
@@ -94,18 +107,18 @@ else
             @if (v?.DrawWeightLb is { } lb && p.ArtKind == ArtKinds.Bow)
             {
                 <details open>
-                    <summary>Uyumlu oklar</summary>
+                    <summary>@OzetIkon("ok")Uyumlu oklar</summary>
                     <div class="body">
                         <div class="gpp">
                             <span class="muted">Geleneksel yaylarda libre başına en az 9 grain (GPP) önerilir. Daha hafif ok kuru atışa yaklaşır ve yaya zarar verebilir.</span>
-                            <b>@lb lb × 9 = @(lb * 9) grain</b>
+                            <b class="gpp-formul"><span>@lb lb</span><i>×</i><span>9</span><i>=</i><span>@(lb * 9) grain</span></b>
                             <span class="muted">Seçtiğin @lb lb yay için ok ağırlığı en az @(lb * 9) grain olmalı.</span>
                             <a class="link" href="/kategori/oklar">Ok setlerine göz at</a>
                         </div>
                     </div>
                 </details>
             }
-            <details><summary>Teslimat ve iade</summary><div class="body">Yaylar ve oklar korumalı uzun kutuda gönderilir. 14 gün içinde cayma hakkını kullanabilirsin. Kişiye özel üretilen ürünler cayma hakkının dışındadır; bu durum sipariş öncesi bilgilendirmede açıkça belirtilir.</div></details>
+            <details><summary>@OzetIkon("denk")Teslimat ve iade</summary><div class="body">Yaylar ve oklar korumalı uzun kutuda gönderilir. 14 gün içinde cayma hakkını kullanabilirsin. Kişiye özel üretilen ürünler cayma hakkının dışındadır; bu durum sipariş öncesi bilgilendirmede açıkça belirtilir.</div></details>
         </div>
 
         @if (related.Count > 0)
@@ -125,13 +138,27 @@ else
                 <AntiforgeryToken />
                 <input type="hidden" name="VariantId" value="@v.Id" />
                 <input type="hidden" name="Quantity" value="1" />
-                <button class="btn btn-primary" type="submit">Sepete ekle</button>
+                <button class="btn btn-primary" type="submit">Heybeye ekle</button>
             </form>
         </div>
     }
 }
 
 @code {
+    // Detay başlıklarının simgeleri: motif değil, motiflerle aynı çift iplik çizim dili (koyu alt iplik + altın üst iplik, kök boya nokta).
+    private static readonly Dictionary<string, (string Cizgi, string Dolgu)> Ikonlar = new()
+    {
+        ["tomar"] = ("M10 6h13a2.5 2.5 0 0 1 0 5H10a2.5 2.5 0 0 1 0-5z M10 21h13a2.5 2.5 0 0 1 0 5H10a2.5 2.5 0 0 1 0-5z M11 11v10 M22 11v10 M14 14.5h5 M14 17.5h3", "M23 15l2 2-2 2-2-2z"),
+        ["olcu"] = ("M4 22L22 4l6 6L10 28z M9 17l2.5 2.5 M12 14l3.5 3.5 M15 11l2.5 2.5 M18 8l3.5 3.5", "M8 22l2 2-2 2-2-2z"),
+        ["ok"] = ("M6 26L24 8 M6 26v-6 M6 26h6 M9.5 22.5v-6 M9.5 22.5h6", "M27 5l-1.5 7.5-6-6z"),
+        ["denk"] = ("M6 11l10-5 10 5v11l-10 5-10-5z M6 11l10 5 10-5 M16 16v11 M11 8.5l10 5v4", "M16 19l2 2-2 2-2-2z"),
+    };
+
+    private static MarkupString OzetIkon(string ad)
+    {
+        var (c, d) = Ikonlar[ad];
+        return new($"<svg class=\"ozet-ikon\" viewBox=\"0 0 32 32\" aria-hidden=\"true\"><path class=\"i-alt\" d=\"{c}\"/><path class=\"i-ust\" d=\"{c}\"/><path class=\"i-dolgu\" d=\"{d}\"/></svg>");
+    }
     [Parameter] public string Slug { get; set; } = "";
     [SupplyParameterFromQuery(Name = "v")] private int? VariantParam { get; set; }
     [SupplyParameterFromForm] private int? VariantId { get; set; }
@@ -159,7 +186,7 @@ else
         var result = await Carts.AddAsync(CartCookie.Get(), id, Math.Clamp(Quantity ?? 1, 1, 10));
         if (!result.Succeeded) { error = result.Error; return; }
         CartCookie.Set(result.Value);
-        Nav.NavigateTo(result.Error is null ? "/sepet?eklendi=1" : "/sepet?sinir=1");
+        Nav.NavigateTo(result.Error is null ? "/heybe?eklendi=1" : "/heybe?sinir=1");
     }
 
     private List<int> Lbs => product!.ActiveVariants.Where(x => x.DrawWeightLb is not null).Select(x => x.DrawWeightLb!.Value).Distinct().Order().ToList();

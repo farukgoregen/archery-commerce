@@ -177,12 +177,12 @@ public sealed class OrderService(OrderingDbContext db, ICartService carts, ICata
     {
         if (!input.AcceptTerms) return Result<Order>.Fail("Sözleşme onayı gerekli.");
         var cart = await carts.GetAsync(cartId, ct);
-        if (cart.IsEmpty) return Result<Order>.Fail("Sepetin boş.");
-        if (cart.HasProblems) return Result<Order>.Fail("Sepetindeki bazı ürünlerin stoğu veya satış durumu değişti. Sepeti kontrol edip tekrar dene.");
+        if (cart.IsEmpty) return Result<Order>.Fail("Heyben boş.");
+        if (cart.HasProblems) return Result<Order>.Fail("Heybendeki bazı ürünlerin stoğu veya satış durumu değişti. Heybeni kontrol edip tekrar dene.");
 
         var reservation = cart.Lines.Select(l => (l.VariantId, l.Quantity)).ToList();
         if (!await catalog.TryReserveStockAsync(reservation, ct))
-            return Result<Order>.Fail("Bu sırada bir ürünün stoğu tükendi. Sepetini kontrol edip tekrar dene.");
+            return Result<Order>.Fail("Bu sırada bir ürünün stoğu tükendi. Heybeni kontrol edip tekrar dene.");
 
         var now = clock.GetUtcNow();
         var order = new Order

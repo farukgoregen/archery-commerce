@@ -1,23 +1,24 @@
+@page "/heybe"
 @page "/sepet"
 @inject ICartService Carts
 @inject CartCookie CartCookie
 @inject NavigationManager Nav
 
-<PageTitle>Sepet</PageTitle>
+<PageTitle>Heybe</PageTitle>
 <HeadContent><meta name="robots" content="noindex" /></HeadContent>
 
 <div class="inner">
-    <nav class="crumbs" aria-label="Konum"><ol><li><a href="/">Ana sayfa</a></li><li aria-current="page">Sepet</li></ol></nav>
-    <h1 class="h-page" style="margin-bottom:24px">Sepet</h1>
+    <nav class="crumbs" aria-label="Konum"><ol><li><a href="/">Ana sayfa</a></li><li aria-current="page">Heybe</li></ol></nav>
+    <h1 class="h-page" style="margin-bottom:24px">Heybe</h1>
 
-    @if (Added == 1) { <div class="alert alert-success" role="status" style="margin-bottom:20px">Ürün sepete eklendi.</div> }
+    @if (Added == 1) { <div class="alert alert-success" role="status" style="margin-bottom:20px">Ürün heybeye eklendi.</div> }
     @if (Limited == 1) { <div class="alert alert-warning" role="status" style="margin-bottom:20px">Stok sınırı nedeniyle eklenen adet azaltıldı.</div> }
     @if (message is not null) { <div class="alert alert-warning" role="status" style="margin-bottom:20px">@message</div> }
 
     @if (cart.IsEmpty)
     {
         <div class="empty">
-            <h2>Sepetin boş</h2>
+            <h2>Heyben boş</h2>
             <p class="muted">Yay seçmekte zorlanıyorsan sihirbaz üç soruda bir çekiş ağırlığı aralığı önerir.</p>
             <div style="display:flex;gap:12px;flex-wrap:wrap"><a class="btn btn-primary" href="/kategori/yaylar">Yaylara göz at</a><a class="btn btn-secondary" href="/yay-secim-sihirbazi">Sihirbazı aç</a></div>
         </div>
@@ -33,7 +34,7 @@
                         <div>
                             <h3><a href="/urun/@l.ProductSlug">@l.ProductName</a></h3>
                             <p class="v">@l.VariantLabel · @l.Sku</p>
-                            @if (!l.IsAvailable) { <p class="field-error">Bu ürün artık satışta değil. Sepetten çıkar.</p> }
+                            @if (!l.IsAvailable) { <p class="field-error">Bu ürün artık satışta değil. Heybeden çıkar.</p> }
                             else if (l.QuantityExceedsStock) { <p class="field-error">Stokta @l.Stock adet kaldı. Adedi güncelle.</p> }
                             <div class="acts">
                                 <form method="post" @formname="@($"qty-{l.VariantId}")" @onsubmit="() => UpdateQuantity(l.VariantId)" data-autosubmit-always>
@@ -66,7 +67,7 @@
                 <p class="hint">KDV dahil. Fiyat ve kargo, siparişi verirken sunucuda yeniden hesaplanır.</p>
                 @if (cart.HasProblems)
                 {
-                    <button class="btn btn-primary btn-block" type="button" disabled>Önce sepeti düzelt</button>
+                    <button class="btn btn-primary btn-block" type="button" disabled>Önce heybeyi düzelt</button>
                 }
                 else
                 {

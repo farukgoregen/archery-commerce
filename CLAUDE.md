@@ -9,7 +9,7 @@ Phase 0–1 (araştırma ve ürün mimarisi). **Onaylanmış ADR olmadan uygulam
 - İş kuralları UI'da yaşamaz. Fiyat, stok, kupon ve ödeme tutarı her zaman sunucuda hesaplanır ve doğrulanır.
 - Kart verisi sistemde saklanmaz (hosted/iframe ödeme). Secret'lar repoya girmez.
 - Sahte yorum, sahte indirim, sahte stok veya aciliyet mesajı yok. Structured data sayfadaki gerçek içerikle birebir uyumlu olmalı.
-- Geleneksel motifler arama, form, filtre, sepete ekle, checkout ve temel navigasyonda kullanılmaz.
+- Motifler (K-18): header, menü ayraçları, kart/görsel çerçevesi, bölüm geçişleri, hero ve footer'da olur. Arama kutusu, form alanları, fiyat/stok/hata metinleri, buton içleri ve ödeme adımlarının gövdesi motifsiz kalır; filtrelerde yalnızca göz baklavası işaret kutusu (K-21). Siyasi çağrışımlı semboller (bozkurt, boy damgaları) kullanılmaz. Sepetin arayüzdeki adı "Heybe"dir (K-21).
 - 3D yalnızca görsel ve dekoratif amaçlıdır. Silah performansı veya modifikasyon simülasyonu yapılmaz. Alışveriş 3D olmadan da eksiksiz çalışmalı.
 - Gereksiz NuGet/npm bağımlılığı eklenmez. Yeni bağımlılık eklenecekse önce lisansı kontrol edilir (bkz. tech-evaluation.md, "lisans tuzakları").
 - Doğrulanmış bilgi varsayımdan ayrılır. Çalıştırılmamış test "geçti" diye raporlanmaz.

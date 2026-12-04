@@ -1,0 +1,22 @@
+@page "/motifler"
+
+<PageTitle>Motif sözlüğü | Kilim motifleri ve anlamları</PageTitle>
+<HeadContent><meta name="description" content="Sitede kullandığımız Anadolu kilim motifleri ve dokumacıların onlara yüklediği anlamlar." /></HeadContent>
+
+<div class="inner">
+    <nav class="crumbs" aria-label="Konum"><ol><li><a href="/">Ana sayfa</a></li><li aria-current="page">Motif sözlüğü</li></ol></nav>
+    <div class="plp-head">
+        <h1 class="h-page"><span class="bm" data-ciz="bereket" data-boyut="44"></span>Motif sözlüğü</h1>
+        <p class="muted" style="max-width:64ch;font-family:var(--font-serif);font-size:1.1rem">Sitede gördüğün her işleme bir Anadolu kilim motifinden geliyor. Anlamlar dokumacılardan derlenen halk yorumlarıdır; yöreden yöreye değişebilir. Çizimler özgündür, tarihî bir eserin kopyası değildir.</p>
+    </div>
+    <div class="sozluk">
+        @foreach (var (m, i) in Motifs.All.Select((m, i) => (m, i)))
+        {
+            <article class="sozluk-kart">
+                <div class="sozluk-cizim" data-ciz="@m.Key" data-boyut="72" data-gecikme="@((i % 4) * 90)"></div>
+                <div><h2>@m.Name</h2><p>@m.Meaning</p><small>@m.UsedFor</small></div>
+            </article>
+        }
+    </div>
+    <p class="muted" style="margin:28px 0 8px;font-size:.9rem">Kaynak: Türkçe Vikipedi, "Kilim motifleri" maddesi ve Anadolu dokuma literatürü.</p>
+</div>

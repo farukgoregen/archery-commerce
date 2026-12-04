@@ -214,7 +214,7 @@ a{color:inherit}
 .crumb{font-size:15px;color:var(--murekkep-2);padding-top:26px}
 .crumb a{color:var(--lacivert)}
 .mihrap{position:relative;aspect-ratio:4/5}
-.mihrap svg{position:absolute;inset:0;width:100%;height:100%}
+.mihrap>svg{position:absolute;inset:0;width:100%;height:100%}
 .thumbs{display:flex;gap:10px;margin-top:14px}
 .thumbs button{width:76px;height:76px;border:1px solid var(--kece);background:var(--tas);cursor:pointer;border-radius:var(--r-1)}
 .thumbs button[aria-pressed=true]{border:2px solid var(--lacivert)}
@@ -281,11 +281,71 @@ a{color:inherit}
 .tip-ornek .s{font:400 22px/1.5 var(--f-serif);margin-top:10px}
 .tip-ornek .u{font:400 17px/1.6 var(--f-ui);margin-top:10px;color:var(--murekkep-2)}
 
+
+/* ============================================================
+   KİLİM MOTİFLERİ: çizim hareketi (Premium: .4,0,.2,1)
+   kontur çizilir (1.4s) → kök boya dokuma ile dolar → göz baklavaları belirir
+   ============================================================ */
+:root{--m-cizgi:#7A5226;--m-dolgu:#8E2219;--m-goz:#1F3550;--ease:cubic-bezier(.4,0,.2,1);--ease-in:cubic-bezier(.4,0,1,1)}
+.dark,.ocak,.foot,.hero{--m-cizgi:#C9A45C;--m-dolgu:#9A2A1E;--m-goz:#E0B96A}
+.motif-svg{display:block;overflow:visible}
+.m-cizgi{fill:none;stroke:var(--m-cizgi);stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;
+  transition:stroke-dashoffset 1.4s var(--ease) calc(var(--i,0)*30ms)}
+.m-dolgu{fill:var(--m-dolgu);opacity:0;transition:opacity .5s var(--ease) 1.05s}
+.m-dokuma{opacity:0;transition:opacity .5s var(--ease) 1.15s}
+.m-goz{fill:var(--m-goz);opacity:0;transform-box:fill-box;transform-origin:center;transform:scale(.3);
+  transition:opacity .18s var(--ease) calc(1.35s + var(--i,0)*45ms),transform .45s var(--ease) calc(1.35s + var(--i,0)*45ms)}
+.ciz .m-cizgi{stroke-dashoffset:0}
+.ciz .m-dolgu{opacity:.88}
+.ciz .m-dokuma{opacity:1}
+.ciz .m-goz{opacity:1;transform:scale(1)}
+.motif-svg.sil{opacity:0;transform:translateY(-6px) scale(.94);transition:opacity .7s var(--ease-in),transform .7s var(--ease-in)}
+
+/* Kenar suyu: geniş ekranda sayfanın iki yanı */
+.kenar{position:fixed;top:0;bottom:0;width:calc((100vw - var(--w-max)) / 2);pointer-events:none;z-index:1;display:none}
+.kenar-sol{left:0}.kenar-sag{right:0}
+.kenar::before{content:"";position:absolute;top:0;bottom:0;left:50%;border-left:1px solid rgba(176,112,63,.18)}
+.kenar .motif-svg{position:absolute;left:50%;margin:-30px 0 0 -30px;opacity:.85;--m-cizgi:#B0703F;--m-dolgu:#8E2219;--m-goz:#C9A45C}
+@media (min-width:1400px){.kenar{display:block}}
+
+/* Ürün kartı: üzerine gelince çerçeve ve köşe motifleri çizilir */
+.kart-cizim{position:absolute;left:-14px;top:-14px;width:calc(100% + 28px);height:calc(100% + 28px);overflow:visible;pointer-events:none;z-index:2;
+  opacity:0;transition:opacity .2s var(--ease-in)}
+.kart.cizili .kart-cizim{opacity:1;transition:none}
+.kart-cizim .cerceve{stroke-width:1.3;transition-duration:.6s;transition-delay:0s}
+.kart-cizim .kose-motif .m-cizgi{stroke-width:2.2;transition-duration:.75s;transition-delay:calc(.2s + var(--k)*70ms + var(--i,0)*20ms)}
+.kart-cizim .kose-motif .m-dolgu,.kart-cizim .kose-motif .m-dokuma{transition-delay:calc(.6s + var(--k)*70ms)}
+.kart-cizim .kose-motif .m-goz{transition-delay:calc(.8s + var(--k)*70ms)}
+.kart-anlam{position:absolute;left:50%;top:-14px;z-index:3;transform:translate(-50%,-50%) translateY(5px);max-width:calc(100% - 64px);overflow:hidden;text-overflow:ellipsis;
+  white-space:nowrap;background:var(--tas-acik);padding:1px 10px;font:500 13px/1.6 var(--f-ui);color:var(--tunc-koyu);opacity:0;transition:opacity .15s,transform .2s}
+.kart.cizili .kart-anlam{opacity:1;transform:translate(-50%,-50%);transition:opacity .2s var(--ease) .35s,transform .45s var(--ease) .35s}
+
+/* Başlık motifi: görünür olunca bir kez */
+.sec-head h2{display:flex;align-items:center;gap:14px}
+.bm{flex:none;display:inline-block;width:38px;height:38px}
+
+/* Ürün sayfası: kemer köşebentleri ve motif notu */
+.kosebent{position:absolute;top:3%;width:17%;z-index:1}
+.kosebent.sol{left:1%}.kosebent.sag{right:1%}
+.kosebent .motif-svg{width:100%;height:auto}
+.urun-motif{display:flex;gap:14px;align-items:center;margin:18px 0 0;padding:14px 16px;border:1px solid var(--kece);background:#F6F2EA;font:400 16px/1.5 var(--f-serif);color:var(--murekkep-2)}
+.urun-motif b{color:var(--murekkep)}
+.urun-motif>span:first-child{flex:none}
+
+/* Motif sözlüğü */
+.sozluk{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.sozluk-kart{display:flex;gap:16px;align-items:center;padding:16px;background:#F6F2EA;border:1px solid var(--kece)}
+.sozluk-kart b{display:block;font:700 18px/1.2 var(--f-serif)}
+.sozluk-kart span{font-size:14.5px;line-height:1.4;color:var(--murekkep-2)}
+.sozluk-cizim{flex:none;width:88px;height:88px;background:var(--tas);display:grid;place-items:center}
+.sozluk-cizim .motif-svg{width:72px;height:72px}
+
 /* ============================================================
    MOBİL
    ============================================================ */
 @media (max-width:980px){
-  .head-main{grid-template-columns:auto auto;grid-template-areas:"logo icons" "search search";gap:14px}
+  .head-main{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"logo icons" "search search";gap:14px}
+  .ibtn{width:46px;height:46px}
   .logo{grid-area:logo}.icons{grid-area:icons;justify-self:end}.search{grid-area:search;max-width:none}
   .seller-link,.ibtn .lbl,.logo small{display:none}
   .cats ul{justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto}
@@ -305,6 +365,10 @@ a{color:inherit}
 }
 @media (max-width:560px){
   .inner{padding:0 18px}
+  .logo b{font-size:18px;letter-spacing:.03em}
+  .logo-mark{width:32px;height:32px}
+  .foot .grid{grid-template-columns:1fr 1fr;gap:28px}
+  .foot .grid>div:first-child{grid-column:1/-1}
   .hero-facts{gap:18px;font-size:14px}
   .announce .inner{gap:14px;font-size:12.5px}
   .adimlar{grid-template-columns:1fr}
@@ -313,7 +377,7 @@ a{color:inherit}
 }
 </style>
 </head>
-<body>
+<body data-motifler="elibelinde kocboynuzu hayatagaci yildiz goz muska bereket pitrak bukagi kus kurtagzi akrep">
 
 <!-- ============================================================
      SVG KÜTÜPHANESİ: motifler ve ikonlar (özgün çizimler)
@@ -347,6 +411,11 @@ a{color:inherit}
     <pattern id="p-sacak" width="28" height="28" patternUnits="userSpaceOnUse">
       <path d="M0 0h28v6c-6 0-10 4-14 14C10 10 6 6 0 6Z" fill="#1A1410"/>
       <path d="M0 6c6 0 10 4 14 14 4-10 8-14 14-14" fill="none" stroke="#C9A45C" stroke-width="1" opacity=".7"/>
+    </pattern>
+    <!-- Dokuma: kök boya dolgunun üstünde atkı ipliği izi -->
+    <pattern id="p-dokuma" width="2" height="2" patternUnits="userSpaceOnUse">
+      <path d="M0 .5h2" stroke="#F3E3C3" stroke-opacity=".22" stroke-width=".45"/>
+      <path d="M0 1.5h2" stroke="#000" stroke-opacity=".14" stroke-width=".45"/>
     </pattern>
     <radialGradient id="g-kor" cx="50%" cy="78%" r="65%">
       <stop offset="0" stop-color="#E8803F" stop-opacity=".95"/>
@@ -541,7 +610,7 @@ a{color:inherit}
   <section class="sec" aria-labelledby="carsi-h">
     <div class="inner">
       <div class="sec-head">
-        <div><h2 id="carsi-h">Çarşı</h2><p>Her kapının ardında bir zanaat. Ne aradığını biliyorsan doğrudan gir.</p></div>
+        <div><h2 id="carsi-h"><span class="bm" data-ciz="yildiz" data-boyut="38"></span>Çarşı</h2><p>Her kapının ardında bir zanaat. Ne aradığını biliyorsan doğrudan gir.</p></div>
         <a href="#">Tüm kategoriler</a>
       </div>
       <div class="carsi">
@@ -586,27 +655,23 @@ a{color:inherit}
   <section class="sec" aria-labelledby="yeni-h">
     <div class="inner">
       <div class="sec-head">
-        <div><h2 id="yeni-h">Ustanın tezgâhından</h2><p>Bu hafta stoğa giren ürünler. Fiyatlar ve stok sunucudan gelir; burada örnek.</p></div>
+        <div><h2 id="yeni-h"><span class="bm" data-ciz="hayatagaci" data-boyut="38"></span>Ustanın tezgâhından</h2><p>Bu hafta stoğa giren ürünler. Fiyatlar ve stok sunucudan gelir; burada örnek.</p></div>
         <a href="#">Hepsini gör</a>
       </div>
       <div class="urunler">
-        <a class="kart" href="#urun">
-          <svg class="kose tl" aria-hidden="true"><use href="#i-yildiz"/></svg><svg class="kose tr" aria-hidden="true"><use href="#i-yildiz"/></svg>
+        <a class="kart" href="#urun" data-motif="kocboynuzu">
           <div class="gorsel"><svg><use href="#art-yay"/></svg></div>
           <div class="bilgi"><span class="kat">Türk yayı</span><h3>Menzil Lamine</h3><span class="ozellik">30–50 lb · sağ ve sol el</span><span class="fiyat">16.500 ₺</span><span class="stok">Stokta</span></div>
         </a>
-        <a class="kart" href="#urun">
-          <svg class="kose tl" aria-hidden="true"><use href="#i-yildiz"/></svg><svg class="kose tr" aria-hidden="true"><use href="#i-yildiz"/></svg>
+        <a class="kart" href="#urun" data-motif="muska">
           <div class="gorsel"><svg><use href="#art-tirkes"/></svg></div>
           <div class="bilgi"><span class="kat">Tirkeş</span><h3>Keçe Tirkeş, Kırmızı İşlemeli</h3><span class="ozellik">12 ok kapasiteli</span><span class="fiyat">2.450 ₺</span><span class="stok">Stokta</span></div>
         </a>
-        <a class="kart" href="#urun">
-          <svg class="kose tl" aria-hidden="true"><use href="#i-yildiz"/></svg><svg class="kose tr" aria-hidden="true"><use href="#i-yildiz"/></svg>
+        <a class="kart" href="#urun" data-motif="bukagi">
           <div class="gorsel"><svg><use href="#art-zihgir"/></svg></div>
           <div class="bilgi"><span class="kat">Zihgir</span><h3>Boynuz Zihgir</h3><span class="ozellik">S, M, L bedenler</span><span class="fiyat">850 ₺</span><span class="stok">Stokta</span></div>
         </a>
-        <a class="kart" href="#urun">
-          <svg class="kose tl" aria-hidden="true"><use href="#i-yildiz"/></svg><svg class="kose tr" aria-hidden="true"><use href="#i-yildiz"/></svg>
+        <a class="kart" href="#urun" data-motif="elibelinde">
           <div class="gorsel"><svg><use href="#art-kaftan"/></svg></div>
           <div class="bilgi"><span class="kat">Giyim</span><h3>Atış Kaftanı, Keten</h3><span class="ozellik">S–XXL · lacivert, taba</span><span class="fiyat">3.900 ₺</span><span class="stok">Stokta</span></div>
         </a>
@@ -619,7 +684,7 @@ a{color:inherit}
   <svg class="kusak" aria-hidden="true" style="position:absolute;top:0;left:0"><rect width="100%" height="24" fill="url(#p-kusak)"/></svg>
   <div class="inner" style="padding-top:20px">
     <div class="sec-head">
-      <div><h2 id="ocak-h">Bir Türk yayı nasıl doğar</h2><p>Geleneksel kompozit yay bir yılı aşkın sürede, dört aşamada yapılır. Sattığımız her yayın hangi yöntemle yapıldığını ürün sayfasında yazarız.</p></div>
+      <div><h2 id="ocak-h"><span class="bm" data-ciz="bereket" data-boyut="38"></span>Bir Türk yayı nasıl doğar</h2><p>Geleneksel kompozit yay bir yılı aşkın sürede, dört aşamada yapılır. Sattığımız her yayın hangi yöntemle yapıldığını ürün sayfasında yazarız.</p></div>
     </div>
     <div class="adimlar">
       <div class="adim"><div class="no"><svg><use href="#i-yildiz"/></svg>1</div><h3>Ağaç gövde</h3><p>Akçaağaç gövde buharla şekillendirilir; yayın iskeletidir.</p></div>
@@ -686,7 +751,7 @@ a{color:inherit}
     <div class="pdp">
       <div>
         <!-- Mihrabiye niş içinde ürün görseli -->
-        <div class="mihrap"><svg viewBox="0 0 400 500" aria-label="Menzil Lamine yay görseli" role="img">
+        <div class="mihrap"><div class="kosebent sol" data-ciz="hayatagaci" data-boyut="80" data-gecikme="200"></div><div class="kosebent sag" data-ciz="hayatagaci" data-boyut="80" data-gecikme="350"></div><svg viewBox="0 0 400 500" aria-label="Menzil Lamine yay görseli" role="img">
           <path d="M8 500V196A300 300 0 0 1 200 8 300 300 0 0 1 392 196V500Z" fill="#DCD3C4"/>
           <path d="M8 500V196A300 300 0 0 1 200 8 300 300 0 0 1 392 196V500" fill="none" stroke="#7A5226" stroke-width="1.5"/>
           <path d="M24 500V200A282 282 0 0 1 200 24 282 282 0 0 1 376 200V500" fill="none" stroke="#BDAE96"/>
@@ -695,6 +760,7 @@ a{color:inherit}
         <div class="thumbs" role="group" aria-label="Görseller">
           <button aria-pressed="true" aria-label="Görsel 1"></button><button aria-pressed="false" aria-label="Görsel 2"></button><button aria-pressed="false" aria-label="Görsel 3"></button>
         </div>
+        <p class="urun-motif"><span data-ciz="kocboynuzu" data-boyut="44"></span><span>Yay çarşısının simgesi <b>koçboynuzu</b>: dokumacıların dilinde güç ve kahramanlık.</span></p>
       </div>
       <div>
         <h1>Menzil Lamine</h1>
@@ -785,6 +851,10 @@ a{color:inherit}
       <div class="motif-kutu"><div class="ornek acik"><svg viewBox="0 0 120 200" style="height:100px"><path d="M34 196V58c0-10 6-16 14-18-6-6-6-16 0-22 4-4 9-6 12-6s8 2 12 6c6 6 6 16 0 22 8 2 14 8 14 18v138Z" fill="none" stroke="currentColor" stroke-width="3"/></svg></div><div class="t"><b>Nişan taşı</b>Okmeydanı menzil taşlarının silueti. Yalnızca sihirbaz ve başarı anları (ör. sipariş tamamlandı).</div></div>
     </div>
 
+    <h3>Motif sözlüğü</h3>
+    <p class="not">Her çarşının bir simgesi var: yay koçboynuzu, ok kuş, tirkeş ve sadak muska, zihgir bukağı, hedef yıldız, giyim elibelinde, setler bereket. Anlamlar dokumacılardan derlenen halk yorumlarıdır. Çizimi tekrar görmek için bir kartın üzerine gel.</p>
+    <div id="sozluk" class="sozluk"></div>
+
     <h3>Motif kuralları</h3>
     <div class="kurallar">
       <div class="kural"><h4>Motif olur</h4><ul>
@@ -805,5 +875,6 @@ a{color:inherit}
   </div>
 </section>
 
+<script src="motifler.js"></script>
 </body>
 </html>

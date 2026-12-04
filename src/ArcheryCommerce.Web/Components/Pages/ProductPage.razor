@@ -25,15 +25,17 @@ else
         <div class="pdp">
             <div>
                 @{ var motif = Motifs.ForKind(p.ArtKind); var (motifName, motifMeaning) = Motifs.Describe(motif); }
-                @* Ürün görseli mihrabiye nişin içinde; köşebentlerde hayat ağacı (K-19) *@
+                @* Ürün görseli mihrabiye nişin içinde; köşebentlerde ürünün çarşı simgesi (K-19) *@
                 <div class="mihrap">
                     <svg class="frame" viewBox="0 0 400 500" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-                        <path d="M8 500V196A300 300 0 0 1 200 8 300 300 0 0 1 392 196V500Z" fill="#DCD3C4" />
-                        <path d="M8 500V196A300 300 0 0 1 200 8 300 300 0 0 1 392 196V500" fill="none" stroke="#7A5226" stroke-width="1.5" vector-effect="non-scaling-stroke" />
-                        <path d="M24 500V200A282 282 0 0 1 200 24 282 282 0 0 1 376 200V500" fill="none" stroke="#BDAE96" vector-effect="non-scaling-stroke" />
+                        <path class="nis-ic" d="M30 500V200A262 262 0 0 1 200 26 262 262 0 0 1 370 200V500Z" fill="#E9E1D3" />
+                        <path d="M30 500V200A262 262 0 0 1 200 26 262 262 0 0 1 370 200V500" fill="none" stroke="#7A5226" stroke-width="1.6" vector-effect="non-scaling-stroke" />
+                        <path d="M44 500V204A248 248 0 0 1 200 41 248 248 0 0 1 356 204V500" fill="none" stroke="#8E2219" stroke-width="2.4" stroke-dasharray="0 8" stroke-linecap="round" vector-effect="non-scaling-stroke" />
+                        <path d="M56 500V208A236 236 0 0 1 200 54 236 236 0 0 1 344 208V500" fill="none" stroke="#BDAE96" vector-effect="non-scaling-stroke" />
+                        <path d="m200 12 13 13-13 13-13-13Z" fill="#EEE9DF" stroke="#7A5226" vector-effect="non-scaling-stroke" /><path d="m200 20 5 5-5 5-5-5Z" fill="#8E2219" />
                     </svg>
-                    <div class="kosebent sol" data-ciz="hayatagaci" data-boyut="80" data-gecikme="200"></div>
-                    <div class="kosebent sag" data-ciz="hayatagaci" data-boyut="80" data-gecikme="350"></div>
+                    <div class="kosebent sol" data-ciz="@motif" data-boyut="80" data-gecikme="200"></div>
+                    <div class="kosebent sag" data-ciz="@motif" data-boyut="80" data-gecikme="350"></div>
                     <div class="art"><ProductArt Kind="@p.ArtKind" Color="@p.ArtColor" ImageUrl="@p.ImageUrl" Alt="@p.Name" Eager="true" /></div>
                     @if (p.ImageUrl is null) { <span class="note">Ürün fotoğrafları yakında</span> }
                 </div>
@@ -76,11 +78,11 @@ else
                     <select id="qty" name="Quantity" class="qty-sel" disabled="@(v is null || v.Stock == 0)">
                         @for (var i = 1; i <= Math.Max(1, Math.Min(10, v?.Stock ?? 1)); i++) { <option value="@i">@i adet</option> }
                     </select>
-                    <button class="btn btn-primary" type="submit" disabled="@(v is null || v.Stock == 0)">@(v is null || v.Stock == 0 ? "Stokta yok" : "Sepete ekle")</button>
+                    <button class="btn btn-primary" type="submit" disabled="@(v is null || v.Stock == 0)">@(v is null || v.Stock == 0 ? "Stokta yok" : "Heybeye ekle")</button>
                 </form>
 
                 <div class="ship">
-                    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7" /><circle cx="7" cy="17" r="2" /><circle cx="17" cy="17" r="2" /></svg><span><b>Kargo ücreti sepette görünür.</b> 5.000 ₺ üzeri ücretsiz@(p.ArtKind == ArtKinds.Bow ? "; yaylar korumalı uzun pakette gönderilir." : ".")</span></div>
+                    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7" /><circle cx="7" cy="17" r="2" /><circle cx="17" cy="17" r="2" /></svg><span><b>Kargo ücreti heybede görünür.</b> 5.000 ₺ üzeri ücretsiz@(p.ArtKind == ArtKinds.Bow ? "; yaylar korumalı uzun pakette gönderilir." : ".")</span></div>
                     <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v4h4" /></svg><span><b>14 gün cayma hakkı.</b> Kişiye özel üretilen ürünler hariç.</span></div>
                 </div>
             </div>
@@ -135,7 +137,7 @@ else
                 <AntiforgeryToken />
                 <input type="hidden" name="VariantId" value="@v.Id" />
                 <input type="hidden" name="Quantity" value="1" />
-                <button class="btn btn-primary" type="submit">Sepete ekle</button>
+                <button class="btn btn-primary" type="submit">Heybeye ekle</button>
             </form>
         </div>
     }
@@ -169,7 +171,7 @@ else
         var result = await Carts.AddAsync(CartCookie.Get(), id, Math.Clamp(Quantity ?? 1, 1, 10));
         if (!result.Succeeded) { error = result.Error; return; }
         CartCookie.Set(result.Value);
-        Nav.NavigateTo(result.Error is null ? "/sepet?eklendi=1" : "/sepet?sinir=1");
+        Nav.NavigateTo(result.Error is null ? "/heybe?eklendi=1" : "/heybe?sinir=1");
     }
 
     private List<int> Lbs => product!.ActiveVariants.Where(x => x.DrawWeightLb is not null).Select(x => x.DrawWeightLb!.Value).Distinct().Order().ToList();

@@ -30,6 +30,7 @@ Son güncelleme: 2026-11-29
 | K-18 | **Motif kuralı (yeni):** motif header, kategori menüsü ayraçları, ürün kartı ve görsel çerçevesi, bölüm geçişleri, hero, hikâye bölümleri ve footer'da kullanılır. Arama kutusu, form alanları, filtre seçenekleri, fiyat/stok/hata metinleri, butonların içi ve ödeme adımlarının gövdesi motifsiz kalır; ödeme sayfasında yalnızca üstte ince bir kuşak olur | Kullanıcı, 2026-12-04 |
 | K-19 | **Tasarım yönü: "Kervansaray ve Ocak"**. Vitrin, hikâye, header ve footer koyu (is, kor, pirinç, bakır); kategori, ürün, sepet ve ödeme açık (kesme taş, avlu, kök boya, çini laciverdi). Yazı: Alegreya SC / Alegreya / Alegreya Sans (OFL). Sepet ikonu heybe, hesap ikonu börklü figür; arama ikonu standart. Prototip: `docs/design/prototypes/konsept-kervansaray.html`. **Kullanıcı onayladı ve siteye uygulandı (2026-12-04)**. Fontlar yerel (wwwroot/fonts, OFL) | Kullanıcı, 2026-12-04 |
 | K-20 | Semboller zanaat ve mimariden gelir (Selçuklu yıldızı ve geçmeler, taç kapı ve mukarnas, sivri kemer, kilim su yolu, nişan taşı). Bozkurt ve boy damgaları gibi siyasi çağrışımlı semboller kullanılmaz | Kullanıcı, 2026-12-04 |
+| K-21 | **Sepet adı "Heybe"**: arayüzde her yerde heybe (ikon, sayfa başlığı, "Heybeye ekle", mesajlar). Adres `/heybe`; eski `/sepet` adresi de çalışır. K-18 güncellemesi: filtre seçeneklerinde tik yerine geleneksel "göz" baklavası işaret kutusu kullanılır (kullanıcı isteği); işaret küçük ve net, okunabilirlik korunur | Kullanıcı, 2026-12-04 |
 
 ## 2. Önerilen kararlar (onay bekliyor)
 

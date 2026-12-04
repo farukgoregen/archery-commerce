@@ -470,7 +470,8 @@ table.data input, table.data select { min-height: 38px; padding: 6px 8px; border
 .card .tag-sample { align-self: flex-start; }
 
 /* ---------- ürün sayfası: mihrabiye niş ---------- */
-.mihrap { position: relative; aspect-ratio: 4 / 5; max-width: 560px; margin: 0 auto; }
+.mihrap { position: relative; aspect-ratio: 4 / 5; max-width: 560px; margin: 0 auto; border: 1px solid #7A5226; outline: 1px solid #B3A386; outline-offset: -8px;
+  background: #D3C8B5 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Cg fill='none' stroke='%23B3A386' stroke-width='1'%3E%3Crect x='12.5' y='12.5' width='15' height='15'/%3E%3Cpath d='M20 9.4 30.6 20 20 30.6 9.4 20Z'/%3E%3Cpath d='M20 0v9.4M20 30.6V40M0 20h9.4M30.6 20H40'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 40px 40px; }
 .mihrap > svg.frame { position: absolute; inset: 0; width: 100%; height: 100%; }
 .mihrap .art { position: absolute; left: 14%; right: 14%; top: 22%; bottom: 6%; display: grid; place-items: center; }
 .mihrap .art svg.prod, .mihrap .art img { width: 100%; height: 100%; object-fit: contain; }
@@ -560,6 +561,44 @@ table.data input, table.data select { min-height: 38px; padding: 6px 8px; border
 .kemer .kemer-simge .motif-svg { width: 100%; height: 100%; }
 @media (max-width: 760px) { .kemer .kemer-simge { width: 38px; height: 38px; margin-left: -19px; top: 11.5%; } .kemer .nis .art { top: 37%; bottom: 15%; } }
 @media (prefers-reduced-motion: reduce) { .kivilcim { display: none; } }
+
+
+/* ---------- kart: köşe taşları, baklava etiketler, kilim taban ---------- */
+.card { padding-bottom: 0; background-color: #F6F2EA;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14'%3E%3Cpath d='M7 .8 13.2 7 7 13.2.8 7Z' fill='%23F6F2EA' stroke='%237A5226'/%3E%3Cpath d='M7 4 10 7 7 10 4 7Z' fill='%238E2219'/%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14'%3E%3Cpath d='M7 .8 13.2 7 7 13.2.8 7Z' fill='%23F6F2EA' stroke='%237A5226'/%3E%3Cpath d='M7 4 10 7 7 10 4 7Z' fill='%238E2219'/%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14'%3E%3Cpath d='M7 .8 13.2 7 7 13.2.8 7Z' fill='%23F6F2EA' stroke='%237A5226'/%3E%3Cpath d='M7 4 10 7 7 10 4 7Z' fill='%238E2219'/%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14'%3E%3Cpath d='M7 .8 13.2 7 7 13.2.8 7Z' fill='%23F6F2EA' stroke='%237A5226'/%3E%3Cpath d='M7 4 10 7 7 10 4 7Z' fill='%238E2219'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-size: 13px 13px; background-position: -1px -1px, calc(100% + 1px) -1px, -1px calc(100% + 1px), calc(100% + 1px) calc(100% + 1px); }
+.card .specs span { background: #EFE7D8; border-color: #CDBFA8; padding: 2px 8px 2px 18px; position: relative; font-size: .8rem; }
+.card .specs span::before { content: ""; position: absolute; left: 7px; top: 50%; width: 5px; height: 5px; margin-top: -2.5px; background: #8E2219; transform: rotate(45deg); }
+.card h3 { font-size: 1.2rem; }
+.card .price { font-size: 1.35rem; letter-spacing: .01em; }
+.card .tag-sample { background: transparent; border-style: dashed; border-color: #B3A386; color: var(--graphite); }
+.kart-kilim { display: block; height: 14px; margin: 12px -12px 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='14'%3E%3Crect width='24' height='14' fill='%23E6DCCB'/%3E%3Cpath d='M0 1h24M0 13h24' stroke='%237A5226' stroke-width='.8'/%3E%3Cpath d='M0 4l3 3 3-3 3 3 3-3 3 3 3-3 3 3 3-3' fill='none' stroke='%23B0703F' stroke-width='.8'/%3E%3Cpath d='M12 5.5 13.5 7 12 8.5 10.5 7Z' fill='%238E2219'/%3E%3Cpath d='M0 10l3-3 3 3 3-3 3 3 3-3 3 3 3-3 3 3' fill='none' stroke='%23B0703F' stroke-width='.8'/%3E%3C/svg%3E") repeat-x 0 0 / 24px 14px; border-top: 1px solid #CDBFA8; }
+
+/* ---------- filtre paneli: çerçeve, baklava başlıklar, göz işaret kutusu (K-18 güncellemesi, kullanıcı isteği) ---------- */
+.filters { background: #F6F2EA; border: 1px solid var(--stone); padding: 6px 16px 14px; outline: 1px solid rgba(205,191,168,.55); outline-offset: -6px; scrollbar-width: thin; scrollbar-color: #B0703F transparent; }
+.filters fieldset { border-top: 0; padding: 14px 4px 10px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='10'%3E%3Cpath d='M0 9h4V3h8v4H8V5M12 9h4V3h8' fill='none' stroke='%23CDBFA8' stroke-width='1'/%3E%3C/svg%3E") repeat-x 0 0 / 24px 10px; }
+.filters fieldset:first-of-type { background: none; }
+.filters legend { font: 700 1.05rem/1.3 var(--font-serif); display: flex; align-items: center; gap: 8px; padding-top: 6px; }
+.filters legend::before { content: ""; width: 7px; height: 7px; background: #8E2219; transform: rotate(45deg); box-shadow: 0 0 0 2px #F6F2EA, 0 0 0 3px #7A5226; flex: none; }
+.check input { appearance: none; -webkit-appearance: none; width: 16px; height: 16px; margin: 2px 4px 2px 3px; border: 1.5px solid #7A5226; background: #FBF8F2; transform: rotate(45deg); border-radius: 2px; flex: none; cursor: pointer; transition: background-color .18s var(--ease), box-shadow .18s var(--ease); }
+.check input:checked { background: #8E2219; box-shadow: inset 0 0 0 3px #FBF8F2, inset 0 0 0 4px #8E2219; }
+.check input:checked::after { content: ""; display: block; width: 4px; height: 4px; margin: 4.5px auto 0; background: #E0B96A; }
+.check input:focus-visible { outline: 2px solid var(--lacivert); outline-offset: 3px; }
+.check:hover input:not(:checked) { background: #F1E8D8; }
+.check input:checked + span, .check input:checked ~ * { font-weight: 600; }
+.toolbar { border-bottom: 0; padding-bottom: 14px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='10'%3E%3Cpath d='M0 9h4V3h8v4H8V5M12 9h4V3h8' fill='none' stroke='%23CDBFA8' stroke-width='1'/%3E%3C/svg%3E") repeat-x 0 100% / 24px 10px; }
+.toolbar select { border-color: #B3A386; background-color: #FBF8F2; }
+
+/* ---------- rehberler ve güven satırı ---------- */
+.guide { position: relative; border-top: 0; padding: 26px 22px 22px; background: #F6F2EA; border: 1px solid var(--stone); outline: 1px solid rgba(205,191,168,.55); outline-offset: -6px; }
+.guide::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 12px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='14'%3E%3Crect width='24' height='14' fill='%23E6DCCB'/%3E%3Cpath d='M0 1h24M0 13h24' stroke='%237A5226' stroke-width='.8'/%3E%3Cpath d='M0 4l3 3 3-3 3 3 3-3 3 3 3-3 3 3 3-3' fill='none' stroke='%23B0703F' stroke-width='.8'/%3E%3Cpath d='M12 5.5 13.5 7 12 8.5 10.5 7Z' fill='%238E2219'/%3E%3Cpath d='M0 10l3-3 3 3 3-3 3 3 3-3 3 3 3-3 3 3' fill='none' stroke='%23B0703F' stroke-width='.8'/%3E%3C/svg%3E") repeat-x 0 0 / 24px 14px; border-bottom: 1px solid #CDBFA8; }
+.guide-simge { display: block; width: 46px; height: 46px; margin: 4px 0 6px; }
+.guide h3 { font: 700 1.3rem/1.25 var(--font-serif); }
+.trust { border-top: 0; border-bottom: 0; padding-block: 36px; position: relative; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='10'%3E%3Cpath d='M0 9h4V3h8v4H8V5M12 9h4V3h8' fill='none' stroke='%23CDBFA8' stroke-width='1'/%3E%3C/svg%3E") repeat-x 0 0 / 24px 10px, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='10'%3E%3Cpath d='M0 9h4V3h8v4H8V5M12 9h4V3h8' fill='none' stroke='%23CDBFA8' stroke-width='1'/%3E%3C/svg%3E") repeat-x 0 100% / 24px 10px; }
+.trust > div { grid-template-columns: 56px 1fr; column-gap: 14px; align-items: start; }
+.trust .madalyon { grid-row: span 2; width: 52px; height: 52px; display: grid; place-items: center; color: #7A5226; background: #F6F2EA; border: 1px solid #B3A386; border-radius: 50%; box-shadow: 0 0 0 4px #EEE9DF, 0 0 0 5px #CDBFA8; }
+.trust .madalyon svg { width: 28px; height: 28px; }
+.trust b { font: 700 1.1rem/1.3 var(--font-serif); align-self: end; }
 
 /* mobil: başlık satırı ve footer taşmaları */
 .foot > div { min-width: 0; overflow-wrap: anywhere; }

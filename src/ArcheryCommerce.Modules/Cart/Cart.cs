@@ -127,7 +127,7 @@ internal sealed class CartService(CartDbContext db, ICatalogApi catalog, IOption
         cart.UpdatedAt = now;
         await db.SaveChangesAsync(ct);
         return capped < desired
-            ? new Result<Guid>(true, cart.Id, $"Stok sınırı nedeniyle sepete {capped} adet eklendi.")
+            ? new Result<Guid>(true, cart.Id, $"Stok sınırı nedeniyle heybeye {capped} adet eklendi.")
             : Result<Guid>.Ok(cart.Id);
     }
 

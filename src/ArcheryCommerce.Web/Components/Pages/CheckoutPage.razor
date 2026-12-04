@@ -11,12 +11,12 @@
 <HeadContent><meta name="robots" content="noindex" /></HeadContent>
 
 <div class="inner">
-    <nav class="crumbs" aria-label="Konum"><ol><li><a href="/">Ana sayfa</a></li><li><a href="/sepet">Sepet</a></li><li aria-current="page">Siparişi tamamla</li></ol></nav>
+    <nav class="crumbs" aria-label="Konum"><ol><li><a href="/">Ana sayfa</a></li><li><a href="/heybe">Heybe</a></li><li aria-current="page">Siparişi tamamla</li></ol></nav>
     <h1 class="h-page" style="margin-bottom:24px">Siparişi tamamla</h1>
 
     @if (cart.IsEmpty)
     {
-        <div class="empty"><h2>Sepetin boş</h2><p class="muted">Sipariş verebilmek için önce sepete ürün ekle.</p><a class="btn btn-primary" href="/kategori/yaylar">Yaylara göz at</a></div>
+        <div class="empty"><h2>Heyben boş</h2><p class="muted">Sipariş verebilmek için önce heybeye ürün ekle.</p><a class="btn btn-primary" href="/kategori/yaylar">Yaylara göz at</a></div>
     }
     else
     {
@@ -70,7 +70,7 @@
                 <div class="row"><span>Kargo</span><span>@(cart.Shipping == 0 ? "Ücretsiz" : Money.Format(cart.Shipping))</span></div>
                 <div class="row tot"><span>Toplam</span><span>@Money.Format(cart.Total)</span></div>
                 <button class="btn btn-primary btn-block" type="submit">Siparişi ver</button>
-                <a class="link" href="/sepet" style="justify-self:center;margin-top:6px">Sepete dön</a>
+                <a class="link" href="/heybe" style="justify-self:center;margin-top:6px">Heybeye dön</a>
             </aside>
         </EditForm>
     }
@@ -105,7 +105,7 @@
 
     private async Task PlaceOrder()
     {
-        if (CartCookie.Get() is not { } cartId) { error = "Sepet bulunamadı."; return; }
+        if (CartCookie.Get() is not { } cartId) { error = "Heybe bulunamadı."; return; }
         var result = await Orders.PlaceOrderAsync(cartId, Input, userId);
         if (!result.Succeeded) { error = result.Error; cart = await Carts.GetAsync(cartId); return; }
         Nav.NavigateTo($"/siparis/tamamlandi?t={Uri.EscapeDataString(Links.Create(result.Value!.Number))}");

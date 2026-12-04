@@ -22,7 +22,7 @@ else
     </HeadContent>
     <div class="inner @(v is not null ? "has-mbar" : null)">
         <nav class="crumbs" aria-label="Konum"><ol><li><a href="/">Ana sayfa</a></li><li><a href="/kategori/@p.Category!.Slug">@p.Category.Name</a></li><li aria-current="page">@p.Name</li></ol></nav>
-        <div class="pdp" data-motifler="@Motifs.ForKind(p.ArtKind) hayatagaci pitrak @Motifs.ForKind(p.ArtKind) yildiz cengel">
+        <div class="pdp">
             <div>
                 @{ var motif = Motifs.ForKind(p.ArtKind); var (motifName, motifMeaning) = Motifs.Describe(motif); }
                 @* Ürün görseli mihrabiye nişin içinde; köşebentlerde hayat ağacı (K-19) *@

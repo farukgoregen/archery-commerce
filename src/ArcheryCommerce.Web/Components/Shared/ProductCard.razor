@@ -1,8 +1,17 @@
 <article class="card" data-motif="@Motifs.ForKind(P.ArtKind)">
     <div class="img">
+        @* Görsel sivri kemerli nişte; desenli taş zemin CSS'te. Kilit taşı ve ürünün çarşı simgesi kemerin tepesinde. *@
+        <svg class="nis-cerceve" viewBox="0 0 300 300" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+            <path class="nis-ic" d="M26 300V128A172 172 0 0 1 150 20 172 172 0 0 1 274 128V300Z" fill="#E9E1D3" />
+            <path d="M26 300V128A172 172 0 0 1 150 20 172 172 0 0 1 274 128V300" fill="none" stroke="#7A5226" stroke-width="1.4" vector-effect="non-scaling-stroke" />
+            <path d="M37 300V132A160 160 0 0 1 150 32 160 160 0 0 1 263 132V300" fill="none" stroke="#8E2219" stroke-width="2" stroke-dasharray="0 7" stroke-linecap="round" vector-effect="non-scaling-stroke" />
+            <path d="m150 9 9 9-9 9-9-9Z" fill="#EEE9DF" stroke="#7A5226" vector-effect="non-scaling-stroke" />
+        </svg>
+        <span class="simge" data-ciz="@Motifs.ForKind(P.ArtKind)" data-boyut="30"></span>
         <ProductArt Kind="@P.ArtKind" Color="@P.ArtColor" ImageUrl="@P.ImageUrl" Alt="@P.Name" />
         @if (!P.InStock) { <span class="flag out">Stokta yok</span> }
     </div>
+    <span class="kart-tezhip" aria-hidden="true"></span>
     @if (Specs.Count > 0)
     {
         <div class="specs">@foreach (var s in Specs) { <span>@s</span> }</div>

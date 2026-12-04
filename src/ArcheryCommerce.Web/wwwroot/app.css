@@ -515,7 +515,7 @@ table.data input, table.data select { min-height: 38px; padding: 6px 8px; border
 @media (min-width: 1424px) { .kenar.acik { display: block; } }
 
 /* ürün kartı: üzerine gelince çerçeve ve köşe motifleri çizilir */
-.kart-cizim { position: absolute; left: -14px; top: -14px; width: calc(100% + 28px); height: calc(100% + 28px); overflow: visible; pointer-events: none; z-index: 2; opacity: 0; transition: opacity .2s var(--ease-in); }
+.kart-cizim { position: absolute; left: -15px; top: -15px; width: calc(100% + 30px); height: calc(100% + 30px); max-width: none; max-height: none; overflow: visible; pointer-events: none; z-index: 2; opacity: 0; transition: opacity .2s var(--ease-in); }
 .card.cizili .kart-cizim, .kart-cizim.sil { opacity: 1; transition: none; }
 .kart-cizim.sil .m-cizgi { transition-duration: .5s; transition-delay: calc(var(--k, 0) * 40ms); }
 .kart-cizim.sil .m-goz, .kart-cizim.sil .m-dolgu, .kart-cizim.sil .m-dokuma { transition-delay: 0s; transition-duration: .18s; }

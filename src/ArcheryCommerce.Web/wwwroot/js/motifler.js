@@ -167,12 +167,14 @@
     document.body.appendChild(s);
   }
 
-  /* ---------- 1) Kenar suyu: sayfanın iki yanında, bulunduğun bölüme göre değişen motifler ---------- */
-  // Bölümler data-motifler="kocboynuzu yildiz ..." ile kendi setini söyler. Ödeme, hesap formları ve satıcı panelinde kapalı (K-18).
+  /* ---------- 1) Kenar suyu: kaydırdıkça değişen, durunca olduğu gibi kalan motifler ---------- */
+  // Her kenarda sabit aralıklı yuvalar var. Sayfa kaydıkça (ADIM px'te bir) sıradaki yuvanın motifi çizilerek silinir,
+  // yerine bulunduğun bölümün (data-motifler) motifi çizilir. Kaydırma durunca hiçbir şey değişmez.
+  // Ödeme, hesap formları ve satıcı panelinde kapalı (K-18).
   const KAPALI = /^\/(odeme|satici|Account)(\/|$)/i;
   const VARSAYILAN = "elibelinde kocboynuzu hayatagaci yildiz goz muska bereket pitrak bukagi kus kurtagzi cengel suyolu".split(" ");
-  const CIZ = 1500, BEKLE = 3200, SIL = 1700; // çizim, bekleme, silinme (ms)
-  let sides = null, setKey = "", aktifSet = VARSAYILAN, sira = 0;
+  const YUVA = 5, ADIM = 110, SIL = 1700;
+  let sides = null, sira = 0, yuvaSira = 0, sonY = 0, birikim = 0;
 
   function bolumSeti() {
     const mid = innerHeight / 2;
@@ -183,41 +185,46 @@
   }
 
   function sil(s) {
-    if (s.classList.contains("sil")) return;
+    if (!s || s.classList.contains("sil")) return;
+    if (reduced) { s.remove(); return; }
     s.classList.add("sil");
     setTimeout(() => s.remove(), SIL + 100);
   }
 
-  function spawn(side) {
+  /** side (0/1) kenarının slot numaralı yuvasına motif koyar; varsa eskisini çizerek siler. */
+  function yerlestir(side, slot, key, aninda) {
     const rail = sides[side];
-    if (!rail.classList.contains("acik") || document.hidden || rail.offsetWidth < 52) return;
-    const live = [...rail.children].filter((c) => !c.classList.contains("sil"));
-    if (live.length >= 4) return;
-    const tops = live.map((c) => parseFloat(c.style.top) / 100);
-    let y, guard = 0;
-    do { y = 0.1 + Math.random() * 0.82; guard++; } while (tops.some((t) => Math.abs(t - y) < 0.13) && guard < 20);
-    if (guard >= 20) return;
-    const max = Math.min(76, rail.offsetWidth - 14);
-    const size = Math.round(max * (0.72 + Math.random() * 0.28));
-    const key = aktifSet[sira++ % aktifSet.length];
-    const s = motifSvg(key, size);
-    s.style.top = (y * 100).toFixed(1) + "%";
+    if (rail.offsetWidth < 52) return;
+    const eski = rail.querySelector(`.motif-svg[data-yuva="${slot}"]:not(.sil)`);
+    sil(eski);
+    const size = Math.min(72, rail.offsetWidth - 16);
+    const s = motifSvg(key, size, aninda || reduced ? "ciz" : "");
+    s.dataset.yuva = slot;
+    s.style.top = ((slot + 0.5) / YUVA * 100).toFixed(2) + "%";
     s.style.marginLeft = s.style.marginTop = -size / 2 + "px";
     rail.appendChild(s);
-    draw(s);
-    setTimeout(() => sil(s), CIZ + BEKLE + Math.random() * 1200);
+    if (!aninda && !reduced) setTimeout(() => draw(s), eski ? 450 : 0); // eskisi silinmeye başlasın, sonra yenisi çizilsin
   }
 
-  function setGuncelle() {
-    const list = bolumSeti(), key = list.join(" ");
-    if (key === setKey) return;
-    const ilk = setKey === "";
-    setKey = key; aktifSet = list; sira = 0;
-    if (!sides || reduced || ilk) return;
-    // bölüm değişti: eskiler çizilerek silinir, iki yanda yenileri hemen başlar
-    sides.forEach((r) => [...r.children].forEach((c, i) => setTimeout(() => sil(c), i * 120)));
-    setTimeout(() => { spawn(0); spawn(1); }, 250);
-    setTimeout(() => { spawn(0); spawn(1); }, 700);
+  function doldur() {
+    const set = bolumSeti();
+    for (let slot = 0; slot < YUVA; slot++)
+      for (let side = 0; side < 2; side++)
+        yerlestir(side, slot, set[(sira++) % set.length], false);
+  }
+
+  function kaydirildi() {
+    if (!sides || !sides[0].classList.contains("acik")) return;
+    const y = scrollY;
+    birikim += Math.abs(y - sonY);
+    sonY = y;
+    while (birikim >= ADIM) {
+      birikim -= ADIM;
+      const set = bolumSeti();
+      const n = yuvaSira++;
+      // iki kenar sırayla, yuvalar kaydırma yönünde dolaşır
+      yerlestir(n % 2, Math.floor(n / 2) % YUVA, set[(sira++) % set.length], false);
+    }
   }
 
   function rails() {
@@ -229,21 +236,17 @@
         document.body.appendChild(r);
         return r;
       });
-      if (!reduced) {
-        let tick = 0;
-        setInterval(() => spawn(tick++ % 2), 800);
-        let pending = false;
-        addEventListener("scroll", () => { if (!pending) { pending = true; requestAnimationFrame(() => { pending = false; setGuncelle(); }); } }, { passive: true });
-      }
+      let pending = false;
+      addEventListener("scroll", () => { if (!pending) { pending = true; requestAnimationFrame(() => { pending = false; kaydirildi(); }); } }, { passive: true });
+      // pencere genişleyip kenarlar görünür olduysa ve boşsa bir kez doldur
+      let rz = 0;
+      addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => {
+        if (sides[0].classList.contains("acik") && sides[0].offsetWidth >= 52 && !sides[0].querySelector(".motif-svg:not(.sil)")) doldur();
+      }, 200); });
     }
     sides.forEach((r) => r.classList.toggle("acik", !KAPALI.test(location.pathname)));
-    setKey = "";
-    setGuncelle();
-    if (reduced) { // hareket yok: her yana bölüm setinden sabit motifler
-      sides.forEach((r, si) => { r.innerHTML = ""; [0.2, 0.45, 0.7, 0.92].forEach((y, i) => {
-        const s = motifSvg(aktifSet[(i * 2 + si) % aktifSet.length], 52, "ciz"); s.style.top = y * 100 + "%"; s.style.marginLeft = s.style.marginTop = "-26px"; r.appendChild(s);
-      }); });
-    }
+    sonY = scrollY; birikim = 0;
+    doldur(); // yeni sayfa: yuvalar o sayfanın bölüm setiyle bir kez çizilir, sonra yalnızca kaydırınca değişir
   }
 
   /* ---------- 2) Ürün kartı: üzerine gelince etrafına motif çizilir ---------- */

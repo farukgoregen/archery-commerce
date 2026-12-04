@@ -44,7 +44,8 @@ else
             <div class="buy">
                 <div>
                     <h1>@p.Name</h1>
-                    @if (!string.IsNullOrWhiteSpace(p.Subtitle)) { <p class="muted" style="margin-top:8px">@p.Subtitle</p> }
+                    @if (!string.IsNullOrWhiteSpace(p.Subtitle)) { <p class="alt-baslik">@p.Subtitle</p> }
+                    <span class="kart-tezhip buy-tezhip" aria-hidden="true"></span>
                 </div>
                 <div class="meta-row">
                     @if (v is null || v.Stock == 0) { <span class="stock out">Stokta yok</span> }
@@ -53,7 +54,7 @@ else
                     @if (v is not null) { <span>Ürün kodu @v.Sku</span> }
                     @if (p.IsSample) { <span class="tag-sample">Örnek ürün</span> }
                 </div>
-                <p class="price">@(v is not null ? Money.Format(v.Price) : "")</p>
+                <div class="fiyat-levha"><p class="price">@(v is not null ? Money.Format(v.Price) : "")</p><span>KDV dahil</span></div>
 
                 @foreach (var d in Dimensions)
                 {
@@ -78,22 +79,22 @@ else
                     <select id="qty" name="Quantity" class="qty-sel" disabled="@(v is null || v.Stock == 0)">
                         @for (var i = 1; i <= Math.Max(1, Math.Min(10, v?.Stock ?? 1)); i++) { <option value="@i">@i adet</option> }
                     </select>
-                    <button class="btn btn-primary" type="submit" disabled="@(v is null || v.Stock == 0)">@(v is null || v.Stock == 0 ? "Stokta yok" : "Heybeye ekle")</button>
+                    <button class="btn btn-primary" type="submit" disabled="@(v is null || v.Stock == 0)"><svg class="btn-ikon" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M12.5 12.5v-7h7v7" /><path d="M3.5 12.5h10.5v12.2a1.8 1.8 0 0 1-1.8 1.8H5.3a1.8 1.8 0 0 1-1.8-1.8Z" /><path d="M18 12.5h10.5v12.2a1.8 1.8 0 0 1-1.8 1.8h-6.9a1.8 1.8 0 0 1-1.8-1.8Z" /><path d="M14 14.5h4M3.5 17h10.5M18 17h10.5" /></g></svg>@(v is null || v.Stock == 0 ? "Stokta yok" : "Heybeye ekle")</button>
                 </form>
 
                 <div class="ship">
-                    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7" /><circle cx="7" cy="17" r="2" /><circle cx="17" cy="17" r="2" /></svg><span><b>Kargo ücreti heybede görünür.</b> 5.000 ₺ üzeri ücretsiz@(p.ArtKind == ArtKinds.Bow ? "; yaylar korumalı uzun pakette gönderilir." : ".")</span></div>
-                    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v4h4" /></svg><span><b>14 gün cayma hakkı.</b> Kişiye özel üretilen ürünler hariç.</span></div>
+                    <div><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15c1-3 2-4 4-4 1 0 1.5-2 3-2s2 2 3 2h2c1.5 0 2-1.5 3-1.5S20 11 20 13v2" /><path d="M5 15v5M8 15v5M15 15v5M18 15v5" /><path d="M20 13c.8-.6 1.5-1.8 1.5-3" /></g></svg><span><b>Kargo ücreti heybede görünür.</b> 5.000 ₺ üzeri ücretsiz@(p.ArtKind == ArtKinds.Bow ? "; yaylar korumalı uzun pakette gönderilir." : ".")</span></div>
+                    <div><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2.5 14.2 5h3.3v3.3L20 10.5 17.5 13v3.3h-3.3L12 18.5 9.8 16.3H6.5V13L4 10.5l2.5-2.2V5h3.3Z" /><path d="m9 10.5 2 2 4-4" /><path d="M8 18v3.5l4-1.5 4 1.5V18" /></g></svg><span><b>14 gün cayma hakkı.</b> Kişiye özel üretilen ürünler hariç.</span></div>
                 </div>
             </div>
         </div>
 
         <div class="details">
-            <details open><summary>Açıklama</summary><div class="body">@p.Description</div></details>
+            <details open><summary><span class="ozet-simge" data-ciz="el" data-boyut="30"></span>Açıklama</summary><div class="body">@p.Description</div></details>
             @if (p.Specs.Count > 0)
             {
                 <details open>
-                    <summary>Teknik özellikler</summary>
+                    <summary><span class="ozet-simge" data-ciz="sandikli" data-boyut="30"></span>Teknik özellikler</summary>
                     <div class="body">
                         <table class="spec"><tbody>
                             @if (Lbs.Count > 0) { <tr><th>Çekiş ağırlığı</th><td>@string.Join(", ", Lbs) lb (28" çekişte)</td></tr> }
@@ -106,18 +107,18 @@ else
             @if (v?.DrawWeightLb is { } lb && p.ArtKind == ArtKinds.Bow)
             {
                 <details open>
-                    <summary>Uyumlu oklar</summary>
+                    <summary><span class="ozet-simge" data-ciz="kurtizi" data-boyut="30"></span>Uyumlu oklar</summary>
                     <div class="body">
                         <div class="gpp">
                             <span class="muted">Geleneksel yaylarda libre başına en az 9 grain (GPP) önerilir. Daha hafif ok kuru atışa yaklaşır ve yaya zarar verebilir.</span>
-                            <b>@lb lb × 9 = @(lb * 9) grain</b>
+                            <b class="gpp-formul"><span>@lb lb</span><i>×</i><span>9</span><i>=</i><span>@(lb * 9) grain</span></b>
                             <span class="muted">Seçtiğin @lb lb yay için ok ağırlığı en az @(lb * 9) grain olmalı.</span>
                             <a class="link" href="/kategori/oklar">Ok setlerine göz at</a>
                         </div>
                     </div>
                 </details>
             }
-            <details><summary>Teslimat ve iade</summary><div class="body">Yaylar ve oklar korumalı uzun kutuda gönderilir. 14 gün içinde cayma hakkını kullanabilirsin. Kişiye özel üretilen ürünler cayma hakkının dışındadır; bu durum sipariş öncesi bilgilendirmede açıkça belirtilir.</div></details>
+            <details><summary><span class="ozet-simge" data-ciz="suyolu" data-boyut="30"></span>Teslimat ve iade</summary><div class="body">Yaylar ve oklar korumalı uzun kutuda gönderilir. 14 gün içinde cayma hakkını kullanabilirsin. Kişiye özel üretilen ürünler cayma hakkının dışındadır; bu durum sipariş öncesi bilgilendirmede açıkça belirtilir.</div></details>
         </div>
 
         @if (related.Count > 0)

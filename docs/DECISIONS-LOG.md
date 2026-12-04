@@ -19,14 +19,17 @@ Son güncelleme: 2026-11-29
 | K-07 | Misafir checkout zorunlu. Kart verisi sistemde saklanmaz | Brief §19 |
 | K-08 | Sahte yorum, sahte indirim, sahte stok ve yapay aciliyet yok | Brief §14 |
 | K-09 | 3D yalnızca görsel/dekoratif. Silah performansı simülasyonu yok. 3D olmadan da alışveriş eksiksiz yapılabilmeli | Brief §15–16 |
-| K-10 | Motif yasak alanları: arama, form, filtre, sepete ekle, checkout, kart çerçevesi, temel navigasyon | Brief §8 |
+| K-10 | ~~Motif yasak alanları: arama, form, filtre, sepete ekle, checkout, kart çerçevesi, temel navigasyon~~ → **K-18 ile değişti** | Brief §8 |
 | K-11 | Hedef: WCAG 2.2 AA, Core Web Vitals p75 (LCP ≤2.5s, INP ≤200ms, CLS ≤0.1) | Brief §25–26 |
 | K-12 | Geçici kod adı **ArcheryCommerce** | Brief §3 |
 | K-13 | Katalog: geleneksel okçuluk **malzemeleri ve kıyafetleri**. Ürün verisi sonradan girilecek | Kullanıcı, 2026-11-29 |
 | K-14 | Repo: GitHub `farukgoregen/archery-commerce` (private), yerel klasör Masaüstü/ArcheryCommerce | Kullanıcı, 2026-11-29 |
 | K-15 | Rakip araştırması: öncelikli derin (~10–12 site ölçüm, kalanlar hafif tarama) | Kullanıcı, 2026-11-29 |
-| K-16 | **Tasarım yönü: Konsept 1 "Performans"** (porselen/obsidyen/kızıl, Archivo + Inter, 52 px r2 butonlar, A tipi koyu header). Prototip: `docs/design/prototypes/konsept-1-performans.html` | Kullanıcı, 2026-11-29 |
+| K-16 | ~~Tasarım yönü: Konsept 1 "Performans"~~ → **K-19 ile değişiyor (prototip onayı bekleniyor)**. Eski: (porselen/obsidyen/kızıl, Archivo + Inter, 52 px r2 butonlar, A tipi koyu header). Prototip: `docs/design/prototypes/konsept-1-performans.html` | Kullanıcı, 2026-11-29 |
 | K-17 | Marka adı kararı ertelendi; sonradan değiştirilebilir. Prototiplerde geçici çalışma adı **BOZOK** kullanılıyor (kodda ArcheryCommerce) | Kullanıcı, 2026-11-29 |
+| K-18 | **Motif kuralı (yeni):** motif header, kategori menüsü ayraçları, ürün kartı ve görsel çerçevesi, bölüm geçişleri, hero, hikâye bölümleri ve footer'da kullanılır. Arama kutusu, form alanları, filtre seçenekleri, fiyat/stok/hata metinleri, butonların içi ve ödeme adımlarının gövdesi motifsiz kalır; ödeme sayfasında yalnızca üstte ince bir kuşak olur | Kullanıcı, 2026-12-04 |
+| K-19 | **Tasarım yönü: "Kervansaray ve Ocak"**. Vitrin, hikâye, header ve footer koyu (is, kor, pirinç, bakır); kategori, ürün, sepet ve ödeme açık (kesme taş, avlu, kök boya, çini laciverdi). Yazı: Alegreya SC / Alegreya / Alegreya Sans (OFL). Sepet ikonu heybe, hesap ikonu börklü figür; arama ikonu standart. Prototip: `docs/design/prototypes/konsept-kervansaray.html` (**onay bekleniyor**) | Kullanıcı, 2026-12-04 |
+| K-20 | Semboller zanaat ve mimariden gelir (Selçuklu yıldızı ve geçmeler, taç kapı ve mukarnas, sivri kemer, kilim su yolu, nişan taşı). Bozkurt ve boy damgaları gibi siyasi çağrışımlı semboller kullanılmaz | Kullanıcı, 2026-12-04 |
 
 ## 2. Önerilen kararlar (onay bekliyor)
 

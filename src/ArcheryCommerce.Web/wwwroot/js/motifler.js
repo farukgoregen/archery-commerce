@@ -84,6 +84,16 @@
       { t: "line", mx: 1, p: [[3,24],[12,24]] },
       { t: "dot", mx: 1, d: [16,24,1.6] }, { t: "dot", d: [24,24,1.8] } ] },
 
+    cengel: { ad: "Çengel", kisa: "kötülükten korunma", anlam: "Nazardan ve kötülükten korunma", parts: [
+      { t: "half", p: [[24,14],[34,24],[24,34]] },
+      { t: "line", mx: 1, my: 1, p: [[29,19],[35,13],[39,17],[36,20]] },
+      { t: "line", my: 1, p: [[24,14],[24,5]] },
+      { t: "dot", d: [24,24,2.6] }, { t: "dot", my: 1, d: [24,4,1.6] } ] },
+
+    suyolu: { ad: "Su yolu", kisa: "hayatın devamı", anlam: "Hayatın devamı ve bereketli su", parts: [
+      { t: "line", p: [[17,2],[31,2],[31,10],[17,10],[17,18],[31,18],[31,26],[17,26],[17,34],[31,34],[31,42],[17,42],[17,46]] },
+      { t: "dot", d: [36,6,1.6] }, { t: "dot", d: [12,14,1.6] }, { t: "dot", d: [36,22,1.6] }, { t: "dot", d: [12,30,1.6] }, { t: "dot", d: [36,38,1.6] } ] },
+
     akrep: { ad: "Akrep", kisa: "kötülüğe karşı koruma", anlam: "Akrep sokmasına ve kötülüğe karşı koruma", parts: [
       { t: "half", p: [[24,16],[28,20],[28,30],[24,34]] },
       { t: "line", mx: 1, p: [[27,18],[31,12],[35,12],[35,16]] },
@@ -130,6 +140,8 @@
       }
     });
     fills.forEach((d) => { g.appendChild(el("path", { d, class: "m-dolgu" })); g.appendChild(el("path", { d, class: "m-dokuma", fill: "url(#p-dokuma)" })); });
+    // çift kontur (nakış gibi): önce koyu alt iplik, üstüne altın iplik; ikisi birlikte çizilir ve silinir
+    strokes.forEach((d, i) => { const p = el("path", { d, class: "m-cizgi m-alt", pathLength: "1" }); p.style.setProperty("--i", i); g.appendChild(p); });
     strokes.forEach((d, i) => { const p = el("path", { d, class: "m-cizgi", pathLength: "1" }); p.style.setProperty("--i", i); g.appendChild(p); });
     dots.forEach((d, i) => { const p = el("path", { d, class: "m-goz" }); p.style.setProperty("--i", i); g.appendChild(p); });
     return g;
@@ -155,11 +167,59 @@
     document.body.appendChild(s);
   }
 
-  /* ---------- 1) Kenar suyu: geniş ekranda sayfanın iki yanında çizilip kaybolan motifler ---------- */
-  // Ödeme, hesap formları ve satıcı panelinde kapalı (K-18: işlev alanları sade).
+  /* ---------- 1) Kenar suyu: sayfanın iki yanında, bulunduğun bölüme göre değişen motifler ---------- */
+  // Bölümler data-motifler="kocboynuzu yildiz ..." ile kendi setini söyler. Ödeme, hesap formları ve satıcı panelinde kapalı (K-18).
   const KAPALI = /^\/(odeme|satici|Account)(\/|$)/i;
-  const SET = "elibelinde kocboynuzu hayatagaci yildiz goz muska bereket pitrak bukagi kus kurtagzi akrep".split(" ");
-  let sides = null;
+  const VARSAYILAN = "elibelinde kocboynuzu hayatagaci yildiz goz muska bereket pitrak bukagi kus kurtagzi cengel suyolu".split(" ");
+  const CIZ = 1500, BEKLE = 3200, SIL = 1700; // çizim, bekleme, silinme (ms)
+  let sides = null, setKey = "", aktifSet = VARSAYILAN, sira = 0;
+
+  function bolumSeti() {
+    const mid = innerHeight / 2;
+    let hit = null;
+    document.querySelectorAll("[data-motifler]").forEach((b) => { const r = b.getBoundingClientRect(); if (r.top <= mid && r.bottom >= mid) hit = b; });
+    const list = hit ? hit.dataset.motifler.split(/\s+/).filter((k) => M[k]) : [];
+    return list.length ? list : VARSAYILAN;
+  }
+
+  function sil(s) {
+    if (s.classList.contains("sil")) return;
+    s.classList.add("sil");
+    setTimeout(() => s.remove(), SIL + 100);
+  }
+
+  function spawn(side) {
+    const rail = sides[side];
+    if (!rail.classList.contains("acik") || document.hidden || rail.offsetWidth < 52) return;
+    const live = [...rail.children].filter((c) => !c.classList.contains("sil"));
+    if (live.length >= 4) return;
+    const tops = live.map((c) => parseFloat(c.style.top) / 100);
+    let y, guard = 0;
+    do { y = 0.1 + Math.random() * 0.82; guard++; } while (tops.some((t) => Math.abs(t - y) < 0.13) && guard < 20);
+    if (guard >= 20) return;
+    const max = Math.min(76, rail.offsetWidth - 14);
+    const size = Math.round(max * (0.72 + Math.random() * 0.28));
+    const key = aktifSet[sira++ % aktifSet.length];
+    const s = motifSvg(key, size);
+    s.style.top = (y * 100).toFixed(1) + "%";
+    s.style.marginLeft = s.style.marginTop = -size / 2 + "px";
+    rail.appendChild(s);
+    draw(s);
+    setTimeout(() => sil(s), CIZ + BEKLE + Math.random() * 1200);
+  }
+
+  function setGuncelle() {
+    const list = bolumSeti(), key = list.join(" ");
+    if (key === setKey) return;
+    const ilk = setKey === "";
+    setKey = key; aktifSet = list; sira = 0;
+    if (!sides || reduced || ilk) return;
+    // bölüm değişti: eskiler çizilerek silinir, iki yanda yenileri hemen başlar
+    sides.forEach((r) => [...r.children].forEach((c, i) => setTimeout(() => sil(c), i * 120)));
+    setTimeout(() => { spawn(0); spawn(1); }, 250);
+    setTimeout(() => { spawn(0); spawn(1); }, 700);
+  }
+
   function rails() {
     if (!sides) {
       sides = ["sol", "sag"].map((side) => {
@@ -169,32 +229,21 @@
         document.body.appendChild(r);
         return r;
       });
-      if (reduced) {
-        sides.forEach((r, si) => [0.25, 0.55, 0.85].forEach((y, i) => {
-          const s = motifSvg(SET[(i * 2 + si) % SET.length], 56, "ciz"); s.style.top = y * 100 + "%"; r.appendChild(s);
-        }));
-      } else {
-        let n = 0; const last = [-1, -1];
-        const spawn = () => {
-          if (document.hidden || innerWidth < 1480 || !sides[0].classList.contains("acik")) return;
-          const side = n % 2, rail = sides[side];
-          if (rail.childElementCount >= 2) return;
-          let y; do { y = 0.18 + Math.random() * 0.72; } while (Math.abs(y - last[side]) < 0.22);
-          last[side] = y;
-          const s = motifSvg(SET[(n * 5 + side) % SET.length], 60);
-          s.style.top = (y * 100).toFixed(1) + "%";
-          rail.appendChild(s);
-          draw(s);
-          setTimeout(() => s.classList.add("sil"), 5200);
-          setTimeout(() => s.remove(), 6000);
-          n++;
-        };
-        setTimeout(spawn, 600); setTimeout(spawn, 1900);
-        setInterval(spawn, 2600);
+      if (!reduced) {
+        let tick = 0;
+        setInterval(() => spawn(tick++ % 2), 800);
+        let pending = false;
+        addEventListener("scroll", () => { if (!pending) { pending = true; requestAnimationFrame(() => { pending = false; setGuncelle(); }); } }, { passive: true });
       }
     }
-    const open = !KAPALI.test(location.pathname);
-    sides.forEach((r) => r.classList.toggle("acik", open));
+    sides.forEach((r) => r.classList.toggle("acik", !KAPALI.test(location.pathname)));
+    setKey = "";
+    setGuncelle();
+    if (reduced) { // hareket yok: her yana bölüm setinden sabit motifler
+      sides.forEach((r, si) => { r.innerHTML = ""; [0.2, 0.45, 0.7, 0.92].forEach((y, i) => {
+        const s = motifSvg(aktifSet[(i * 2 + si) % aktifSet.length], 52, "ciz"); s.style.top = y * 100 + "%"; s.style.marginLeft = s.style.marginTop = "-26px"; r.appendChild(s);
+      }); });
+    }
   }
 
   /* ---------- 2) Ürün kartı: üzerine gelince etrafına motif çizilir ---------- */
@@ -224,8 +273,14 @@
           o.appendChild(s);
         });
       };
-      const on = () => { build(); o.classList.remove("ciz"); card.classList.add("cizili"); if (reduced) o.classList.add("ciz"); else draw(o); };
-      const off = () => { card.classList.remove("cizili"); o.classList.remove("ciz"); };
+      let silZaman = 0;
+      const on = () => { clearTimeout(silZaman); build(); o.classList.remove("ciz", "sil"); card.classList.add("cizili"); if (reduced) o.classList.add("ciz"); else draw(o); };
+      const off = () => {
+        card.classList.remove("cizili");
+        if (reduced) { o.classList.remove("ciz"); return; }
+        o.classList.add("sil"); // çizimin tersi: göz → renk → kontur
+        silZaman = setTimeout(() => o.classList.remove("ciz", "sil"), 800);
+      };
       card.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") on(); });
       card.addEventListener("pointerleave", off);
       card.addEventListener("focusin", (e) => { if (e.target.matches(":focus-visible")) on(); });
@@ -251,7 +306,17 @@
     });
   }
 
-  function init() { defs(); rails(); cards(); onView(); }
+  function kemerler() {
+    document.querySelectorAll(".kemer:not([data-kemer-hazir])").forEach((k) => {
+      k.dataset.kemerHazir = "1";
+      k.addEventListener("pointerenter", () => {
+        const s = k.querySelector(".kemer-simge .motif-svg"); if (!s || reduced) return;
+        s.classList.remove("ciz"); void s.getBoundingClientRect(); draw(s);
+      });
+    });
+  }
+
+  function init() { defs(); rails(); cards(); onView(); kemerler(); }
   window.Motif = { M, motif, motifSvg, init };
   init();
   // Blazor enhanced navigation sayfa içeriğini fetch ile değiştirir; yeni içerik için yeniden tara.

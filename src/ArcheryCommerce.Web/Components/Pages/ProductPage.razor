@@ -39,7 +39,7 @@ else
                     <div class="art"><ProductArt Kind="@p.ArtKind" Color="@p.ArtColor" ImageUrl="@p.ImageUrl" Alt="@p.Name" Eager="true" /></div>
                     @if (p.ImageUrl is null) { <span class="note">Ürün fotoğrafları yakında</span> }
                 </div>
-                <p class="urun-motif"><span data-ciz="@motif" data-boyut="44"></span><span>Bu çarşının simgesi <b>@motifName</b>: dokumacıların dilinde @motifMeaning.</span></p>
+                <p class="urun-motif"><span data-ciz="@motif" data-boyut="44"></span><span>Bu çarşının simgesi <b>@motifName</b>: @Motifs.MessageFor(p.ArtKind) anlatır. Dokumacıların dilinde @motifMeaning. <a class="link" href="/motifler">Motif sözlüğü</a></span></p>
             </div>
             <div class="buy">
                 <div>

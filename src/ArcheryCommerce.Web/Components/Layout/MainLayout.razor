@@ -57,13 +57,19 @@
 
 <footer class="site-foot">
     <div class="kusak" aria-hidden="true"></div>
+    <div class="motif-seridi" aria-hidden="true">
+        @foreach (var (k, i) in new[] { "askbirlesim", "suyolu", "hayatagaci", "ejder", "kurtagzi", "sandikli", "kupe", "goz", "kus", "bereket", "el", "bukagi", "muska", "hac", "tarak", "cengel", "pitrak", "akrep", "kurtizi", "kocboynuzu" }.Select((k, i) => (k, i)))
+        {
+            <span data-ciz="@k" data-boyut="34" data-gecikme="@(i * 90)"></span>
+        }
+    </div>
     <div class="inner">
         <div class="foot">
             <div>
                 <a class="logo" href="/" style="color:#F3EADB"><LogoMark /><span>@StoreName<small>Okçunun kervansarayı</small></span></a>
                 <p style="margin-top:14px;max-width:36ch">Geleneksel Türk okçuluğu için yaylar, oklar, ekipman ve giyim. Yeni başlayandan yarışmacıya.</p>
             </div>
-            <div><h2>Mağaza</h2><ul>@foreach (var c in categories.Take(4)) { <li><a href="/kategori/@c.Slug">@c.Name</a></li> }<li><a href="/yay-secim-sihirbazi">Yay seçim sihirbazı</a></li></ul></div>
+            <div><h2>Mağaza</h2><ul>@foreach (var c in categories.Take(4)) { <li><a href="/kategori/@c.Slug">@c.Name</a></li> }<li><a href="/yay-secim-sihirbazi">Yay seçim sihirbazı</a></li><li><a href="/motifler">Motif sözlüğü</a></li></ul></div>
             <div><h2>Yardım</h2><ul><li><a href="/siparis-takip">Sipariş takibi</a></li><li><a href="/hesap">Hesabım</a></li><li><span>Kargo ve iade (yakında)</span></li></ul></div>
             <div><h2>Yasal</h2><ul><li><span>KVKK aydınlatma metni (hukuk incelemesinde)</span></li><li><span>Mesafeli satış sözleşmesi (hukuk incelemesinde)</span></li></ul></div>
         </div>

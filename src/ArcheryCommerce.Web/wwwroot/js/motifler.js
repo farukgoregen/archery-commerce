@@ -12,96 +12,133 @@
   //  poly  : kapalı çokgen (mx/my ile aynası)
   //  line  : açık çizgi (mx/my ile aynası)
   //  dot   : küçük dolu baklava [x, y, r] (mx/my ile aynası)
+  // Kullanıcının verdiği 20 motifli tablo (#1–#20) + elibelinde, yıldız, örümcek. Çizimler özgündür, şekle sadıktır.
   const M = {
-    elibelinde: { ad: "Elibelinde", kisa: "annelik ve bereket", anlam: "Annelik, bereket ve doğurganlık", parts: [
+    // #1 iç içe iki kare
+    askbirlesim: { ad: "Aşk ve birleşim", kisa: "sevgi ve birlik", anlam: "Evlilik, sevgi ve birleşme", parts: [
+      { t: "poly", p: [[19,5],[33,19],[19,33],[5,19]] },
+      { t: "poly", p: [[29,15],[43,29],[29,43],[15,29]] },
+      { t: "line", p: [[12,19],[26,19]] }, { t: "line", p: [[19,12],[19,26]] },
+      { t: "dot", d: [29,29,2.2] } ] },
+    // #2 zikzak
+    suyolu: { ad: "Su yolu", kisa: "hayat ve bolluk", anlam: "Temiz su, yaşam ve bolluk", parts: [
+      { t: "line", p: [[3,14],[13,28],[23,14],[33,28],[45,14]] },
+      { t: "line", p: [[3,24],[13,38],[23,24],[33,38],[45,24]] },
+      { t: "dot", d: [13,9,1.6] }, { t: "dot", d: [33,9,1.6] }, { t: "dot", d: [23,40,1.6] } ] },
+    // #3 dallı gövde
+    hayatagaci: { ad: "Hayat ağacı", kisa: "sonsuz hayat", anlam: "Ölümsüzlük ve sonsuz hayat", parts: [
+      { t: "line", p: [[24,46],[24,3]] },
+      { t: "line", mx: 1, p: [[24,11],[31,6]] }, { t: "line", mx: 1, p: [[24,19],[33,12]] },
+      { t: "line", mx: 1, p: [[24,27],[34,20]] }, { t: "line", mx: 1, p: [[24,35],[34,28]] },
+      { t: "dot", d: [24,3,2] }, { t: "dot", mx: 1, d: [35,29,1.6] } ] },
+    // #4 baklava içinde S
+    ejder: { ad: "Ejder", kisa: "koruma", anlam: "Koruma; havanın ve suyun efendisi, hazinenin koruyucusu", parts: [
+      { t: "half", p: [[24,4],[44,24],[24,44]] },
+      { t: "line", p: [[31,15],[19,15],[19,24],[29,24],[29,33],[17,33]] },
+      { t: "dot", d: [33,15,1.7] }, { t: "dot", d: [15,33,1.7] } ] },
+    // #5 açık çene (kum saati)
+    kurtagzi: { ad: "Kurt ağzı", kisa: "kötülükten korunma", anlam: "Sürüleri kurtlardan koruma", parts: [
+      { t: "poly", p: [[6,6],[42,6],[22,22]] },
+      { t: "poly", p: [[22,27],[42,42],[6,42]] },
+      { t: "line", p: [[22,22],[22,27]] },
+      { t: "dot", d: [26,11,1.8] }, { t: "dot", d: [24,37,1.8] } ] },
+    // #6 kare ve çapraz merdiven
+    sandikli: { ad: "Sandıklı", kisa: "evlilik ve çeyiz", anlam: "Evlilik ve çocuk; genç kızların hazırladığı çeyiz sandığı", parts: [
+      { t: "half", p: [[24,7],[41,7],[41,41],[24,41]] },
+      { t: "line", p: [[8,8],[40,40]] },
+      { t: "line", p: [[17,23],[23,17]] }, { t: "line", p: [[22,28],[28,22]] }, { t: "line", p: [[27,33],[33,27]] },
+      { t: "dot", d: [35,13,1.6] }, { t: "dot", d: [13,35,1.6] } ] },
+    // #7 basamaklı çift haç (sarkan küpe)
+    kupe: { ad: "Küpe", kisa: "evlilik", anlam: "Evlilik; yaygın bir düğün hediyesi", parts: [
+      { t: "half", p: [[24,4],[28,4],[28,10],[35,10],[35,18],[28,18],[28,25],[37,25],[37,33],[28,33],[28,44],[24,44]] },
+      { t: "dot", d: [24,14,1.8] }, { t: "dot", d: [24,29,1.8] } ] },
+    // #8 ışınlı baklava, ortası kum saati
+    goz: { ad: "Göz", kisa: "nazardan korunma", anlam: "Nazarı uzak tutma", parts: [
+      { t: "half", p: [[24,4],[31,11],[29,13],[41,13],[41,35],[29,35],[31,37],[24,44]] },
+      { t: "poly", p: [[18,17],[30,17],[24,24]] }, { t: "poly", p: [[18,31],[30,31],[24,24]] },
+      { t: "dot", mx: 1, d: [36,24,1.8] } ] },
+    // #9 kanat ve gövde
+    kus: { ad: "Kuş", kisa: "talih ve mutluluk", anlam: "Talih, mutluluk, güç ve haber beklentisi", parts: [
+      { t: "poly", p: [[4,19],[24,6],[44,19],[35,21],[24,14],[13,21]] },
+      { t: "poly", p: [[6,27],[24,22],[42,27],[24,44]] },
+      { t: "dot", d: [24,31,2.2] } ] },
+    // #10 kollu figür
+    bereket: { ad: "Bereket", kisa: "aile ve bolluk", anlam: "Elibelinde ile koçboynuzu bir arada: aile, bolluk, evlilik", parts: [
+      { t: "half", p: [[24,3],[30,9],[24,15]] },
+      { t: "line", mx: 1, p: [[24,22],[43,22]] },
+      { t: "line", p: [[15,14],[33,33]] }, { t: "line", p: [[33,14],[15,33]] },
+      { t: "half", p: [[24,31],[37,44],[24,44]] },
+      { t: "dot", d: [24,9,1.6] } ] },
+    // #11 el ve parmaklar
+    el: { ad: "El ve parmak", kisa: "koruma ve uğur", anlam: "Tarak ailesinden: nazara karşı koruma, doğum ve evlilik", parts: [
+      { t: "half", p: [[24,22],[24,6],[27,6],[27,18],[30,18],[30,8],[33,8],[33,20],[36,20],[36,13],[39,13],[39,27],[44,21],[46,23],[38,34],[34,40],[24,40]] },
+      { t: "line", mx: 1, p: [[17,44],[31,44]] },
+      { t: "dot", d: [24,32,2.6] } ] },
+    // #12 ortadan bağlı çubuklar
+    bukagi: { ad: "Bukağı", kisa: "sevgi bağı", anlam: "Birlik ve evlilik; aileyi ve sevenleri birbirine bağlama", parts: [
+      { t: "line", p: [[24,5],[24,43]] },
+      { t: "line", mx: 1, p: [[24,8],[39,8]] }, { t: "line", mx: 1, p: [[24,24],[34,24]] }, { t: "line", mx: 1, p: [[24,40],[39,40]] },
+      { t: "dot", mx: 1, d: [42,8,1.6] }, { t: "dot", mx: 1, d: [42,40,1.6] }, { t: "dot", d: [24,24,2] } ] },
+    // #13 oyuklu üçgen
+    muska: { ad: "Muska", kisa: "koruma ve uğur", anlam: "Koruma, talih ve nazardan korunma", parts: [
+      { t: "half", p: [[24,4],[43,42],[33,42],[29,33],[24,33]] },
+      { t: "dot", d: [24,21,2.4] } ] },
+    // #14 basamaklı haç, içinde haç
+    hac: { ad: "Haç", kisa: "nazarı dörde bölme", anlam: "Nazarı dörde parçalayarak koruma", parts: [
+      { t: "half", p: [[24,4],[29,4],[29,14],[34,14],[34,19],[44,19],[44,29],[34,29],[34,34],[29,34],[29,44],[24,44]] },
+      { t: "line", p: [[24,17],[24,31]] }, { t: "line", p: [[19,22],[29,22]] },
+      { t: "dot", mx: 1, my: 1, d: [39,9,1.6] } ] },
+    // #15 baklava başlı, dişli tabanlı
+    tarak: { ad: "Tarak", kisa: "koruma, doğum, evlilik", anlam: "Koruma, doğum ve evlilik; yağmuru da simgeleyebilir", parts: [
+      { t: "half", p: [[24,3],[32,11],[24,19]] },
+      { t: "line", p: [[24,19],[24,36]] }, { t: "line", mx: 1, p: [[24,28],[31,36]] },
+      { t: "line", mx: 1, p: [[24,36],[42,36]] },
+      { t: "line", mx: 1, p: [[30,36],[30,43]] }, { t: "line", mx: 1, p: [[36,36],[36,43]] }, { t: "line", mx: 1, p: [[42,36],[42,43]] }, { t: "line", p: [[24,36],[24,43]] },
+      { t: "dot", d: [24,11,1.8] } ] },
+    // #16 basamaklı çengel
+    cengel: { ad: "Çengel", kisa: "kötülükten korunma", anlam: "Nazarı yok etme", parts: [
+      { t: "line", p: [[13,31],[8,36],[8,41],[25,41],[25,8],[40,8],[40,14],[35,19]] },
+      { t: "dot", d: [16,35,1.6] }, { t: "dot", d: [33,14,1.6] } ] },
+    // #17 köşeleri haçlı baklava halka
+    pitrak: { ad: "Pıtrak", kisa: "bereket ve koruma", anlam: "Koruma, bolluk ve nazardan korunma", parts: [
+      { t: "half", p: [[24,5],[43,24],[24,43]] },
+      { t: "line", mx: 1, p: [[24,14],[34,24],[24,34]] },
+      { t: "line", my: 1, p: [[19,5],[29,5]] }, { t: "line", mx: 1, p: [[43,19],[43,29]] },
+      { t: "line", mx: 1, my: 1, p: [[31,12],[36,17]] },
+      { t: "dot", d: [24,24,2.2] } ] },
+    // #18 kalkık kuyruk, taralı gövde
+    akrep: { ad: "Akrep", kisa: "kötülüğe karşı koruma", anlam: "Akreplerden ve kötülükten korunma", parts: [
+      { t: "poly", p: [[9,42],[24,21],[39,42]] },
+      { t: "line", p: [[24,21],[30,14],[22,11],[29,4]] },
+      { t: "line", p: [[15,36],[19,42]] }, { t: "line", p: [[21,36],[25,42]] }, { t: "line", p: [[27,36],[31,42]] },
+      { t: "line", p: [[5,42],[43,42]] }, { t: "line", p: [[14,36],[34,36]] } ] },
+    // #19 art arda oklar
+    kurtizi: { ad: "Kurt izi", kisa: "kötülükten korunma", anlam: "Sürüleri kurtlardan koruma (kurt ağzıyla aynı aile)", parts: [
+      { t: "line", mx: 1, p: [[24,13],[35,5]] }, { t: "line", mx: 1, p: [[24,22],[35,14]] },
+      { t: "line", mx: 1, p: [[24,31],[35,23]] },
+      { t: "half", p: [[24,36],[35,32],[24,45]] } ] },
+    // #20 baklava üstünde boynuz
+    kocboynuzu: { ad: "Koçboynuzu", kisa: "güç ve kahramanlık", anlam: "Güç, kahramanlık, doğurganlık; erkeklik ilkesi", parts: [
+      { t: "half", p: [[24,19],[36,31],[24,43]] },
+      { t: "line", mx: 1, p: [[27,22],[32,13],[40,13],[45,19],[43,25],[38,23]] },
+      { t: "dot", d: [24,31,2.4] } ] },
+
+    // bizim çizimlerimiz
+    elibelinde: { ad: "Elibelinde", kisa: "annelik ve bereket", anlam: "Doğurganlık, annelik, evlilik; kadınlık ilkesi", parts: [
       { t: "half", p: [[24,4],[29,9],[24,14]] },
       { t: "half", p: [[24,15],[28,15],[28,27],[35,34],[38,38],[38,41],[34,41],[34,44],[24,44]] },
       { t: "poly", mx: 1, p: [[30,16],[36,21],[36,25],[31,30],[28,28],[32,24],[32,21],[29,18]] },
       { t: "dot", d: [24,21,2.2] }, { t: "dot", d: [24,36,3] }, { t: "dot", d: [24,9,1.6] } ] },
-
-    kocboynuzu: { ad: "Koçboynuzu", kisa: "güç ve kahramanlık", anlam: "Güç, kahramanlık ve erkeklik", parts: [
-      { t: "half", p: [[24,22],[30,16],[36,16],[41,21],[41,28],[36,33],[32,29],[35,26],[35,23],[33,21],[30,21],[27,24],[27,41],[24,41]] },
-      { t: "half", p: [[24,4],[29,9],[24,14]] },
-      { t: "line", mx: 1, p: [[24,45],[33,45]] },
-      { t: "dot", d: [24,9,1.8] }, { t: "dot", d: [24,32,2] } ] },
-
-    bereket: { ad: "Bereket", kisa: "aile ve bolluk", anlam: "Elibelinde ile koçboynuzu bir arada: aile ve bolluk", parts: [
-      { t: "half", p: [[24,6],[28,10],[24,14]] },
-      { t: "line", mx: 1, p: [[27,8],[30,4],[34,4],[35,7],[33,9]] },
-      { t: "half", p: [[24,15],[28,15],[28,27],[35,34],[38,38],[38,41],[34,41],[34,44],[24,44]] },
-      { t: "poly", mx: 1, p: [[30,16],[36,21],[36,25],[31,30],[28,28],[32,24],[32,21],[29,18]] },
-      { t: "dot", d: [24,22,2] }, { t: "dot", d: [24,36,3] } ] },
-
-    hayatagaci: { ad: "Hayat ağacı", kisa: "sonsuz hayat", anlam: "Ölümsüzlük ve sonsuz hayat", parts: [
-      { t: "line", p: [[24,45],[24,4]] },
-      { t: "line", mx: 1, p: [[24,12],[29,8],[31,10]] },
-      { t: "line", mx: 1, p: [[24,20],[31,14],[34,17]] },
-      { t: "line", mx: 1, p: [[24,29],[33,22],[37,26]] },
-      { t: "line", mx: 1, p: [[24,38],[35,31],[39,35]] },
-      { t: "line", mx: 1, p: [[24,45],[30,47]] },
-      { t: "dot", mx: 1, d: [31,10,1.8] }, { t: "dot", mx: 1, d: [34,17,2] }, { t: "dot", mx: 1, d: [37,26,2.2] },
-      { t: "dot", mx: 1, d: [39,35,2.4] }, { t: "dot", d: [24,4,2] } ] },
-
-    kurtagzi: { ad: "Kurt ağzı", kisa: "kötülükten korunma", anlam: "Sürüyü ve evi kötülükten koruma", parts: [
-      { t: "half", p: [[24,4],[44,24],[24,44]] },
-      { t: "line", mx: 1, my: 1, p: [[24,11],[27,14],[29,12],[31,16],[33,14],[37,22]] },
-      { t: "dot", d: [24,24,3.4] } ] },
-
-    goz: { ad: "Göz", kisa: "nazardan korunma", anlam: "Nazardan korunma", parts: [
-      { t: "half", p: [[24,12],[34,18],[44,24],[34,30],[24,36]] },
-      { t: "line", mx: 1, p: [[24,18],[31,24],[24,30]] },
-      { t: "line", mx: 1, my: 1, p: [[31,15],[33,10]] },
-      { t: "line", my: 1, p: [[24,12],[24,7]] },
-      { t: "dot", d: [24,24,3] } ] },
-
-    muska: { ad: "Muska", kisa: "koruma ve uğur", anlam: "Kötülükten korunma ve uğur", parts: [
-      { t: "half", p: [[24,5],[40,33],[24,33]] },
-      { t: "line", mx: 1, p: [[24,13],[34,29],[24,29]] },
-      { t: "line", p: [[24,33],[24,41]] },
-      { t: "line", mx: 1, p: [[17,33],[17,39]] },
-      { t: "dot", d: [24,43,2.4] }, { t: "dot", mx: 1, d: [17,41,2] }, { t: "dot", d: [24,22,2.2] } ] },
-
-    yildiz: { ad: "Yıldız", kisa: "mutluluk ve umut", anlam: "Mutluluk ve umut", parts: [
+    yildiz: { ad: "Yıldız", kisa: "mutluluk ve umut", anlam: "Mutluluk, doğurganlık ve evlilik", parts: [
       { t: "half", p: [[24,3],[28,13],[37,9],[33,18],[44,24],[33,30],[37,39],[28,35],[24,45]] },
       { t: "line", mx: 1, p: [[24,15],[33,24],[24,33]] },
       { t: "dot", d: [24,24,2.6] } ] },
-
-    kus: { ad: "Kuş", kisa: "haber ve özgürlük", anlam: "Mutluluk, haber ve özgürlük", parts: [
-      { t: "poly", p: [[9,29],[17,24],[30,24],[37,18],[44,20],[40,24],[44,28],[36,30],[29,34],[17,34]] },
-      { t: "poly", p: [[18,24],[25,11],[30,11],[28,24]] },
-      { t: "line", p: [[9,29],[3,25]] }, { t: "line", p: [[9,29],[3,33]] },
-      { t: "line", p: [[22,34],[22,41]] }, { t: "line", p: [[28,34],[28,41]] },
-      { t: "dot", d: [39,22,1.4] } ] },
-
-    pitrak: { ad: "Pıtrak", kisa: "bereket ve koruma", anlam: "Bereket ve nazardan korunma", parts: [
-      { t: "half", p: [[24,16],[32,24],[24,32]] },
-      { t: "line", mx: 1, my: 1, p: [[32,24],[42,24],[42,19],[39,19]] },
-      { t: "line", mx: 1, my: 1, p: [[24,16],[24,6],[29,6],[29,9]] },
+    orumcek: { ad: "Örümcek", kisa: "koruma", anlam: "Koruma; yengeç ya da kaplumbağa diye de anılır", parts: [
+      { t: "half", p: [[24,7],[41,24],[24,41]] },
+      { t: "line", mx: 1, my: 1, p: [[32.5,15.5],[36,12],[40,16]] },
+      { t: "line", mx: 1, p: [[41,24],[46,24]] }, { t: "line", my: 1, p: [[24,7],[24,2]] },
+      { t: "line", mx: 1, p: [[24,17],[31,24],[24,31]] },
       { t: "dot", d: [24,24,2.4] } ] },
-
-    bukagi: { ad: "Bukağı", kisa: "sevgi bağı", anlam: "Aile birliği ve sevgi bağı", parts: [
-      { t: "poly", mx: 1, p: [[12,24],[20,16],[28,24],[20,32]] },
-      { t: "line", mx: 1, p: [[3,24],[12,24]] },
-      { t: "dot", mx: 1, d: [16,24,1.6] }, { t: "dot", d: [24,24,1.8] } ] },
-
-    cengel: { ad: "Çengel", kisa: "kötülükten korunma", anlam: "Nazardan ve kötülükten korunma", parts: [
-      { t: "half", p: [[24,14],[34,24],[24,34]] },
-      { t: "line", mx: 1, my: 1, p: [[29,19],[35,13],[39,17],[36,20]] },
-      { t: "line", my: 1, p: [[24,14],[24,5]] },
-      { t: "dot", d: [24,24,2.6] }, { t: "dot", my: 1, d: [24,4,1.6] } ] },
-
-    suyolu: { ad: "Su yolu", kisa: "hayatın devamı", anlam: "Hayatın devamı ve bereketli su", parts: [
-      { t: "line", p: [[17,2],[31,2],[31,10],[17,10],[17,18],[31,18],[31,26],[17,26],[17,34],[31,34],[31,42],[17,42],[17,46]] },
-      { t: "dot", d: [36,6,1.6] }, { t: "dot", d: [12,14,1.6] }, { t: "dot", d: [36,22,1.6] }, { t: "dot", d: [12,30,1.6] }, { t: "dot", d: [36,38,1.6] } ] },
-
-    akrep: { ad: "Akrep", kisa: "kötülüğe karşı koruma", anlam: "Akrep sokmasına ve kötülüğe karşı koruma", parts: [
-      { t: "half", p: [[24,16],[28,20],[28,30],[24,34]] },
-      { t: "line", mx: 1, p: [[27,18],[31,12],[35,12],[35,16]] },
-      { t: "line", mx: 1, p: [[28,22],[34,20],[36,22]] },
-      { t: "line", mx: 1, p: [[28,26],[35,26],[37,28]] },
-      { t: "line", mx: 1, p: [[28,30],[33,33]] },
-      { t: "line", p: [[24,34],[24,40],[28,44],[31,42]] },
-      { t: "dot", d: [24,13,2] } ] },
   };
 
   const mirX = (pts) => pts.map(([x, y]) => [2 * C - x, y]);
@@ -180,19 +217,26 @@
       cap.textContent = def.ad + ": " + def.kisa;
       card.append(o, cap);
       const build = () => {
-        // işleme kartın kendi kenarında: iç çizginin (5px) üstünde, kademeli köşeli; köşe motifleri köşelere oturur
-        const w = card.offsetWidth, h = card.offsetHeight, i = 5, k = 7, m = 26;
+        // Katman kartın kenar kutusuyla birebir (CSS: -1px, +2px). Çerçeve kartın kendi kenar çizgisinde;
+        // köşe motiflerinin merkezi tam kartın köşesinde, kenar motiflerinin merkezi tam kenarın ortasında.
+        // Boyutlar, içeri uzanan kısım görsel çerçevesine (kenardan 13px içeride) değmeyecek şekilde seçildi.
+        const w = card.offsetWidth, h = card.offsetHeight, e = 0.75, KOSE = 22, KENAR = 16;
+        // kenar ortalarında ürüne özgü ek motifler (data-ek), yoksa ürünün kendi simgesi
+        const ek = (card.dataset.ek || "").split(/\s+/).filter((k) => M[k]);
+        const yan = ek[0] || key, alt = ek[1] || ek[0] || key;
         o.setAttribute("viewBox", `0 0 ${w} ${h}`);
         o.innerHTML = "";
-        const half = [[w/2,i],[w-i-k,i],[w-i-k,i+k/2],[w-i-k/2,i+k/2],[w-i-k/2,i+k],[w-i,i+k],[w-i,h-i-k],[w-i-k/2,h-i-k],[w-i-k/2,h-i-k/2],[w-i-k,h-i-k/2],[w-i-k,h-i],[w/2,h-i]];
+        const half = [[w / 2, e], [w - e, e], [w - e, h - e], [w / 2, h - e]];
         const left = half.map(([x, y]) => [w - x, y]);
         [half, left].forEach((pts) => o.appendChild(el("path", { d: pathOf(pts), class: "m-cizgi cerceve", pathLength: "1" })));
-        [[i - m/2 + 4, i - m/2 + 4], [w - i - m/2 - 4, i - m/2 + 4], [i - m/2 + 4, h - i - m/2 - 4], [w - i - m/2 - 4, h - i - m/2 - 4]].forEach(([x, y], n) => {
-          const sv = el("svg", { x, y, width: m, height: m, viewBox: "0 0 48 48", class: "kose-motif" });
+        const koy = (cx, cy, size, n, k) => {
+          const sv = el("svg", { x: cx - size / 2, y: cy - size / 2, width: size, height: size, viewBox: "0 0 48 48", class: "kose-motif" });
           sv.style.setProperty("--k", n);
-          sv.appendChild(motif(key));
+          sv.appendChild(motif(k));
           o.appendChild(sv);
-        });
+        };
+        koy(0, 0, KOSE, 0, key); koy(w, 0, KOSE, 1, key); koy(0, h, KOSE, 2, key); koy(w, h, KOSE, 3, key);
+        koy(0, h / 2, KENAR, 1, yan); koy(w, h / 2, KENAR, 2, yan); koy(w / 2, h, KENAR, 3, alt);
       };
       let silZaman = 0;
       const on = () => { clearTimeout(silZaman); build(); o.classList.remove("ciz"); card.classList.add("cizili"); if (reduced) o.classList.add("ciz"); else draw(o); };

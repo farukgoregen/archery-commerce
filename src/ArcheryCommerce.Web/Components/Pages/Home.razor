@@ -5,50 +5,82 @@
 <PageTitle>@(Config["Store:Name"] ?? "ArcheryCommerce") | Geleneksel Türk okçuluğu ekipmanı</PageTitle>
 <HeadContent><meta name="description" content="Geleneksel Türk okçuluğu için yaylar, oklar, tirkeş, zihgir ve giyim. Yeni başlayandan yarışmacıya." /></HeadContent>
 
+@* Gece: taç kapı. Motifler çerçevede; metin ve butonlar sade (K-18). *@
 <section class="hero" aria-labelledby="heroT">
     <div class="inner">
-        <div>
-            <h1 class="display" id="heroT">Çek.<br />Nefes al.<br />Bırak.</h1>
-            <p class="lede">Geleneksel Türk okçuluğu için yaylar, oklar ve ekipman. İlk yayını arıyorsan da, puta için yeni bir yay arıyorsan da doğru yerdesin.</p>
-            <div class="ctas"><a class="btn btn-primary" href="/kategori/yaylar">Koleksiyonu keşfet</a><a class="btn btn-secondary" href="/yay-secim-sihirbazi">Bana uygun yayı bul</a></div>
+        <div class="hero-copy">
+            <h1 class="display" id="heroT">Yayını ocağın başında seç</h1>
+            <p class="lede">Boynuz, ağaç ve sinirle yapılan Türk yayından keçe tirkeşe kadar, okçunun ihtiyacı olan her şey bir çatı altında. Ne aradığını bilmiyorsan sana yol gösterelim.</p>
+            <div class="ctas"><a class="btn btn-primary" href="/kategori/yaylar">Yayları gör</a><a class="btn btn-secondary" href="/yay-secim-sihirbazi">Bana uygun yayı bul</a></div>
         </div>
-        <div class="hero-art" aria-hidden="true">
-            <svg viewBox="0 0 640 400" preserveAspectRatio="xMidYMid meet">
-                <g stroke="#2E322F" stroke-width="1">
-                    @for (var i = 0; i < 13; i++) { <path d="M@(40 + i * 48) 340 v@(i % 4 == 0 ? -16 : -8)" /> }
-                    <path d="M40 340 H640" />
+        <div class="portal" aria-hidden="true">
+            <svg viewBox="0 0 520 600" focusable="false">
+                <defs>
+                    <pattern id="h-yildiz" width="48" height="48" patternUnits="userSpaceOnUse">
+                        <g fill="none" stroke="#6A5440" stroke-width="1.3"><rect x="14" y="14" width="20" height="20" /><path d="M24 9.9 38.1 24 24 38.1 9.9 24Z" /><path d="M24 0v9.9M24 38.1V48M0 24h9.9M38.1 24H48M0 0l14 14M48 0 34 14M0 48l14-14M48 48 34 34" /></g>
+                        <circle cx="24" cy="24" r="2.2" fill="#8A6C48" />
+                    </pattern>
+                    <radialGradient id="h-kor" cx="50%" cy="78%" r="65%"><stop offset="0" stop-color="#E8803F" stop-opacity=".95" /><stop offset=".35" stop-color="#C2461F" stop-opacity=".6" /><stop offset="1" stop-color="#1A1410" stop-opacity="0" /></radialGradient>
+                    <linearGradient id="h-nis" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#120E0B" /><stop offset="1" stop-color="#2A1D15" /></linearGradient>
+                </defs>
+                <rect x="10" y="10" width="500" height="590" fill="#211913" />
+                <rect x="10" y="10" width="500" height="590" fill="url(#h-yildiz)" />
+                <rect x="10" y="10" width="500" height="590" fill="none" stroke="#C9A45C" stroke-width="1.5" />
+                <rect x="40" y="40" width="440" height="560" fill="#1A1410" stroke="#C9A45C" />
+                <path d="M80 600V250A214 214 0 0 1 260 70 214 214 0 0 1 440 250V600" fill="url(#h-nis)" stroke="#C9A45C" stroke-width="2" />
+                <g fill="none" stroke="#B0703F" stroke-width="1.2" opacity=".9">
+                    <path d="M112 252A182 182 0 0 1 260 102 182 182 0 0 1 408 252" />
+                    <path d="M112 252@(MukarnasRow(8, 37, 22))" /><path d="M112 252v14M149 252v14M186 252v14M223 252v14M260 252v14M297 252v14M334 252v14M371 252v14M408 252v14" />
+                    <path d="M152 206@(MukarnasRow(6, 36, 20))" /><path d="M152 206v12M188 206v12M224 206v12M260 206v12M296 206v12M332 206v12M368 206v12" />
+                    <path d="M196 160@(MukarnasRow(4, 32, 18))" /><path d="M196 160v10M228 160v10M260 160v10M292 160v10M324 160v10" />
                 </g>
-                <path class="streak" d="M250 200 H1200" stroke="#A63825" stroke-width="2" />
-                <path d="M150 70 L40 200 L150 330" fill="none" stroke="#C9CBC5" stroke-width="2" />
-                <path d="M250 200 C246 130 210 90 150 70 L166 22" fill="none" stroke="#AD946C" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" />
-                <path d="M250 200 C246 270 210 310 150 330 L166 378" fill="none" stroke="#AD946C" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" />
-                <rect x="240" y="176" width="22" height="48" rx="6" fill="#F7F7F4" />
-                <g class="arrow-fly"><path d="M40 200 H330" stroke="#F7F7F4" stroke-width="4" stroke-linecap="round" /><path d="M330 200 l-16 -8 v16 Z" fill="#F7F7F4" /><path d="M44 200 l22 -12 h10 l-18 12 Z M44 200 l22 12 h10 l-18 -12 Z" fill="#A63825" /></g>
+                <ellipse class="kor-isik" cx="260" cy="470" rx="190" ry="170" fill="url(#h-kor)" />
+                <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M300 170C276 174 252 190 242 222 232 254 236 290 262 320 236 350 232 386 242 418 252 450 276 466 300 470" stroke="#4A2E1B" stroke-width="12" />
+                    <path d="M300 170C276 174 252 190 242 222 232 254 236 290 262 320 236 350 232 386 242 418 252 450 276 466 300 470" stroke="#C9A45C" stroke-width="2" stroke-dasharray="1 11" />
+                    <path d="M300 170 300 470" stroke="#E6D3AE" stroke-width="1.3" />
+                    <path d="M150 320h178" stroke="#E6D3AE" stroke-width="2" />
+                    <path d="m150 320 14-7v14Z" fill="#E6D3AE" />
+                    <path d="M318 312l14 8-14 8M326 312l14 8-14 8" stroke="#C2461F" stroke-width="2" />
+                    <rect x="254" y="302" width="16" height="36" rx="5" fill="#7A5226" stroke="none" />
+                </g>
+                <path d="M80 560h360v40H80Z" fill="#120E0B" /><path d="M80 560h360" stroke="#C9A45C" />
             </svg>
         </div>
     </div>
 </section>
+<div class="sacak" aria-hidden="true"></div>
 
-<section class="band tight" aria-labelledby="catT">
+<section class="band" aria-labelledby="catT">
     <div class="inner">
-        <div class="band-head"><h2 class="h-sec" id="catT">Kategoriler</h2><a class="link" href="/kategori/yaylar">Tüm yaylar</a></div>
-        <div class="catstrip">
+        <div class="band-head">
+            <div><h2 class="h-sec" id="catT"><span class="bm" data-ciz="yildiz" data-boyut="38"></span>Çarşı</h2><p class="muted" style="margin-top:8px;max-width:52ch;font-family:var(--font-serif);font-size:1.1rem">Her kapının ardında bir zanaat. Ne aradığını biliyorsan doğrudan gir.</p></div>
+        </div>
+        <div class="carsi">
             @foreach (var c in categories)
             {
-                <a href="/kategori/@c.Slug">
-                    <span class="art"><ProductArt Kind="@KindFor(c.Slug)" Color="@ColorFor(c.Slug)" Alt="" /></span>
-                    <b>@c.Name</b>
-                    <small>@counts.GetValueOrDefault(c.Id) ürün</small>
+                <a class="kemer" href="/kategori/@c.Slug">
+                    <span class="nis">
+                        <svg viewBox="0 0 300 400" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+                            <path d="M12 400V150A230 230 0 0 1 150 12 230 230 0 0 1 288 150V400Z" fill="#DCD3C4" />
+                            <path class="cerceve-k" d="M12 400V150A230 230 0 0 1 150 12 230 230 0 0 1 288 150V400" fill="none" stroke="#7A5226" stroke-width="1.5" vector-effect="non-scaling-stroke" />
+                            <path d="M26 400V154A214 214 0 0 1 150 26 214 214 0 0 1 274 154V400" fill="none" stroke="#BDAE96" vector-effect="non-scaling-stroke" />
+                        </svg>
+                        <span class="art"><ProductArt Kind="@KindFor(c.Slug)" Color="@ColorFor(c.Slug)" Alt="" /></span>
+                    </span>
+                    <span class="ad"><b>@c.Name</b><span>@counts.GetValueOrDefault(c.Id) ürün</span></span>
                 </a>
             }
         </div>
     </div>
 </section>
 
+<div class="suyolu" aria-hidden="true"></div>
+
 <section class="band" aria-labelledby="lvlT">
     <div class="inner">
         <div class="band-head">
-            <div><h2 class="h-sec" id="lvlT">Seviyene göre başla</h2><p class="muted" style="margin-top:8px;max-width:56ch">Çekiş ağırlığı (lb) yay seçiminde ilk karar. Aralıklar, yayın 28" çekiş boyunda ölçülen değerine göre verildi.</p></div>
+            <div><h2 class="h-sec" id="lvlT"><span class="bm" data-ciz="hayatagaci" data-boyut="38"></span>Seviyene göre başla</h2><p class="muted" style="margin-top:8px;max-width:56ch">Çekiş ağırlığı (lb) yay seçiminde ilk karar. Aralıklar, yayın 28" çekiş boyunda ölçülen değerine göre verildi.</p></div>
             <a class="link" href="/yay-secim-sihirbazi">Sihirbazla seç</a>
         </div>
         <div class="levels">
@@ -63,15 +95,16 @@
 {
     <section class="band tight" aria-labelledby="featT">
         <div class="inner">
-            <div class="band-head"><h2 class="h-sec" id="featT">Öne çıkanlar</h2><a class="link" href="/kategori/yaylar">Hepsini gör</a></div>
+            <div class="band-head"><h2 class="h-sec" id="featT"><span class="bm" data-ciz="bereket" data-boyut="38"></span>Ustanın tezgâhından</h2><a class="link" href="/kategori/yaylar">Hepsini gör</a></div>
             <div class="grid">@foreach (var p in featured) { <ProductCard P="p" /> }</div>
         </div>
     </section>
 }
 
-<section class="band dark" aria-labelledby="discT">
+<section class="band dark ocak" aria-labelledby="discT">
+    <div class="kusak" aria-hidden="true"></div>
     <div class="inner">
-        <div class="band-head"><h2 class="h-sec" id="discT">Dört disiplin, tek kültür</h2><p class="muted" style="max-width:52ch">Geleneksel Türk okçuluğu 2019'dan beri UNESCO'nun Somut Olmayan Kültürel Miras listesinde.</p></div>
+        <div class="band-head"><h2 class="h-sec" id="discT"><span class="bm" data-ciz="kocboynuzu" data-boyut="38"></span>Dört disiplin, tek kültür</h2><p class="muted" style="max-width:52ch">Geleneksel Türk okçuluğu 2019'dan beri UNESCO'nun Somut Olmayan Kültürel Miras listesinde.</p></div>
         <div class="disc">
             <div><h3>Puta</h3><p class="muted">Hedefe isabet. Salon ve açık hava yarışmaları.</p><a class="link" href="/kategori/yaylar?stil=Türk">Puta yayları</a></div>
             <div><h3>Menzil</h3><p class="muted">En uzağa atış. Kısa, sert yaylar ve hafif oklar.</p><a class="link" href="/kategori/yaylar?malzeme=Karbon">Karbon yaylar</a></div>
@@ -81,9 +114,28 @@
     </div>
 </section>
 
-<section class="band" aria-labelledby="gT">
+<section class="band" aria-labelledby="wizT">
     <div class="inner">
-        <div class="band-head"><h2 class="h-sec" id="gT">Rehberler</h2></div>
+        <div class="nisan">
+            @* Nişan taşı: Okmeydanı menzil taşlarının silueti *@
+            <svg class="tas" viewBox="0 0 120 200" aria-hidden="true" focusable="false">
+                <path d="M34 196V58c0-10 6-16 14-18-6-6-6-16 0-22 4-4 9-6 12-6s8 2 12 6c6 6 6 16 0 22 8 2 14 8 14 18v138Z" fill="#DCD3C4" stroke="#211B16" stroke-width="2" />
+                <path d="M44 78h32M44 92h32M44 106h24" stroke="#7A5226" stroke-width="2" />
+                <path d="m60 128 10 10-10 10-10-10Z" fill="none" stroke="#8E2219" stroke-width="2" />
+                <path d="M20 196h80" stroke="#211B16" stroke-width="2" />
+            </svg>
+            <div>
+                <h2 class="h-sec" id="wizT">Hangi yay sana göre?</h2>
+                <p>Boyunu, kol açıklığını ve deneyimini söyle; sana uygun çekiş ağırlığını ve yayı önerelim.</p>
+            </div>
+            <a class="btn btn-primary" href="/yay-secim-sihirbazi">Sihirbazı başlat</a>
+        </div>
+    </div>
+</section>
+
+<section class="band tight" aria-labelledby="gT">
+    <div class="inner">
+        <div class="band-head"><h2 class="h-sec" id="gT"><span class="bm" data-ciz="goz" data-boyut="38"></span>Rehberler</h2></div>
         <div class="guides">
             <div class="guide"><h3>Kaç libre yayla başlamalıyım?</h3><p>Kaynakların çoğu yeni başlayanlara 20–35 lb aralığını öneriyor. Çekiş boyun etiketteki değeri değiştirir.</p><a class="link" href="/yay-secim-sihirbazi">Sihirbazı aç</a></div>
             <div class="guide"><h3>Ok ağırlığı ve GPP</h3><p>Geleneksel yaylarda libre başına en az 9 grain önerilir. Her yay sayfasında senin seçtiğin libreye göre hesaplıyoruz.</p></div>
@@ -113,6 +165,17 @@
         featured = await Catalog.GetFeaturedAsync(4);
     }
 
+    /// <summary>Mukarnas basamağı: yan yana küçük sivri kemerler (göreli SVG yol komutları).</summary>
+    private static string MukarnasRow(int n, double w, double h)
+    {
+        var inv = System.Globalization.CultureInfo.InvariantCulture;
+        var sb = new System.Text.StringBuilder();
+        for (var i = 0; i < n; i++)
+            sb.Append(string.Format(inv, "c0-{0:0.#} {1:0.#}-{2:0.#} {3:0.#}-{4:0.#}c{1:0.#} {5:0.#} {3:0.#} {6:0.#} {3:0.#} {4:0.#}",
+                h * .55, w * .25, h * .85, w / 2, h, h * .15, h * .45));
+        return sb.ToString();
+    }
+
     private static string KindFor(string slug) => slug switch
     {
         "oklar" => ArtKinds.Arrows, "tasima" => ArtKinds.Quiver, "aksesuar" => ArtKinds.Ring,
@@ -122,6 +185,6 @@
     private static string ColorFor(string slug) => slug switch
     {
         "oklar" => "#8A6A44", "tasima" => "#6B3F24", "aksesuar" => "#E2D6BF", "hedefler" => "#E8E2D2",
-        "giyim" => "#1F3A44", "setler" => "#C9A27A", _ => "#5A3420",
+        "giyim" => "#1F3550", "setler" => "#C9A27A", _ => "#5A3420",
     };
 }

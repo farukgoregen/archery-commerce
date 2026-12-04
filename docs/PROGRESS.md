@@ -1,7 +1,7 @@
 # İlerleme Durumu
 
 ## Şu anki faz
-**Commerce MVP (ödemesiz)**: çalışıyor, 32/32 test geçti (2026-12-03). Phase 0 araştırması 2026-11-29'da tamamlandı.
+**Commerce MVP (ödemesiz)**: çalışıyor, 32/32 test geçti. Tasarım "Kervansaray ve Ocak" (K-19) siteye uygulandı (2026-12-04). Phase 0 araştırması 2026-11-29'da tamamlandı.
 
 ## Tamamlananlar (2026-11-29)
 - Proje çalışma alanı: `Desktop/ArcheryCommerce`, git, `eleven/2026-11-29-phase0-arastirma` dalı, private GitHub repo `farukgoregen/archery-commerce`.
@@ -30,9 +30,17 @@ Kullanıcı talimatı: marka adını boşver, Konsept 1'e göre siteyi kodla; 3D
 - **Testler: 32/32 geçti** (`dotnet test`; unit + gerçek PostgreSQL'de entegrasyon: eşzamanlı son stok rezervasyonu, sunucu tarafı fiyat, iptalde stok iadesi, stok yetersizken siparişin reddi, misafir sipariş sorgusunda e-posta eşleşmesi).
 - Satıcı girişi: `satici@archerycommerce.test`, şifre user-secrets'ta (`dotnet user-secrets list --project src/ArcheryCommerce.Web`).
 
+## Kervansaray tasarımı siteye uygulandı (2026-12-04), dal `eleven/2026-12-04-kervansaray-tasarim`
+- Kullanıcı kararları: K-18 (yeni motif kuralı), K-19 (tasarım yönü "Kervansaray ve Ocak"), K-20 (siyasi semboller yok).
+- Prototip: `design/prototypes/konsept-kervansaray.html` + `motifler.js` (12 kilim motifi ve anlamları, motif sözlüğü).
+- Site: yeni palet ve Alegreya yazı tipleri (yerel, OFL; Google Fonts bağlantısı ve CSP izni kaldırıldı); header'da heybe (sepet) ve börklü figür (hesap) ikonları; taç kapı hero; kemerli kategori kapıları (çarşı); mihrabiye nişinde ürün görseli, köşebentlerde hayat ağacı ve ürünün çarşı simgesi; geniş ekranda sayfa kenarlarında çizilip kaybolan motifler (ödeme, hesap formları ve satıcı panelinde kapalı); ürün kartı hover'ında kilim çerçeve, köşe motifleri ve anlam etiketi; saçak, kuşak ve su yolu geçişleri. "Hareketi azalt" tercihinde motifler hareketsiz.
+- En üstteki duyuru şeridi kaldırıldı (kullanıcı isteği).
+- **Doğrulandı (tarayıcı, 5226 portunda ayrı kopya):** ana sayfa, kategori + kart hover, ürün sayfası, sepete ekleme ve sepet, ödeme sayfası (kenar motifleri kapalı), satıcı paneli, mobil 390 px (taşma yok). Fontların yerelden yüklendiği ve Türkçe küçük büyük harflerde "İ" doğru çıktığı kontrol edildi. **Testler: 32/32 geçti.**
+- Bilinen: mobilde fare olmadığından kart hover'ı yok (istenirse kart ekrana gelince bir kez çizilebilir).
+
 ## Sıradaki adımlar
 1. Ödeme entegrasyonu (iyzico/PayTR; sağlayıcının ürün kategorisini kabul ettiği teyit edildikten sonra).
-2. Fontları self-host et (Google Fonts → KVKK); ödeme onay kutusunun erişilebilir adını düzelt ("True" okunuyor).
+2. Ödeme onay kutusunun erişilebilir adını düzelt ("True" okunuyor). (Fontlar 2026-12-04'te yerele alındı.)
 3. Yasal metinler (mesafeli satış, ön bilgilendirme, KVKK) hukukçu onayıyla; şu an sözleşme sürümü `taslak-2026-12`.
 4. E-posta bildirimleri (sipariş onayı, durum değişikliği), ürün görselleri yükleme.
 5. 3D inceleme (dekoratif) ve marka adı.

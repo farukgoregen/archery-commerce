@@ -720,3 +720,35 @@ table.spec th::before { content: ""; position: absolute; left: 10px; top: 50%; w
 .logo-mark .lm-kubbe { fill: #8E2219; }
 .logo-mark .lm-alt .lm-ic { stroke-width: 2.6; }
 .logo-mark .lm-ust .lm-ic { stroke-width: 1.2; }
+
+/* ---------- 3D stüdyo (ADR-0014) ---------- */
+.studio { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 28px; margin: 8px 0 72px; }
+.studio-sahne { position: relative; min-height: 620px; border: 1px solid var(--stone); background: radial-gradient(ellipse at 50% 38%, #FBF8F2 0%, #EDE6D9 62%, #E2D8C6 100%); box-shadow: inset 0 0 0 6px #F6F2EA, inset 0 0 0 7px rgba(205,191,168,.6); }
+.studio-sahne canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; outline: none; }
+.studio-sahne canvas:focus-visible { box-shadow: inset 0 0 0 2px var(--bronze); }
+.studio-durum { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; padding: 24px; text-align: center; color: var(--graphite); font-family: var(--font-serif); }
+.studio-durum[hidden] { display: none; }
+.studio-ipucu { position: absolute; left: 20px; top: 16px; margin: 0; font-size: .8125rem; color: #7A6A58; pointer-events: none; }
+.studio-araclar { position: absolute; left: 20px; bottom: 20px; display: flex; gap: 10px; flex-wrap: wrap; }
+.studio-araclar .btn { background: #FBF8F2; }
+.studio-panel { border: 1px solid var(--stone); background: #F6F2EA; padding: 22px 22px 26px; align-self: start; box-shadow: inset 0 0 0 5px #F6F2EA, inset 0 0 0 6px rgba(205,191,168,.55); }
+.studio-baslik { font-family: var(--font-display); font-size: 1.15rem; margin: 0 0 12px; letter-spacing: .03em; }
+.studio-baslik + .parca-listesi { margin-bottom: 24px; }
+.parca-listesi { display: grid; gap: 6px; }
+.parca { display: grid; grid-template-columns: 18px 1fr auto; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border: 1px solid transparent; background: #FBF8F2; text-align: left; font: 500 .95rem var(--font-body); color: var(--obsidian); cursor: pointer; transition: border-color .16s var(--ease); }
+.parca:hover { border-color: rgba(122,82,38,.4); }
+.parca.on { border-color: var(--tunc); box-shadow: inset 3px 0 0 var(--kizil); }
+.parca .nokta { width: 14px; height: 14px; transform: rotate(45deg); box-shadow: 0 0 0 1px rgba(26,20,16,.35), 0 0 0 3px #FBF8F2, 0 0 0 4px rgba(122,82,38,.35); }
+.parca .renk-ad { font-size: .8125rem; color: var(--graphite); }
+.studio-secili { margin: 0 0 12px; font-size: .9rem; color: var(--graphite); min-height: 1.4em; }
+.renk-listesi { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px 8px; }
+.renk { display: grid; justify-items: center; gap: 12px; padding: 8px 2px; border: 0; background: none; cursor: pointer; font: 500 .75rem var(--font-body); color: var(--obsidian); }
+.renk .kare { width: 34px; height: 34px; background: var(--renk); transform: rotate(45deg); box-shadow: 0 0 0 1px rgba(26,20,16,.3); transition: box-shadow .16s var(--ease); }
+.renk:hover .kare { box-shadow: 0 0 0 1px rgba(26,20,16,.3), 0 0 0 4px #F6F2EA, 0 0 0 5px rgba(122,82,38,.5); }
+.renk.on .kare { box-shadow: 0 0 0 1px rgba(26,20,16,.3), 0 0 0 4px #F6F2EA, 0 0 0 6px var(--kizil); }
+.renk:focus-visible { outline: 2px solid var(--bronze); outline-offset: 2px; }
+@media (max-width: 960px) {
+  .studio { grid-template-columns: 1fr; }
+  .studio-sahne { min-height: 460px; }
+  .studio-ipucu { display: none; }
+}

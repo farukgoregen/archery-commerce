@@ -1,0 +1,359 @@
+/* Ürün 3D görüntüleyici (ADR-0014). Bağımlılıksız WebGL2.
+   GLB okur; döndürme, yakınlaştırma, parçaya tıklayıp seçme, parça rengi, parçaları ayırma.
+   3D yalnızca görseldir: seçimler sunucuda doğrulanacak ürün seçeneklerine aktarılır, burada fiyat hesaplanmaz. */
+(function () {
+  "use strict";
+
+  // ---------- küçük matris yardımcıları (sütun öncelikli) ----------
+  const I = () => new Float32Array([1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1]);
+  function mul(a, b) {
+    const o = new Float32Array(16);
+    for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) {
+      let s = 0; for (let k = 0; k < 4; k++) s += a[k * 4 + r] * b[c * 4 + k];
+      o[c * 4 + r] = s;
+    }
+    return o;
+  }
+  function trs(t, q, s) {
+    t = t || [0,0,0]; q = q || [0,0,0,1]; s = s || [1,1,1];
+    const [x, y, z, w] = q;
+    return new Float32Array([
+      (1 - 2*(y*y + z*z)) * s[0], (2*(x*y + z*w)) * s[0], (2*(x*z - y*w)) * s[0], 0,
+      (2*(x*y - z*w)) * s[1], (1 - 2*(x*x + z*z)) * s[1], (2*(y*z + x*w)) * s[1], 0,
+      (2*(x*z + y*w)) * s[2], (2*(y*z - x*w)) * s[2], (1 - 2*(x*x + y*y)) * s[2], 0,
+      t[0], t[1], t[2], 1]);
+  }
+  const translate = (v) => trs(v);
+  function perspective(fov, asp, n, f) {
+    const t = 1 / Math.tan(fov / 2), d = 1 / (n - f);
+    return new Float32Array([t / asp,0,0,0, 0,t,0,0, 0,0,(f + n) * d,-1, 0,0,2 * f * n * d,0]);
+  }
+  function lookAt(e, c, u) {
+    let zx = e[0]-c[0], zy = e[1]-c[1], zz = e[2]-c[2]; let l = Math.hypot(zx, zy, zz); zx/=l; zy/=l; zz/=l;
+    let xx = u[1]*zz - u[2]*zy, xy = u[2]*zx - u[0]*zz, xz = u[0]*zy - u[1]*zx; l = Math.hypot(xx, xy, xz); xx/=l; xy/=l; xz/=l;
+    const yx = zy*xz - zz*xy, yy = zz*xx - zx*xz, yz = zx*xy - zy*xx;
+    return new Float32Array([xx,yx,zx,0, xy,yy,zy,0, xz,yz,zz,0,
+      -(xx*e[0]+xy*e[1]+xz*e[2]), -(yx*e[0]+yy*e[1]+yz*e[2]), -(zx*e[0]+zy*e[1]+zz*e[2]), 1]);
+  }
+  const apply = (m, p) => [m[0]*p[0]+m[4]*p[1]+m[8]*p[2]+m[12], m[1]*p[0]+m[5]*p[1]+m[9]*p[2]+m[13], m[2]*p[0]+m[6]*p[1]+m[10]*p[2]+m[14]];
+  const hex = (h) => [parseInt(h.slice(1,3),16)/255, parseInt(h.slice(3,5),16)/255, parseInt(h.slice(5,7),16)/255];
+  const ease = (t) => t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2;
+
+  // ---------- GLB okuma ----------
+  function parseGlb(buf) {
+    const dv = new DataView(buf);
+    if (dv.getUint32(0, true) !== 0x46546C67) throw new Error("GLB değil");
+    let o = 12, json = null, bin = null;
+    while (o < buf.byteLength) {
+      const len = dv.getUint32(o, true), type = dv.getUint32(o + 4, true);
+      if (type === 0x4E4F534A) json = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, o + 8, len)));
+      else if (type === 0x004E4942) bin = new Uint8Array(buf, o + 8, len);
+      o += 8 + len;
+    }
+    return { json, bin };
+  }
+  const TYPES = { 5120: Int8Array, 5121: Uint8Array, 5122: Int16Array, 5123: Uint16Array, 5125: Uint32Array, 5126: Float32Array };
+  const COUNT = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 };
+  function accessor(g, bin, i) {
+    const a = g.accessors[i], v = g.bufferViews[a.bufferView], T = TYPES[a.componentType];
+    const n = COUNT[a.type], stride = v.byteStride || n * T.BYTES_PER_ELEMENT;
+    const off = bin.byteOffset + (v.byteOffset || 0) + (a.byteOffset || 0);
+    return { a, data: new T(bin.buffer, off, (a.count - 1) * stride / T.BYTES_PER_ELEMENT + n), size: n, stride, type: a.componentType, norm: !!a.normalized };
+  }
+
+  // ---------- gölgelendiriciler ----------
+  const VS = `#version 300 es
+  in vec3 aPos; in vec3 aNrm; uniform mat4 uVP, uM; out vec3 vN; out vec3 vW;
+  void main(){ vec4 w = uM * vec4(aPos,1.); vW = w.xyz; vN = mat3(uM) * aNrm; gl_Position = uVP * w; }`;
+  const FS = `#version 300 es
+  precision highp float; in vec3 vN; in vec3 vW; uniform vec3 uColor, uCam; uniform float uSel, uHover; out vec4 o;
+  void main(){
+    vec3 n = normalize(vN); if(!gl_FrontFacing) n = -n;
+    vec3 base = pow(uColor, vec3(2.2));
+    vec3 L1 = normalize(vec3(.55,.85,.65)), L2 = normalize(vec3(-.7,.25,-.55));
+    vec3 V = normalize(uCam - vW), H = normalize(L1 + V);
+    float d1 = max(dot(n,L1),0.), d2 = max(dot(n,L2),0.);
+    float sp = pow(max(dot(n,H),0.), 48.) * .22;
+    vec3 amb = mix(vec3(.16,.12,.09), vec3(.40,.38,.35), .5 + .5*n.y);
+    float rim = pow(1. - max(dot(n,V),0.), 2.5);
+    vec3 c = base * (amb + d1*vec3(1.,.95,.86) + d2*vec3(.45,.52,.62)*.45) + sp;
+    c += rim * (uSel*.9 + uHover*.35) * vec3(.88,.64,.28); c = mix(c, c*1.12 + vec3(.03,.02,0.), uSel);
+    o = vec4(pow(c, vec3(1./2.2)), 1.);
+  }`;
+  const PICK_FS = `#version 300 es
+  precision highp float; uniform vec3 uId; out vec4 o; void main(){ o = vec4(uId,1.); }`;
+  const SH_VS = `#version 300 es
+  in vec2 aQ; uniform mat4 uVP; uniform vec3 uC; uniform vec2 uR; out vec2 vQ;
+  void main(){ vQ = aQ; gl_Position = uVP * vec4(uC.x + aQ.x*uR.x, uC.y, uC.z + aQ.y*uR.y, 1.); }`;
+  const SH_FS = `#version 300 es
+  precision highp float; in vec2 vQ; out vec4 o;
+  void main(){ float d = length(vQ); o = vec4(.10,.07,.05, smoothstep(1.,.05,d) * .42); }`;
+
+  function program(gl, vs, fs) {
+    const p = gl.createProgram();
+    for (const [t, s] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) {
+      const sh = gl.createShader(t); gl.shaderSource(sh, s); gl.compileShader(sh);
+      if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(sh));
+      gl.attachShader(p, sh);
+    }
+    gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+    const u = {}; const n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
+    for (let i = 0; i < n; i++) { const nm = gl.getActiveUniform(p, i).name; u[nm] = gl.getUniformLocation(p, nm); }
+    return { p, u };
+  }
+
+  // ---------- görüntüleyici ----------
+  function Viewer(canvas, glb, onPick, onHover) {
+    const gl = canvas.getContext("webgl2", { antialias: true, alpha: true, premultipliedAlpha: false });
+    if (!gl) throw new Error("WebGL2 yok");
+    const main = program(gl, VS, FS), pick = program(gl, VS, PICK_FS), shadow = program(gl, SH_VS, SH_FS);
+    const { json: g, bin } = parseGlb(glb);
+    const parts = [];
+    let mn = [Infinity, Infinity, Infinity], mx = [-Infinity, -Infinity, -Infinity];
+
+    function nodeMatrix(n) { return n.matrix ? new Float32Array(n.matrix) : trs(n.translation, n.rotation, n.scale); }
+    function walk(idx, parent) {
+      const n = g.nodes[idx], local = nodeMatrix(n);
+      if (n.mesh !== undefined) {
+        const prim = g.meshes[n.mesh].primitives[0];
+        const vao = gl.createVertexArray(); gl.bindVertexArray(vao);
+        const bind = (acc, loc) => {
+          const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, acc.data, gl.STATIC_DRAW);
+          gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, acc.size, acc.type, acc.norm, acc.stride, 0);
+        };
+        const pos = accessor(g, bin, prim.attributes.POSITION);
+        bind(pos, 0); bind(accessor(g, bin, prim.attributes.NORMAL), 1);
+        const ix = accessor(g, bin, prim.indices);
+        const eb = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, eb); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, ix.data, gl.STATIC_DRAW);
+        gl.bindVertexArray(null);
+        const ex = n.extras || {};
+        const world = mul(parent, local);
+        // sınır kutusu (sekiz köşe)
+        const a = pos.a.min, b = pos.a.max;
+        for (let k = 0; k < 8; k++) {
+          const p = apply(world, [k & 1 ? b[0] : a[0], k & 2 ? b[1] : a[1], k & 4 ? b[2] : a[2]]);
+          for (let j = 0; j < 3; j++) { mn[j] = Math.min(mn[j], p[j]); mx[j] = Math.max(mx[j], p[j]); }
+        }
+        parts.push({ ad: n.name, etiket: ex.etiket || n.name, ayir: ex.ayir || [0,0,0], parent, local, vao,
+          count: ix.a.count, itype: ix.type, color: [.55,.36,.2], id: parts.length + 1 });
+      }
+      (n.children || []).forEach((c) => walk(c, mul(parent, local)));
+    }
+    (g.scenes[g.scene || 0].nodes).forEach((n) => walk(n, I()));
+
+    const center = [(mn[0]+mx[0])/2, (mn[1]+mx[1])/2, (mn[2]+mx[2])/2];
+    const radius = Math.hypot(mx[0]-mn[0], mx[1]-mn[1], mx[2]-mn[2]) / 2;
+    const fit = radius / Math.tan(.3) * 1.12;
+    const cam = { theta: .75, phi: .22, dist: fit, tTheta: .75, tPhi: .22, tDist: fit };
+    const startCam = { ...cam };
+    let explode = 0, explodeTarget = 0, explodeFrom = 0, explodeStart = 0;
+    let selected = 0, hovered = 0, dirty = true, raf = 0;
+
+    const quad = gl.createVertexArray(); gl.bindVertexArray(quad);
+    const qb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, qb);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); gl.bindVertexArray(null);
+
+    let fbo = null, fboTex = null, fboDepth = null, fw = 0, fh = 0;
+    function ensurePick(w, h) {
+      if (fbo && fw === w && fh === h) return;
+      fw = w; fh = h;
+      if (!fbo) { fbo = gl.createFramebuffer(); fboTex = gl.createTexture(); fboDepth = gl.createRenderbuffer(); }
+      gl.bindTexture(gl.TEXTURE_2D, fboTex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+      gl.bindRenderbuffer(gl.RENDERBUFFER, fboDepth); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, w, h);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, fboTex, 0);
+      gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, fboDepth);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    }
+
+    function eye() {
+      const c = Math.cos(cam.phi);
+      return [center[0] + cam.dist * c * Math.sin(cam.theta), center[1] + cam.dist * Math.sin(cam.phi), center[2] + cam.dist * c * Math.cos(cam.theta)];
+    }
+    function partMatrix(p) {
+      const k = ease(explode), off = translate([p.ayir[0] * k, p.ayir[1] * k, p.ayir[2] * k]);
+      return mul(mul(p.parent, off), p.local);
+    }
+    function vp() {
+      const w = canvas.width, h = canvas.height;
+      return mul(perspective(0.6, w / h, radius * .05, radius * 20), lookAt(eye(), center, [0, 1, 0]));
+    }
+    function draw() {
+      const w = canvas.width, h = canvas.height, VP = vp(), e = eye();
+      gl.viewport(0, 0, w, h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      gl.enable(gl.DEPTH_TEST);
+      // zemin gölgesi
+      gl.useProgram(shadow.p); gl.depthMask(false); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+      gl.uniformMatrix4fv(shadow.u.uVP, false, VP); gl.uniform3f(shadow.u.uC, center[0], mn[1] - radius * .005, center[2]);
+      gl.uniform2f(shadow.u.uR, (mx[0] - mn[0]) * .9 + radius * .25, (mx[2] - mn[2]) * .9 + radius * .25);
+      gl.bindVertexArray(quad); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      gl.depthMask(true); gl.disable(gl.BLEND);
+      gl.useProgram(main.p); gl.uniformMatrix4fv(main.u.uVP, false, VP); gl.uniform3fv(main.u.uCam, e);
+      for (const p of parts) {
+        gl.uniformMatrix4fv(main.u.uM, false, partMatrix(p)); gl.uniform3fv(main.u.uColor, p.color);
+        gl.uniform1f(main.u.uSel, p.id === selected ? 1 : 0); gl.uniform1f(main.u.uHover, p.id === hovered && p.id !== selected ? 1 : 0);
+        gl.bindVertexArray(p.vao); gl.drawElements(gl.TRIANGLES, p.count, p.itype, 0);
+      }
+      gl.bindVertexArray(null);
+    }
+    function pickAt(x, y) {
+      const w = canvas.width, h = canvas.height; ensurePick(w, h);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.viewport(0, 0, w, h);
+      gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST);
+      gl.useProgram(pick.p); gl.uniformMatrix4fv(pick.u.uVP, false, vp());
+      for (const p of parts) {
+        gl.uniformMatrix4fv(pick.u.uM, false, partMatrix(p)); gl.uniform3f(pick.u.uId, p.id / 255, 0, 0);
+        gl.bindVertexArray(p.vao); gl.drawElements(gl.TRIANGLES, p.count, p.itype, 0);
+      }
+      const px = new Uint8Array(4); gl.readPixels(Math.floor(x), Math.floor(h - y), 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.bindVertexArray(null);
+      return px[3] ? px[0] : 0;
+    }
+
+    function frame(now) {
+      raf = 0;
+      let moving = false;
+      const k = .18;
+      for (const [a, b] of [["theta", "tTheta"], ["phi", "tPhi"], ["dist", "tDist"]]) {
+        const d = cam[b] - cam[a];
+        if (Math.abs(d) > 1e-4 * (a === "dist" ? radius : 1)) { cam[a] += d * k; moving = true; } else cam[a] = cam[b];
+      }
+      if (explode !== explodeTarget) {
+        const t = Math.min(1, (now - explodeStart) / 650);
+        explode = explodeFrom + (explodeTarget - explodeFrom) * t; if (t < 1) moving = true; else explode = explodeTarget;
+      }
+      draw(); dirty = false;
+      if (moving) request();
+    }
+    function request() { if (!raf) raf = requestAnimationFrame(frame); }
+
+    function resize() {
+      const r = canvas.getBoundingClientRect(), d = Math.min(window.devicePixelRatio || 1, 2);
+      const w = Math.max(1, Math.round(r.width * d)), h = Math.max(1, Math.round(r.height * d));
+      if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+      request();
+    }
+    new ResizeObserver(resize).observe(canvas); resize();
+
+    // ---------- etkileşim ----------
+    const pointers = new Map(); let downAt = null, pinch = 0;
+    canvas.addEventListener("pointerdown", (e) => {
+      canvas.setPointerCapture(e.pointerId); pointers.set(e.pointerId, [e.clientX, e.clientY]);
+      downAt = [e.clientX, e.clientY]; if (pointers.size === 2) { const [a, b] = [...pointers.values()]; pinch = Math.hypot(a[0]-b[0], a[1]-b[1]); }
+    });
+    canvas.addEventListener("pointermove", (e) => {
+      const r = canvas.getBoundingClientRect();
+      if (!pointers.has(e.pointerId)) {
+        if (e.pointerType === "mouse") {
+          const d = canvas.width / r.width, id = pickAt((e.clientX - r.left) * d, (e.clientY - r.top) * d);
+          if (id !== hovered) { hovered = id; canvas.style.cursor = id ? "pointer" : "grab"; onHover && onHover(id ? parts[id-1].ad : null); request(); }
+        }
+        return;
+      }
+      const prev = pointers.get(e.pointerId); pointers.set(e.pointerId, [e.clientX, e.clientY]);
+      if (pointers.size === 2) {
+        const [a, b] = [...pointers.values()], d = Math.hypot(a[0]-b[0], a[1]-b[1]);
+        if (pinch) cam.tDist = Math.min(radius * 9, Math.max(radius * .8, cam.tDist * pinch / d)); pinch = d;
+      } else {
+        cam.tTheta -= (e.clientX - prev[0]) * .008;
+        cam.tPhi = Math.min(1.35, Math.max(-.25, cam.tPhi + (e.clientY - prev[1]) * .006));
+        canvas.style.cursor = "grabbing";
+      }
+      request();
+    });
+    const up = (e) => {
+      if (pointers.has(e.pointerId) && downAt && pointers.size === 1 && Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) < 5) {
+        const r = canvas.getBoundingClientRect(), d = canvas.width / r.width;
+        const id = pickAt((e.clientX - r.left) * d, (e.clientY - r.top) * d);
+        api.select(id ? parts[id - 1].ad : null); onPick && onPick(id ? parts[id - 1].ad : null);
+      }
+      pointers.delete(e.pointerId); pinch = 0; canvas.style.cursor = hovered ? "pointer" : "grab";
+    };
+    canvas.addEventListener("pointerup", up); canvas.addEventListener("pointercancel", up);
+    canvas.addEventListener("pointerleave", () => { if (hovered) { hovered = 0; onHover && onHover(null); request(); } });
+    canvas.addEventListener("wheel", (e) => {
+      e.preventDefault(); cam.tDist = Math.min(radius * 9, Math.max(radius * .8, cam.tDist * Math.exp(e.deltaY * .0012))); request();
+    }, { passive: false });
+    canvas.addEventListener("keydown", (e) => {
+      const m = { ArrowLeft: () => cam.tTheta += .2, ArrowRight: () => cam.tTheta -= .2, ArrowUp: () => cam.tPhi = Math.min(1.35, cam.tPhi + .15),
+        ArrowDown: () => cam.tPhi = Math.max(-.25, cam.tPhi - .15), "+": () => cam.tDist = Math.max(radius * .8, cam.tDist * .85), "-": () => cam.tDist = Math.min(radius * 9, cam.tDist * 1.15) }[e.key];
+      if (m) { e.preventDefault(); m(); request(); }
+    });
+
+    const byName = (ad) => parts.find((p) => p.ad === ad);
+    const api = {
+      parts: () => parts.map((p) => ({ ad: p.ad, etiket: p.etiket })),
+      setColor(ad, h) { const p = byName(ad); if (p) { p.color = hex(h); request(); } },
+      select(ad) { const p = ad && byName(ad); selected = p ? p.id : 0; request(); },
+      explode(on) { explodeFrom = explode; explodeTarget = on ? 1 : 0; explodeStart = performance.now(); request(); },
+      reset() { Object.assign(cam, { tTheta: startCam.theta, tPhi: startCam.phi, tDist: startCam.dist }); request(); },
+    };
+    return api;
+  }
+
+  // ---------- sayfa denetleyicisi ----------
+  async function init(root) {
+    if (!root || root.dataset.hazir) return;
+    root.dataset.hazir = "1";
+    const canvas = root.querySelector("canvas"), durum = root.querySelector("[data-durum]");
+    const listEl = root.querySelector("[data-parcalar]"), swEl = root.querySelector("[data-renkler]"), selEl = root.querySelector("[data-secili]");
+    try {
+      const [glb, pal] = await Promise.all([
+        fetch(root.dataset.glb).then((r) => { if (!r.ok) throw new Error("model " + r.status); return r.arrayBuffer(); }),
+        fetch(root.dataset.renkler, { cache: "no-cache" }).then((r) => { if (!r.ok) throw new Error("palet " + r.status); return r.json(); }),
+      ]);
+      const renk = (ad) => pal.renkler.find((r) => r.ad === ad) || pal.renkler[0];
+      const izinli = (ad) => { const l = (pal.parcalar[ad] || {}).izinli; return l && l.length ? pal.renkler.filter((r) => l.includes(r.ad)) : pal.renkler; };
+      const secim = {}; let aktif = null;
+      const v = Viewer(canvas, glb, (ad) => sec(ad), null);
+      const parts = v.parts();
+
+      function varsayilan() { parts.forEach((p) => { secim[p.ad] = renk((pal.parcalar[p.ad] || {}).varsayilan).ad; v.setColor(p.ad, renk(secim[p.ad]).hex); }); }
+      function listeCiz() {
+        listEl.innerHTML = "";
+        parts.forEach((p) => {
+          const b = document.createElement("button"); b.type = "button"; b.className = "parca" + (p.ad === aktif ? " on" : "");
+          b.setAttribute("aria-pressed", p.ad === aktif ? "true" : "false");
+          b.innerHTML = `<span class="nokta" style="background:${renk(secim[p.ad]).hex}"></span><span class="ad"></span><span class="renk-ad"></span>`;
+          b.querySelector(".ad").textContent = p.etiket; b.querySelector(".renk-ad").textContent = secim[p.ad];
+          b.addEventListener("click", () => sec(p.ad === aktif ? null : p.ad));
+          listEl.appendChild(b);
+        });
+      }
+      function renkCiz() {
+        swEl.innerHTML = "";
+        const p = parts.find((x) => x.ad === aktif);
+        selEl.textContent = p ? p.etiket : "Önce bir parça seç: modelde parçaya tıkla ya da listeden seç.";
+        if (!p) return;
+        izinli(p.ad).forEach((r) => {
+          const b = document.createElement("button"); b.type = "button"; b.className = "renk" + (secim[p.ad] === r.ad ? " on" : "");
+          b.style.setProperty("--renk", r.hex); b.title = r.ad; b.setAttribute("aria-label", r.ad);
+          b.setAttribute("aria-pressed", secim[p.ad] === r.ad ? "true" : "false");
+          b.innerHTML = `<span class="kare"></span><span class="ad"></span>`; b.querySelector(".ad").textContent = r.ad;
+          b.addEventListener("click", () => { secim[p.ad] = r.ad; v.setColor(p.ad, r.hex); listeCiz(); renkCiz(); });
+          swEl.appendChild(b);
+        });
+      }
+      function sec(ad) { aktif = ad; v.select(ad); listeCiz(); renkCiz(); }
+
+      const ayir = root.querySelector("[data-ayir]"); let acik = false;
+      ayir && ayir.addEventListener("click", () => { acik = !acik; v.explode(acik); ayir.textContent = acik ? "Parçaları birleştir" : "Parçaları ayır"; ayir.setAttribute("aria-pressed", acik); });
+      const sif = root.querySelector("[data-sifirla]");
+      sif && sif.addEventListener("click", () => { varsayilan(); v.reset(); listeCiz(); renkCiz(); });
+
+      varsayilan(); listeCiz(); renkCiz();
+      root.classList.add("hazir"); if (durum) durum.hidden = true;
+      root.model3d = { v, secim };
+    } catch (err) {
+      if (durum) { durum.hidden = false; durum.textContent = "3D görünüm açılamadı (" + err.message + "). Ürünü fotoğraflardan inceleyebilirsin."; }
+      console.error(err);
+    }
+  }
+
+  function boot() { document.querySelectorAll("[data-model3d]").forEach(init); }
+  window.Model3D = { init, boot };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
+  if (window.Blazor && typeof window.Blazor.addEventListener === "function") window.Blazor.addEventListener("enhancedload", boot);
+})();

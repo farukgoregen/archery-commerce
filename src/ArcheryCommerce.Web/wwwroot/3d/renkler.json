@@ -1,0 +1,22 @@
+{
+  "not": "Renk paleti. Bu dosyayı değiştir, sayfayı yenile; derleme gerekmez. Renkler şimdilik ÖRNEK: gerçek üretilebilen renkler belli olunca bu liste güncellenecek. 'izinli' boş bırakılırsa parça tüm renkleri alır; doluysa yalnızca listedeki renk adları gösterilir.",
+  "renkler": [
+    { "ad": "Ceviz",      "hex": "#5A3A22" },
+    { "ad": "Kök boya",   "hex": "#8E2219" },
+    { "ad": "Kemik",      "hex": "#E8DFCC" },
+    { "ad": "Is siyahı",  "hex": "#1F1B18" },
+    { "ad": "Lacivert",   "hex": "#1F3550" },
+    { "ad": "Zeytin",     "hex": "#5E6B3A" },
+    { "ad": "Altın",      "hex": "#C9A45C" },
+    { "ad": "Kül",        "hex": "#8A8580" }
+  ],
+  "parcalar": {
+    "govde-son":   { "varsayilan": "Ceviz" },
+    "govde-orta":  { "varsayilan": "Kök boya" },
+    "govde-bas":   { "varsayilan": "Ceviz" },
+    "tambur-basi": { "varsayilan": "Altın" },
+    "kapak":       { "varsayilan": "Ceviz" },
+    "kulp-tutan":  { "varsayilan": "Is siyahı" },
+    "kulp":        { "varsayilan": "Is siyahı" }
+  }
+}

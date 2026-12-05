@@ -1,0 +1,31 @@
+@page "/3d/ok-cantasi"
+
+<PageTitle>Ok çantası 3D | Renklerini seç</PageTitle>
+<HeadContent><meta name="robots" content="noindex" /></HeadContent>
+
+<div class="inner">
+    <nav class="crumbs" aria-label="Konum"><ol><li><a href="/">Ana sayfa</a></li><li aria-current="page">Ok çantası 3D</li></ol></nav>
+    <div class="plp-head">
+        <h1 class="h-page"><span class="bm" data-ciz="tirkes" data-boyut="44"></span>Ok çantası</h1>
+        <p class="muted" style="max-width:62ch;font-family:var(--font-serif);font-size:1.1rem">Yedi parçadan geçmeli ok çantası. Modeli çevir, bir parçaya dokun ve rengini seç. Önizleme aşamasında: renkler örnek, sepete ekleme henüz bağlı değil.</p>
+    </div>
+
+    <section class="studio" data-model3d data-glb="/3d/ok-cantasi.glb" data-renkler="/3d/renkler.json" aria-label="Ok çantası 3D görünümü">
+        <div class="studio-sahne">
+            <canvas tabindex="0" aria-label="Ok çantasının döndürülebilir 3D modeli. Ok tuşlarıyla çevir, artı ve eksiyle yakınlaştır."></canvas>
+            <p class="studio-durum" data-durum>3D model yükleniyor…</p>
+            <p class="studio-ipucu">Sürükle: çevir · Tekerlek ya da iki parmak: yakınlaştır · Tıkla: parça seç</p>
+            <div class="studio-araclar">
+                <button type="button" class="btn btn-secondary btn-sm" data-ayir aria-pressed="false">Parçaları ayır</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-sifirla>Varsayılana dön</button>
+            </div>
+        </div>
+        <aside class="studio-panel">
+            <h2 class="studio-baslik">Parçalar</h2>
+            <div class="parca-listesi" data-parcalar></div>
+            <h2 class="studio-baslik">Renk</h2>
+            <p class="studio-secili" data-secili></p>
+            <div class="renk-listesi" data-renkler></div>
+        </aside>
+    </section>
+</div>

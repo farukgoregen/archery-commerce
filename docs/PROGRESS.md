@@ -43,6 +43,13 @@ Kullanıcı talimatı: marka adını boşver, Konsept 1'e göre siteyi kodla; 3D
 - Detay başlıklarında motif yerine tomar/ölçü/ok/denk simgeleri; kategori menüsü baklava uçlu çizgi ve tezhip işaretiyle sadeleşti; başlıklara 11 yeni okçuluk motifi ve yeni logo (K-23). Doğrulandı: tarayıcı, 32/32 test.
 - Bilinen: mobilde fare olmadığından kart hover'ı yok (istenirse kart ekrana gelince bir kez çizilebilir).
 
+## 3D başladı (2026-12-05), dal `eleven/2026-12-04-kervansaray-tasarim`
+- ADR-0014: GLB varlık hattı + bağımlılıksız WebGL görüntüleyici; renk paleti `wwwroot/3d/renkler.json` (derlemesiz değişir, renkler şimdilik örnek).
+- Kullanıcının 7 parçalı ok çantası STL'leri `assets/3d/ok-cantasi/`; montaj `montaj.json` (geometriden çıkarıldı: gövde parçaları 250 mm'de üst üste, 10 mm geçme yuvası, kapak menteşesi). `tools/model3d/stl2glb.py` ile tek GLB (1,98 MB ham).
+- Önizleme: `/3d/ok-cantasi` (noindex). Döndür, yakınlaştır (tekerlek/iki parmak/klavye), parçaya tıklayıp seç, renk değiştir, parçaları ayır/birleştir. Modül yalnızca 3D bölümü olan sayfada yüklenir.
+- Doğrulandı: tarayıcıda 1440 px ve 375 px (taşma yok), seçim, renk değişimi, ayırma; 32/32 test.
+- Sıradaki: montajı kullanıcı kontrol etsin; renkler ve parça seçenekleri satıcı paneline + veritabanına taşınsın, seçim Heybe'ye yazılsın (sunucu doğrulamalı); ürün sayfasına "3D incele" bağlantısı; GLB'yi 1,5 MB bütçesine indirmek (kulp seyreltme, konum nicemleme).
+
 ## Sıradaki adımlar
 1. Ödeme entegrasyonu (iyzico/PayTR; sağlayıcının ürün kategorisini kabul ettiği teyit edildikten sonra).
 2. Ödeme onay kutusunun erişilebilir adını düzelt ("True" okunuyor). (Fontlar 2026-12-04'te yerele alındı.)

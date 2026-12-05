@@ -341,7 +341,14 @@
     });
   }
 
-  function init() { defs(); cards(); onView(); kemerler(); }
+  // 3D görüntüleyici yalnızca 3D bölümü olan sayfada yüklenir (PERF-05); enhanced navigation yeni <script> çalıştırmadığı için buradan.
+  function model3d() {
+    if (!document.querySelector("[data-model3d]")) return;
+    if (window.Model3D) { window.Model3D.boot(); return; }
+    if (document.getElementById("js-model3d")) return;
+    const s = document.createElement("script"); s.id = "js-model3d"; s.src = "/js/model3d.js"; document.head.appendChild(s);
+  }
+  function init() { defs(); cards(); onView(); kemerler(); model3d(); }
   window.Motif = { M, motif, motifSvg, init };
   init();
   // Blazor enhanced navigation sayfa içeriğini fetch ile değiştirir; yeni içerik için yeniden tara.

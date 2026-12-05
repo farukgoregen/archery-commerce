@@ -34,7 +34,7 @@
         <aside class="studio-panel">
             <div data-secim-blok hidden>
                 <h2 class="studio-baslik">Motif</h2>
-                <div class="motif-secim" data-secimler></div>
+                <div class="secim-alani" data-secimler></div>
             </div>
             <h2 class="studio-baslik">Parçalar</h2>
             <div class="parca-listesi" data-parcalar></div>
@@ -55,11 +55,11 @@
     private static readonly Dictionary<string, Urun3d> Urunler = new(StringComparer.OrdinalIgnoreCase)
     {
         ["ok-cantasi"] = new("ok-cantasi", "Ok çantası", "tirkes", "tasima", "Tirkeş ve kılıf",
-            "Yedi parçadan geçmeli ok çantası, üzerinde kilim motifli madalyon, içinde örnek bir ok. Modeli çevir, motifi seç, bir parçaya dokunup rengini değiştir; oku çantadan çıkarıp parçalarına ayır.",
-            new("ok", "Oku ayrı ürün olarak incele"), -0.9, 0.22),
+            "Yedi parçadan geçmeli ok çantası ve kilim motifli madalyonu. Modeli çevir, motifin desenini ve yerini (yan yüz ya da kapağın üstü) seç, bir parçaya dokunup rengini değiştir, parçalarına ayır.",
+            null, -0.9, 0.22),
         ["ok"] = new("ok", "Ok", "temren", "oklar", "Oklar ve temrenler",
             "Beş parçalı ok: temren motifinden bıçaklı uç, gövde, iki tüy, ayrı renkte horoz tüyü ve gez. Her parçanın rengini seç, parçalarına ayırıp incele.",
-            new("ok-cantasi", "Ok çantasıyla birlikte gör"), -0.15, 0.35),
+            null, -0.15, 0.35),
     };
 
     private Urun3d? u;

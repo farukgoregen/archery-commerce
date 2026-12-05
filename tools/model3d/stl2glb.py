@@ -159,7 +159,7 @@ def main():
         matris = [r[0][0], r[1][0], r[2][0], 0, r[0][1], r[1][1], r[2][1], 0, r[0][2], r[1][2], r[2][2], 0, t[0], t[1], t[2], 1]
         dugumler.append({"name": p["ad"], "mesh": len(aglar) - 1, "matrix": matris,
                          "extras": {k: v for k, v in {"etiket": p.get("etiket", p["ad"]), "ayir": p.get("ayir", [0, 0, 0]),
-                                    "renk": p.get("renk"), "grup": p.get("grup"), "secim": p.get("secim"), "secenek": p.get("secenek")}.items() if v is not None}})
+                                    "renk": p.get("renk"), "grup": p.get("grup"), "kosul": p.get("kosul")}.items() if v is not None}})
         print(f"{p['ad']}: {len(indis) // 3} üçgen, {len(konum)} köşe")
 
     kok = {"extras": {"gruplar": montaj.get("gruplar", {}), "secimler": montaj.get("secimler", {}), "renkEtiketleri": montaj.get("renk_etiketleri", {})},

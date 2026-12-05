@@ -136,7 +136,7 @@
           for (let j = 0; j < 3; j++) { mn[j] = Math.min(mn[j], p[j]); mx[j] = Math.max(mx[j], p[j]); }
         }
         parts.push({ ad: n.name, etiket: ex.etiket || n.name, ayir: ex.ayir || [0,0,0], parent, local, vao,
-          renk: ex.renk || n.name, grup: ex.grup || null, secim: ex.secim || null, secenek: ex.secenek || null, visible: true,
+          renk: ex.renk || n.name, grup: ex.grup || null, kosul: ex.kosul || null, visible: !ex.kosul,
           count: ix.a.count, itype: ix.type, color: [.55,.36,.2], id: parts.length + 1 });
       }
       (n.children || []).forEach((c) => walk(c, mul(parent, local)));
@@ -154,7 +154,8 @@
     const cam = { theta: -.9, phi: .22, dist: fit, tTheta: -.9, tPhi: .22, tDist: fit };
     const startCam = { ...cam };
     let explode = 0, explodeTarget = 0, explodeFrom = 0, explodeStart = 0;
-    let selected = null, hovered = null, dirty = true, raf = 0;
+    let selected = null, hovered = null, dirty = true, raf = 0, kapandi = false;
+    const secimDurum = {};
 
     const quad = gl.createVertexArray(); gl.bindVertexArray(quad);
     const qb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, qb);
@@ -240,7 +241,7 @@
       draw(); dirty = false;
       if (moving) request();
     }
-    function request() { if (!raf) raf = requestAnimationFrame(frame); }
+    function request() { if (!raf && !kapandi) raf = requestAnimationFrame(frame); }
 
     function resize() {
       const r = canvas.getBoundingClientRect(), d = Math.min(window.devicePixelRatio || 1, 2);
@@ -250,7 +251,7 @@
       if (!userZoom) cam.tDist = fit;
       request();
     }
-    new ResizeObserver(resize).observe(canvas); resize();
+    const ro = new ResizeObserver(resize); ro.observe(canvas); resize();
 
     // ---------- etkileşim ----------
     const pointers = new Map(); let downAt = null, pinch = 0;
@@ -308,7 +309,16 @@
       },
       setColor(ad, h) { const c = hex(h); parts.forEach((p) => { if (p.renk === ad) p.color = c; }); request(); },
       select(ad) { selected = ad || null; request(); },
-      choose(secim, secenek) { parts.forEach((p) => { if (p.secim === secim) p.visible = p.secenek === secenek; }); request(); },
+      choose(secim, secenek) {
+        secimDurum[secim] = secenek;
+        parts.forEach((p) => { if (p.kosul) p.visible = Object.entries(p.kosul).every(([k, val]) => secimDurum[k] === val); });
+        request();
+      },
+      look(theta, phi) { if (Number.isFinite(theta)) cam.tTheta = theta; if (Number.isFinite(phi)) cam.tPhi = phi; request(); },
+      dispose() {
+        kapandi = true; if (raf) cancelAnimationFrame(raf); raf = 0; ro.disconnect();
+        const ext = gl.getExtension("WEBGL_lose_context"); if (ext) ext.loseContext();
+      },
       group(ad, on) { const gd = grupDurum[ad]; if (!gd) return; gd.from = gd.v; gd.to = on ? 1 : 0; gd.start = performance.now(); if (on) cam.tDist = Math.max(cam.tDist, fit * 1.15); request(); },
       explode(on) { explodeFrom = explode; explodeTarget = on ? 1 : 0; explodeStart = performance.now(); cam.tDist = on ? Math.max(cam.tDist, fit * 1.45) : fit; request(); },
       view(theta, phi) { if (Number.isFinite(theta)) { cam.theta = cam.tTheta = startCam.theta = theta; } if (Number.isFinite(phi)) { cam.phi = cam.tPhi = startCam.phi = phi; } request(); },
@@ -318,32 +328,41 @@
   }
 
   // ---------- sayfa denetleyicisi ----------
+  // Blazor enhanced navigation aynı <section> ve <canvas> öğelerini yeni sayfada yeniden kullanabilir.
+  // Bu yüzden her kurulum kendi tuvalini ve dinleyicilerini taşır; ürün değişince eskisi tamamen kapatılır.
   async function init(root) {
-    if (!root || root.dataset.hazir) return;
-    root.dataset.hazir = "1";
-    const canvas = root.querySelector("canvas"), durum = root.querySelector("[data-durum]");
+    if (!root) return;
+    const yol = root.dataset.glb;
+    if (root._m3d && root._m3d.yol === yol && root.contains(root._m3d.canvas)) return;
+    if (root._m3d) root._m3d.kapat();
+    const ac = new AbortController(), on = (el, ev, fn) => el && el.addEventListener(ev, fn, { signal: ac.signal });
+    const eski = root.querySelector("canvas"), canvas = eski.cloneNode(false); eski.replaceWith(canvas);
+    const kayit = { yol, canvas, v: null, kapat() { ac.abort(); if (this.v) this.v.dispose(); } };
+    root._m3d = kayit;
+    root.classList.remove("hazir");
+    const durum = root.querySelector("[data-durum]");
     const listEl = root.querySelector("[data-parcalar]"), swEl = root.querySelector("[data-renkler]"), selEl = root.querySelector("[data-secili]");
+    const secimEl = root.querySelector("[data-secimler]"), blok = root.querySelector("[data-secim-blok]");
+    [listEl, swEl, secimEl].forEach((e) => e && (e.innerHTML = ""));
+    if (durum) { durum.hidden = false; durum.textContent = "3D model yükleniyor…"; }
     try {
       const [glb, pal] = await Promise.all([
-        fetch(root.dataset.glb).then((r) => { if (!r.ok) throw new Error("model " + r.status); return r.arrayBuffer(); }),
+        fetch(yol).then((r) => { if (!r.ok) throw new Error("model " + r.status); return r.arrayBuffer(); }),
         fetch(root.dataset.renkler, { cache: "no-cache" }).then((r) => { if (!r.ok) throw new Error("palet " + r.status); return r.json(); }),
       ]);
+      if (root._m3d !== kayit) return; // bu arada başka ürüne geçildi
       const renk = (ad) => pal.renkler.find((r) => r.ad === ad) || pal.renkler[0];
       const izinli = (ad) => { const l = (pal.parcalar[ad] || {}).izinli; return l && l.length ? pal.renkler.filter((r) => l.includes(r.ad)) : pal.renkler; };
       const secim = {}; let aktif = null;
       const v = Viewer(canvas, glb, (ad) => sec(ad), null);
+      kayit.v = v;
       const parts = v.parts();
       if (root.dataset.aci) v.view(parseFloat(root.dataset.aci), root.dataset.egim ? parseFloat(root.dataset.egim) : undefined);
 
       function varsayilan() { parts.forEach((p) => { secim[p.ad] = renk((pal.parcalar[p.ad] || {}).varsayilan).ad; v.setColor(p.ad, renk(secim[p.ad]).hex); }); }
       function listeCiz() {
         listEl.innerHTML = "";
-        let sonGrup;
         parts.forEach((p) => {
-          if (p.grup !== sonGrup) {
-            sonGrup = p.grup;
-            if (p.grup) { const h = document.createElement("p"); h.className = "parca-grup"; h.textContent = (v.meta.gruplar[p.grup] || {}).baslik || "Ok"; listEl.appendChild(h); }
-          }
           const b = document.createElement("button"); b.type = "button"; b.className = "parca" + (p.ad === aktif ? " on" : "");
           b.setAttribute("aria-pressed", p.ad === aktif ? "true" : "false");
           b.innerHTML = `<span class="nokta" style="background:${renk(secim[p.ad]).hex}"></span><span class="ad"></span><span class="renk-ad"></span>`;
@@ -369,42 +388,48 @@
       function sec(ad) { aktif = ad; v.select(ad); listeCiz(); renkCiz(); }
 
       const ayir = root.querySelector("[data-ayir]"); let acik = false;
-      ayir && ayir.addEventListener("click", () => { acik = !acik; v.explode(acik); ayir.textContent = acik ? "Parçaları birleştir" : "Parçaları ayır"; ayir.setAttribute("aria-pressed", acik); });
-      const sif = root.querySelector("[data-sifirla]");
-      sif && sif.addEventListener("click", () => { varsayilan(); v.reset(); listeCiz(); renkCiz(); });
+      if (ayir) { ayir.textContent = "Parçaları ayır"; ayir.setAttribute("aria-pressed", "false"); }
+      on(ayir, "click", () => { acik = !acik; v.explode(acik); ayir.textContent = acik ? "Parçaları birleştir" : "Parçaları ayır"; ayir.setAttribute("aria-pressed", acik); });
 
-      // seçimler (ör. motif) ve gruplar (ör. oku çıkar)
-      const secimEl = root.querySelector("[data-secimler]"), secili = {};
-      const blok = root.querySelector("[data-secim-blok]"); if (blok) blok.hidden = !Object.keys(v.meta.secimler).length;
-      Object.entries(v.meta.secimler).forEach(([ad, sec]) => {
-        secili[ad] = sec.varsayilan; v.choose(ad, sec.varsayilan);
+      // seçimler (desen, yer): her biri kendi başlığıyla; bir seçeneğin kamerası varsa model ona döner
+      const secili = {};
+      const secimler = Object.entries(v.meta.secimler);
+      if (blok) blok.hidden = !secimler.length;
+      function secimCiz() {
         if (!secimEl) return;
-        const ciz = () => {
-          secimEl.innerHTML = "";
-          sec.secenekler.forEach((o) => {
-            const b = document.createElement("button"); b.type = "button"; b.className = "secenek" + (secili[ad] === o.ad ? " on" : "");
+        secimEl.innerHTML = "";
+        secimler.forEach(([ad, s]) => {
+          if (secimler.length > 1) { const h = document.createElement("p"); h.className = "secim-baslik"; h.textContent = s.etiket; secimEl.appendChild(h); }
+          const grid = document.createElement("div"); grid.className = "motif-secim";
+          s.secenekler.forEach((o) => {
+            const b = document.createElement("button"); b.type = "button";
+            b.className = "secenek" + (secili[ad] === o.ad ? " on" : "") + (o.simge ? "" : " yazili");
             b.setAttribute("aria-pressed", secili[ad] === o.ad ? "true" : "false");
-            b.innerHTML = `<span class="s-simge" data-ciz="${o.ad}" data-boyut="34"></span><span class="s-ad"></span><span class="s-anlam"></span>`;
+            b.innerHTML = (o.simge ? `<span class="s-simge" data-ciz="${o.simge}" data-boyut="34"></span>` : "") + `<span class="s-ad"></span><span class="s-anlam"></span>`;
             b.querySelector(".s-ad").textContent = o.etiket; b.querySelector(".s-anlam").textContent = o.anlam || "";
-            b.addEventListener("click", () => { secili[ad] = o.ad; v.choose(ad, o.ad); ciz(); });
-            secimEl.appendChild(b);
+            b.addEventListener("click", () => {
+              secili[ad] = o.ad; v.choose(ad, o.ad);
+              if (o.kamera) v.look(o.kamera.aci, o.kamera.egim);
+              secimCiz();
+            });
+            grid.appendChild(b);
           });
-          if (window.Motif) window.Motif.init();
-        };
-        ciz();
-      });
-      const araclar = root.querySelector(".studio-araclar");
-      Object.entries(v.meta.gruplar).forEach(([ad, gr]) => {
-        if (!araclar) return;
-        const b = document.createElement("button"); b.type = "button"; b.className = "btn btn-secondary btn-sm"; b.textContent = gr.etiket; b.setAttribute("aria-pressed", "false");
-        let acikG = false;
-        b.addEventListener("click", () => { acikG = !acikG; v.group(ad, acikG); b.textContent = acikG ? (gr.kapat || gr.etiket) : gr.etiket; b.setAttribute("aria-pressed", acikG); });
-        araclar.appendChild(b);
+          secimEl.appendChild(grid);
+        });
+        if (window.Motif) window.Motif.init();
+      }
+      function secimVarsayilan() { secimler.forEach(([ad, s]) => { secili[ad] = s.varsayilan; v.choose(ad, s.varsayilan); }); }
+
+      const sif = root.querySelector("[data-sifirla]");
+      on(sif, "click", () => {
+        varsayilan(); secimVarsayilan(); v.reset();
+        if (acik) { acik = false; v.explode(false); ayir.textContent = "Parçaları ayır"; ayir.setAttribute("aria-pressed", "false"); }
+        sec(null); secimCiz();
       });
 
-      varsayilan(); listeCiz(); renkCiz();
+      varsayilan(); secimVarsayilan(); listeCiz(); renkCiz(); secimCiz();
       root.classList.add("hazir"); if (durum) durum.hidden = true;
-      root.model3d = { v, secim };
+      root.model3d = { v, secim, secili };
     } catch (err) {
       if (durum) { durum.hidden = false; durum.textContent = "3D görünüm açılamadı (" + err.message + "). Ürünü fotoğraflardan inceleyebilirsin."; }
       console.error(err);

@@ -49,6 +49,7 @@ Kullanıcı talimatı: marka adını boşver, Konsept 1'e göre siteyi kodla; 3D
 - Önizleme: `/3d/ok-cantasi` (noindex). Döndür, yakınlaştır (tekerlek/iki parmak/klavye), parçaya tıklayıp seç, renk değiştir, parçaları ayır/birleştir. Modül yalnızca 3D bölümü olan sayfada yüklenir.
 - Doğrulandı: tarayıcıda 1440 px ve 375 px (taşma yok), seçim, renk değişimi, ayırma; 32/32 test.
 - Motifler 3D: motifler.js tanımlarından kabartma plaket (madalyon + zemin + işleme), orta dilimin yüzüne kıvrılarak oturur; seçenekler pıtrak, koçboynuzu, göz, hayat ağacı. Parçalı ok (temren motifinden bıçaklı uç, gövde, iki tüy + horoz tüyü, gez) çantanın bölmesinde; 'Oku çıkar' ve 'Parçaları ayır' ile ayrışır, her parça renklendirilir. `tools/model3d/uretec.py`. GLB 2,26 MB.
+- Kullanıcı videosundaki hata giderildi: sayfalar arası geçişte (enhanced navigation) eski görüntüleyici kapanmıyor, iki model aynı tuvalde karışıyordu; artık her kurulum kendi tuvali ve dinleyicileriyle açılıp ürün değişince kapanıyor. Ok çantadan çıkarıldı (K-25); motif yeri seçimi: yan yüz / kapağın üstü.
 - Sıradaki: montajı kullanıcı kontrol etsin; renkler ve parça seçenekleri satıcı paneline + veritabanına taşınsın, seçim Heybe'ye yazılsın (sunucu doğrulamalı); ürün sayfasına "3D incele" bağlantısı; GLB'yi 1,5 MB bütçesine indirmek (kulp seyreltme, konum nicemleme).
 
 ## Sıradaki adımlar

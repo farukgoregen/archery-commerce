@@ -771,3 +771,7 @@ table.spec th::before { content: ""; position: absolute; left: 10px; top: 50%; w
 .studio-sahne { position: sticky; top: 150px; height: min(680px, calc(100vh - 180px)); min-height: 460px; }
 @media (max-width: 960px) { .studio-sahne { position: relative; top: auto; height: 460px; } }
 .studio-araclar .btn:hover, .studio-araclar .btn[aria-pressed="true"] { background: var(--obsidian); color: #FBF8F2; }
+.secim-baslik { margin: 4px 0 8px; font: 600 .8125rem var(--font-body); color: var(--tunc); letter-spacing: .02em; }
+.secenek.yazili { grid-template-columns: 1fr; }
+.secim-alani .motif-secim { margin-bottom: 16px; }
+.secim-alani { margin-bottom: 10px; }

@@ -1,13 +1,479 @@
 {
   "urun": "ok-cantasi",
-  "aciklama": "Konumlar mm, Z yukarı. 'donus' adımları sırayla dünya eksenleri etrafında uygulanır (derece), sonra 'konum' eklenir. 'ayir' parçalar ayrılınca gideceği yön ve mesafe (mm). Geometriden çıkarıldı: gövde parçaları 250 mm'de bir üst üste oturur (10 mm geçme yuvası), tambur başı en üstte, kapak menteşe tarafı başın menteşesine denk gelecek şekilde 180° döndürüldü.",
+  "aciklama": "Konumlar mm, Z yukarı. 'donus' adımları sırayla dünya eksenleri etrafında uygulanır (derece), sonra 'konum' eklenir. 'ayir' parçalar ayrılınca gideceği yön ve mesafe (mm). Geometriden çıkarıldı: gövde parçaları 250 mm'de bir üst üste oturur (10 mm geçme yuvası), tambur başı en üstte, kapak menteşe tarafı başın menteşesine denk gelecek şekilde 180° döndürüldü. Motif plaketi orta dilimin dış yüzüne (merkez 0,42; yarıçap 42) sarılır. Ok çantanın y=0 bölmesinde, ucu aşağıda durur; 'uret' alanlı parçalar tools/model3d/uretec.py ile koddan üretilir.",
   "parcalar": [
-    { "ad": "govde-son",  "etiket": "Gövde alt parça",  "dosya": "ovaltambur_son_azok-BodyChamfer.stl",      "donus": [],                      "konum": [0, 0, 0],     "ayir": [0, 0, 0] },
-    { "ad": "govde-orta", "etiket": "Gövde orta parça", "dosya": "ovaltambur_orta_azok-BodyChamfer001.stl",  "donus": [],                      "konum": [0, 0, 250],   "ayir": [0, 0, 70] },
-    { "ad": "govde-bas",  "etiket": "Gövde üst parça",  "dosya": "ovaltambur_bas_azok-BodyPocket001.stl",    "donus": [],                      "konum": [0, 0, 500],   "ayir": [0, 0, 140] },
-    { "ad": "tambur-basi","etiket": "Ağız halkası",     "dosya": "OvalTamburBasiV2-BodyPocket006.stl",       "donus": [],                      "konum": [0, 0, 750],   "ayir": [0, 0, 210] },
-    { "ad": "kapak",      "etiket": "Kapak",            "dosya": "KapakOvalGecmeliV22-BodyFillet002.stl",    "donus": [["z", 180]],            "konum": [0, 84, 770],  "ayir": [0, 0, 290] },
-    { "ad": "kulp-tutan", "etiket": "Kulp tutucu",      "dosya": "kulpTutanIlave-BodyChamfer.stl",           "donus": [["z", -90]],            "konum": [2.4, 42, 285], "ayir": [70, 0, 0] },
-    { "ad": "kulp",       "etiket": "Kulp",             "dosya": "kulp-BodyFillet007.stl",                   "donus": [["y", -90], ["z", -90]], "konum": [20, 34.5, 305], "ayir": [150, 0, 0] }
-  ]
+    {
+      "ad": "govde-son",
+      "etiket": "Gövde alt parça",
+      "dosya": "ovaltambur_son_azok-BodyChamfer.stl",
+      "donus": [],
+      "konum": [
+        0,
+        0,
+        0
+      ],
+      "ayir": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "ad": "govde-orta",
+      "etiket": "Gövde orta parça",
+      "dosya": "ovaltambur_orta_azok-BodyChamfer001.stl",
+      "donus": [],
+      "konum": [
+        0,
+        0,
+        250
+      ],
+      "ayir": [
+        0,
+        0,
+        70
+      ]
+    },
+    {
+      "ad": "govde-bas",
+      "etiket": "Gövde üst parça",
+      "dosya": "ovaltambur_bas_azok-BodyPocket001.stl",
+      "donus": [],
+      "konum": [
+        0,
+        0,
+        500
+      ],
+      "ayir": [
+        0,
+        0,
+        140
+      ]
+    },
+    {
+      "ad": "tambur-basi",
+      "etiket": "Ağız halkası",
+      "dosya": "OvalTamburBasiV2-BodyPocket006.stl",
+      "donus": [],
+      "konum": [
+        0,
+        0,
+        750
+      ],
+      "ayir": [
+        0,
+        0,
+        210
+      ]
+    },
+    {
+      "ad": "kapak",
+      "etiket": "Kapak",
+      "dosya": "KapakOvalGecmeliV22-BodyFillet002.stl",
+      "donus": [
+        [
+          "z",
+          180
+        ]
+      ],
+      "konum": [
+        0,
+        84,
+        770
+      ],
+      "ayir": [
+        0,
+        0,
+        290
+      ]
+    },
+    {
+      "ad": "kulp-tutan",
+      "etiket": "Kulp tutucu",
+      "dosya": "kulpTutanIlave-BodyChamfer.stl",
+      "donus": [
+        [
+          "z",
+          -90
+        ]
+      ],
+      "konum": [
+        2.4,
+        42,
+        285
+      ],
+      "ayir": [
+        70,
+        0,
+        0
+      ]
+    },
+    {
+      "ad": "kulp",
+      "etiket": "Kulp",
+      "dosya": "kulp-BodyFillet007.stl",
+      "donus": [
+        [
+          "y",
+          -90
+        ],
+        [
+          "z",
+          -90
+        ]
+      ],
+      "konum": [
+        20,
+        34.5,
+        305
+      ],
+      "ayir": [
+        150,
+        0,
+        0
+      ]
+    },
+    {
+      "ad": "motif-madalyon",
+      "etiket": "Motif madalyonu",
+      "uret": "motif",
+      "motif": "pitrak",
+      "katman": "madalyon",
+      "kivir": {
+        "merkez": [
+          0,
+          42
+        ],
+        "yaricap": 42,
+        "z": 380,
+        "yon": -1
+      },
+      "ayir": [
+        -45,
+        0,
+        70
+      ]
+    },
+    {
+      "ad": "motif-pitrak-zemin",
+      "etiket": "pitrak",
+      "uret": "motif",
+      "motif": "pitrak",
+      "katman": "zemin",
+      "kivir": {
+        "merkez": [
+          0,
+          42
+        ],
+        "yaricap": 42,
+        "z": 380,
+        "yon": -1
+      },
+      "ayir": [
+        -45,
+        0,
+        70
+      ],
+      "renk": "motif-zemin",
+      "secim": "motif",
+      "secenek": "pitrak"
+    },
+    {
+      "ad": "motif-pitrak-isleme",
+      "etiket": "pitrak",
+      "uret": "motif",
+      "motif": "pitrak",
+      "katman": "isleme",
+      "kivir": {
+        "merkez": [
+          0,
+          42
+        ],
+        "yaricap": 42,
+        "z": 380,
+        "yon": -1
+      },
+      "ayir": [
+        -45,
+        0,
+        70
+      ],
+      "renk": "motif-isleme",
+      "secim": "motif",
+      "secenek": "pitrak"
+    },
+    {
+      "ad": "motif-kocboynuzu-zemin",
+      "etiket": "kocboynuzu",
+      "uret": "motif",
+      "motif": "kocboynuzu",
+      "katman": "zemin",
+      "kivir": {
+        "merkez": [
+          0,
+          42
+        ],
+        "yaricap": 42,
+        "z": 380,
+        "yon": -1
+      },
+      "ayir": [
+        -45,
+        0,
+        70
+      ],
+      "renk": "motif-zemin",
+      "secim": "motif",
+      "secenek": "kocboynuzu"
+    },
+    {
+      "ad": "motif-kocboynuzu-isleme",
+      "etiket": "kocboynuzu",
+      "uret": "motif",
+      "motif": "kocboynuzu",
+      "katman": "isleme",
+      "kivir": {
+        "merkez": [
+          0,
+          42
+        ],
+        "yaricap": 42,
+        "z": 380,
+        "yon": -1
+      },
+      "ayir": [
+        -45,
+        0,
+        70
+      ],
+      "renk": "motif-isleme",
+      "secim": "motif",
+      "secenek": "kocboynuzu"
+    },
+    {
+      "ad": "motif-goz-zemin",
+      "etiket": "goz",
+      "uret": "motif",
+      "motif": "goz",
+      "katman": "zemin",
+      "kivir": {
+        "merkez": [
+          0,
+          42
+        ],
+        "yaricap": 42,
+        "z": 380,
+        "yon": -1
+      },
+      "ayir": [
+        -45,
+        0,
+        70
+      ],
+      "renk": "motif-zemin",
+      "secim": "motif",
+      "secenek": "goz"
+    },
+    {
+      "ad": "motif-goz-isleme",
+      "etiket": "goz",
+      "uret": "motif",
+      "motif": "goz",
+      "katman": "isleme",
+      "kivir": {
+        "merkez": [
+          0,
+          42
+        ],
+        "yaricap": 42,
+        "z": 380,
+        "yon": -1
+      },
+      "ayir": [
+        -45,
+        0,
+        70
+      ],
+      "renk": "motif-isleme",
+      "secim": "motif",
+      "secenek": "goz"
+    },
+    {
+      "ad": "motif-hayatagaci-zemin",
+      "etiket": "hayatagaci",
+      "uret": "motif",
+      "motif": "hayatagaci",
+      "katman": "zemin",
+      "kivir": {
+        "merkez": [
+          0,
+          42
+        ],
+        "yaricap": 42,
+        "z": 380,
+        "yon": -1
+      },
+      "ayir": [
+        -45,
+        0,
+        70
+      ],
+      "renk": "motif-zemin",
+      "secim": "motif",
+      "secenek": "hayatagaci"
+    },
+    {
+      "ad": "motif-hayatagaci-isleme",
+      "etiket": "hayatagaci",
+      "uret": "motif",
+      "motif": "hayatagaci",
+      "katman": "isleme",
+      "kivir": {
+        "merkez": [
+          0,
+          42
+        ],
+        "yaricap": 42,
+        "z": 380,
+        "yon": -1
+      },
+      "ayir": [
+        -45,
+        0,
+        70
+      ],
+      "renk": "motif-isleme",
+      "secim": "motif",
+      "secenek": "hayatagaci"
+    },
+    {
+      "ad": "ok-uc",
+      "etiket": "Ok ucu (temren)",
+      "uret": "ok",
+      "parca": "uc",
+      "konum": [
+        0,
+        0,
+        8
+      ],
+      "ayir": [
+        0,
+        0,
+        -60
+      ],
+      "grup": "ok"
+    },
+    {
+      "ad": "ok-govde",
+      "etiket": "Ok gövdesi",
+      "uret": "ok",
+      "parca": "govde",
+      "konum": [
+        0,
+        0,
+        8
+      ],
+      "ayir": [
+        0,
+        0,
+        0
+      ],
+      "grup": "ok"
+    },
+    {
+      "ad": "ok-tuyler",
+      "etiket": "Tüyler",
+      "uret": "ok",
+      "parca": "tuyler",
+      "konum": [
+        0,
+        0,
+        8
+      ],
+      "ayir": [
+        0,
+        0,
+        50
+      ],
+      "grup": "ok"
+    },
+    {
+      "ad": "ok-horoz",
+      "etiket": "Horoz tüyü",
+      "uret": "ok",
+      "parca": "horoz",
+      "konum": [
+        0,
+        0,
+        8
+      ],
+      "ayir": [
+        0,
+        -24,
+        50
+      ],
+      "grup": "ok"
+    },
+    {
+      "ad": "ok-gez",
+      "etiket": "Gez",
+      "uret": "ok",
+      "parca": "gez",
+      "konum": [
+        0,
+        0,
+        8
+      ],
+      "ayir": [
+        0,
+        0,
+        95
+      ],
+      "grup": "ok"
+    }
+  ],
+  "motif_kaynagi": "../../../src/ArcheryCommerce.Web/wwwroot/js/motifler.js",
+  "renk_etiketleri": {
+    "motif-zemin": "Motif zemini",
+    "motif-isleme": "Motif işlemesi"
+  },
+  "gruplar": {
+    "ok": {
+      "etiket": "Oku çıkar",
+      "kapat": "Oku çantaya koy",
+      "cikar": [
+        0,
+        -175,
+        0
+      ]
+    }
+  },
+  "secimler": {
+    "motif": {
+      "etiket": "Motif",
+      "varsayilan": "pitrak",
+      "secenekler": [
+        {
+          "ad": "pitrak",
+          "etiket": "Pıtrak",
+          "anlam": "bereket ve koruma"
+        },
+        {
+          "ad": "kocboynuzu",
+          "etiket": "Koçboynuzu",
+          "anlam": "güç ve yiğitlik"
+        },
+        {
+          "ad": "goz",
+          "etiket": "Göz",
+          "anlam": "nazardan korunma"
+        },
+        {
+          "ad": "hayatagaci",
+          "etiket": "Hayat ağacı",
+          "anlam": "sonsuz hayat"
+        }
+      ]
+    }
+  }
 }

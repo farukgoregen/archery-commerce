@@ -13,6 +13,9 @@ import os
 import struct
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import uretec  # noqa: E402
+
 KIRILMA = math.cos(math.radians(30))  # bundan keskin kenarlar düz gölgelenir
 
 
@@ -112,8 +115,29 @@ def main():
         gorunumler.append({"buffer": 0, "byteOffset": ofs, "byteLength": len(veri), "target": hedef})
         return len(gorunumler) - 1
 
+    js = montaj.get("motif_kaynagi")
+    motifler = uretec.motif_tanimlari(os.path.join(klasor, js)) if js else {}
+
+    def kaynak(p):
+        u = p.get("uret")
+        if not u:
+            return stl_oku(os.path.join(klasor, p["dosya"]))
+        if u == "motif":
+            m = p["motif"]
+            if m not in motifler:
+                raise SystemExit(f"motif bulunamadı: {m}")
+            t = uretec.motif_plaket(motifler[m], p["katman"])
+            k = p.get("kivir")
+            return uretec.kivir(t, k["merkez"], k["yaricap"], k["z"], k.get("yon", -1)) if k else t
+        if u == "ok":
+            return uretec.ok_parcasi(p["parca"], motifler.get("temren"))
+        raise SystemExit(f"bilinmeyen üretim: {u}")
+
     for p in montaj["parcalar"]:
-        konum, normal, indis = ag_kur(stl_oku(os.path.join(klasor, p["dosya"])))
+        konum, normal, indis = ag_kur(kaynak(p))
+        if not indis:
+            print(f"{p['ad']}: boş (bu motifte bu katman yok), atlandı")
+            continue
         kv = struct.pack(f"<{len(konum) * 3}f", *[c for k in konum for c in k])
         nv = b"".join(struct.pack("<3bx", *n) for n in normal)
         buyuk = len(konum) > 65535
@@ -134,10 +158,12 @@ def main():
         t = p.get("konum", [0, 0, 0])
         matris = [r[0][0], r[1][0], r[2][0], 0, r[0][1], r[1][1], r[2][1], 0, r[0][2], r[1][2], r[2][2], 0, t[0], t[1], t[2], 1]
         dugumler.append({"name": p["ad"], "mesh": len(aglar) - 1, "matrix": matris,
-                         "extras": {"etiket": p.get("etiket", p["ad"]), "ayir": p.get("ayir", [0, 0, 0])}})
+                         "extras": {k: v for k, v in {"etiket": p.get("etiket", p["ad"]), "ayir": p.get("ayir", [0, 0, 0]),
+                                    "renk": p.get("renk"), "grup": p.get("grup"), "secim": p.get("secim"), "secenek": p.get("secenek")}.items() if v is not None}})
         print(f"{p['ad']}: {len(indis) // 3} üçgen, {len(konum)} köşe")
 
-    kok = {"name": montaj["urun"], "children": list(range(len(dugumler))), "rotation": [-math.sqrt(0.5), 0, 0, math.sqrt(0.5)], "scale": [0.001, 0.001, 0.001]}
+    kok = {"extras": {"gruplar": montaj.get("gruplar", {}), "secimler": montaj.get("secimler", {}), "renkEtiketleri": montaj.get("renk_etiketleri", {})},
+           "name": montaj["urun"], "children": list(range(len(dugumler))), "rotation": [-math.sqrt(0.5), 0, 0, math.sqrt(0.5)], "scale": [0.001, 0.001, 0.001]}
     dugumler.append(kok)
     gltf = {
         "asset": {"version": "2.0", "generator": "ArcheryCommerce stl2glb"},

@@ -48,6 +48,7 @@ Kullanıcı talimatı: marka adını boşver, Konsept 1'e göre siteyi kodla; 3D
 - Kullanıcının 7 parçalı ok çantası STL'leri `assets/3d/ok-cantasi/`; montaj `montaj.json` (geometriden çıkarıldı: gövde parçaları 250 mm'de üst üste, 10 mm geçme yuvası, kapak menteşesi). `tools/model3d/stl2glb.py` ile tek GLB (1,98 MB ham).
 - Önizleme: `/3d/ok-cantasi` (noindex). Döndür, yakınlaştır (tekerlek/iki parmak/klavye), parçaya tıklayıp seç, renk değiştir, parçaları ayır/birleştir. Modül yalnızca 3D bölümü olan sayfada yüklenir.
 - Doğrulandı: tarayıcıda 1440 px ve 375 px (taşma yok), seçim, renk değişimi, ayırma; 32/32 test.
+- Motifler 3D: motifler.js tanımlarından kabartma plaket (madalyon + zemin + işleme), orta dilimin yüzüne kıvrılarak oturur; seçenekler pıtrak, koçboynuzu, göz, hayat ağacı. Parçalı ok (temren motifinden bıçaklı uç, gövde, iki tüy + horoz tüyü, gez) çantanın bölmesinde; 'Oku çıkar' ve 'Parçaları ayır' ile ayrışır, her parça renklendirilir. `tools/model3d/uretec.py`. GLB 2,26 MB.
 - Sıradaki: montajı kullanıcı kontrol etsin; renkler ve parça seçenekleri satıcı paneline + veritabanına taşınsın, seçim Heybe'ye yazılsın (sunucu doğrulamalı); ürün sayfasına "3D incele" bağlantısı; GLB'yi 1,5 MB bütçesine indirmek (kulp seyreltme, konum nicemleme).
 
 ## Sıradaki adımlar

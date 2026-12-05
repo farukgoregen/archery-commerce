@@ -136,19 +136,22 @@
           for (let j = 0; j < 3; j++) { mn[j] = Math.min(mn[j], p[j]); mx[j] = Math.max(mx[j], p[j]); }
         }
         parts.push({ ad: n.name, etiket: ex.etiket || n.name, ayir: ex.ayir || [0,0,0], parent, local, vao,
+          renk: ex.renk || n.name, grup: ex.grup || null, secim: ex.secim || null, secenek: ex.secenek || null, visible: true,
           count: ix.a.count, itype: ix.type, color: [.55,.36,.2], id: parts.length + 1 });
       }
       (n.children || []).forEach((c) => walk(c, mul(parent, local)));
     }
     (g.scenes[g.scene || 0].nodes).forEach((n) => walk(n, I()));
+    const meta = Object.assign({ gruplar: {}, secimler: {}, renkEtiketleri: {} }, ...(g.scenes[g.scene || 0].nodes.map((n) => g.nodes[n].extras || {})));
+    const grupDurum = {}; Object.keys(meta.gruplar).forEach((k) => grupDurum[k] = { v: 0, from: 0, to: 0, start: 0 });
 
     const center = [(mn[0]+mx[0])/2, (mn[1]+mx[1])/2, (mn[2]+mx[2])/2];
     const radius = Math.hypot(mx[0]-mn[0], mx[1]-mn[1], mx[2]-mn[2]) / 2;
     const fit = radius / Math.tan(.3) * 1.12;
-    const cam = { theta: .75, phi: .22, dist: fit, tTheta: .75, tPhi: .22, tDist: fit };
+    const cam = { theta: -.9, phi: .22, dist: fit, tTheta: -.9, tPhi: .22, tDist: fit };
     const startCam = { ...cam };
     let explode = 0, explodeTarget = 0, explodeFrom = 0, explodeStart = 0;
-    let selected = 0, hovered = 0, dirty = true, raf = 0;
+    let selected = null, hovered = null, dirty = true, raf = 0;
 
     const quad = gl.createVertexArray(); gl.bindVertexArray(quad);
     const qb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, qb);
@@ -173,7 +176,8 @@
       return [center[0] + cam.dist * c * Math.sin(cam.theta), center[1] + cam.dist * Math.sin(cam.phi), center[2] + cam.dist * c * Math.cos(cam.theta)];
     }
     function partMatrix(p) {
-      const k = ease(explode), off = translate([p.ayir[0] * k, p.ayir[1] * k, p.ayir[2] * k]);
+      const k = ease(explode), gd = p.grup && grupDurum[p.grup], c = gd ? meta.gruplar[p.grup].cikar : [0,0,0], q = gd ? ease(gd.v) : 0;
+      const off = translate([p.ayir[0] * k + c[0] * q, p.ayir[1] * k + c[1] * q, p.ayir[2] * k + c[2] * q]);
       return mul(mul(p.parent, off), p.local);
     }
     function vp() {
@@ -192,8 +196,10 @@
       gl.depthMask(true); gl.disable(gl.BLEND);
       gl.useProgram(main.p); gl.uniformMatrix4fv(main.u.uVP, false, VP); gl.uniform3fv(main.u.uCam, e);
       for (const p of parts) {
+        if (!p.visible) continue;
         gl.uniformMatrix4fv(main.u.uM, false, partMatrix(p)); gl.uniform3fv(main.u.uColor, p.color);
-        gl.uniform1f(main.u.uSel, p.id === selected ? 1 : 0); gl.uniform1f(main.u.uHover, p.id === hovered && p.id !== selected ? 1 : 0);
+        const sel = selected && p.renk === selected, hov = hovered && p.renk === hovered;
+        gl.uniform1f(main.u.uSel, sel ? 1 : 0); gl.uniform1f(main.u.uHover, hov && !sel ? 1 : 0);
         gl.bindVertexArray(p.vao); gl.drawElements(gl.TRIANGLES, p.count, p.itype, 0);
       }
       gl.bindVertexArray(null);
@@ -204,12 +210,13 @@
       gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST);
       gl.useProgram(pick.p); gl.uniformMatrix4fv(pick.u.uVP, false, vp());
       for (const p of parts) {
+        if (!p.visible) continue;
         gl.uniformMatrix4fv(pick.u.uM, false, partMatrix(p)); gl.uniform3f(pick.u.uId, p.id / 255, 0, 0);
         gl.bindVertexArray(p.vao); gl.drawElements(gl.TRIANGLES, p.count, p.itype, 0);
       }
       const px = new Uint8Array(4); gl.readPixels(Math.floor(x), Math.floor(h - y), 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
       gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.bindVertexArray(null);
-      return px[3] ? px[0] : 0;
+      return px[3] && parts[px[0] - 1] ? parts[px[0] - 1].renk : null;
     }
 
     function frame(now) {
@@ -219,6 +226,9 @@
       for (const [a, b] of [["theta", "tTheta"], ["phi", "tPhi"], ["dist", "tDist"]]) {
         const d = cam[b] - cam[a];
         if (Math.abs(d) > 1e-4 * (a === "dist" ? radius : 1)) { cam[a] += d * k; moving = true; } else cam[a] = cam[b];
+      }
+      for (const gd of Object.values(grupDurum)) if (gd.v !== gd.to) {
+        const t = Math.min(1, (now - gd.start) / 800); gd.v = gd.from + (gd.to - gd.from) * t; if (t < 1) moving = true; else gd.v = gd.to;
       }
       if (explode !== explodeTarget) {
         const t = Math.min(1, (now - explodeStart) / 650);
@@ -248,7 +258,7 @@
       if (!pointers.has(e.pointerId)) {
         if (e.pointerType === "mouse") {
           const d = canvas.width / r.width, id = pickAt((e.clientX - r.left) * d, (e.clientY - r.top) * d);
-          if (id !== hovered) { hovered = id; canvas.style.cursor = id ? "pointer" : "grab"; onHover && onHover(id ? parts[id-1].ad : null); request(); }
+          if (id !== hovered) { hovered = id; canvas.style.cursor = id ? "pointer" : "grab"; onHover && onHover(id); request(); }
         }
         return;
       }
@@ -267,12 +277,12 @@
       if (pointers.has(e.pointerId) && downAt && pointers.size === 1 && Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) < 5) {
         const r = canvas.getBoundingClientRect(), d = canvas.width / r.width;
         const id = pickAt((e.clientX - r.left) * d, (e.clientY - r.top) * d);
-        api.select(id ? parts[id - 1].ad : null); onPick && onPick(id ? parts[id - 1].ad : null);
+        api.select(id); onPick && onPick(id);
       }
       pointers.delete(e.pointerId); pinch = 0; canvas.style.cursor = hovered ? "pointer" : "grab";
     };
     canvas.addEventListener("pointerup", up); canvas.addEventListener("pointercancel", up);
-    canvas.addEventListener("pointerleave", () => { if (hovered) { hovered = 0; onHover && onHover(null); request(); } });
+    canvas.addEventListener("pointerleave", () => { if (hovered) { hovered = null; onHover && onHover(null); request(); } });
     canvas.addEventListener("wheel", (e) => {
       e.preventDefault(); cam.tDist = Math.min(radius * 9, Math.max(radius * .8, cam.tDist * Math.exp(e.deltaY * .0012))); request();
     }, { passive: false });
@@ -282,12 +292,20 @@
       if (m) { e.preventDefault(); m(); request(); }
     });
 
-    const byName = (ad) => parts.find((p) => p.ad === ad);
     const api = {
-      parts: () => parts.map((p) => ({ ad: p.ad, etiket: p.etiket })),
-      setColor(ad, h) { const p = byName(ad); if (p) { p.color = hex(h); request(); } },
-      select(ad) { const p = ad && byName(ad); selected = p ? p.id : 0; request(); },
-      explode(on) { explodeFrom = explode; explodeTarget = on ? 1 : 0; explodeStart = performance.now(); request(); },
+      meta,
+      durum: () => ({ center, radius, mn, mx, cam: { ...cam } }),
+      /** Renklendirilebilir mantıksal parçalar (aynı 'renk' anahtarını paylaşan ağlar tek parça sayılır). */
+      parts() {
+        const seen = new Map();
+        for (const p of parts) if (!seen.has(p.renk)) seen.set(p.renk, { ad: p.renk, etiket: meta.renkEtiketleri[p.renk] || p.etiket, grup: p.grup });
+        return [...seen.values()];
+      },
+      setColor(ad, h) { const c = hex(h); parts.forEach((p) => { if (p.renk === ad) p.color = c; }); request(); },
+      select(ad) { selected = ad || null; request(); },
+      choose(secim, secenek) { parts.forEach((p) => { if (p.secim === secim) p.visible = p.secenek === secenek; }); request(); },
+      group(ad, on) { const gd = grupDurum[ad]; if (!gd) return; gd.from = gd.v; gd.to = on ? 1 : 0; gd.start = performance.now(); if (on) cam.tDist = Math.max(cam.tDist, fit * 1.15); request(); },
+      explode(on) { explodeFrom = explode; explodeTarget = on ? 1 : 0; explodeStart = performance.now(); cam.tDist = on ? Math.max(cam.tDist, fit * 1.45) : fit; request(); },
       reset() { Object.assign(cam, { tTheta: startCam.theta, tPhi: startCam.phi, tDist: startCam.dist }); request(); },
     };
     return api;
@@ -313,7 +331,12 @@
       function varsayilan() { parts.forEach((p) => { secim[p.ad] = renk((pal.parcalar[p.ad] || {}).varsayilan).ad; v.setColor(p.ad, renk(secim[p.ad]).hex); }); }
       function listeCiz() {
         listEl.innerHTML = "";
+        let sonGrup;
         parts.forEach((p) => {
+          if (p.grup !== sonGrup) {
+            sonGrup = p.grup;
+            if (p.grup) { const h = document.createElement("p"); h.className = "parca-grup"; h.textContent = (v.meta.gruplar[p.grup] || {}).baslik || "Ok"; listEl.appendChild(h); }
+          }
           const b = document.createElement("button"); b.type = "button"; b.className = "parca" + (p.ad === aktif ? " on" : "");
           b.setAttribute("aria-pressed", p.ad === aktif ? "true" : "false");
           b.innerHTML = `<span class="nokta" style="background:${renk(secim[p.ad]).hex}"></span><span class="ad"></span><span class="renk-ad"></span>`;
@@ -342,6 +365,34 @@
       ayir && ayir.addEventListener("click", () => { acik = !acik; v.explode(acik); ayir.textContent = acik ? "Parçaları birleştir" : "Parçaları ayır"; ayir.setAttribute("aria-pressed", acik); });
       const sif = root.querySelector("[data-sifirla]");
       sif && sif.addEventListener("click", () => { varsayilan(); v.reset(); listeCiz(); renkCiz(); });
+
+      // seçimler (ör. motif) ve gruplar (ör. oku çıkar)
+      const secimEl = root.querySelector("[data-secimler]"), secili = {};
+      Object.entries(v.meta.secimler).forEach(([ad, sec]) => {
+        secili[ad] = sec.varsayilan; v.choose(ad, sec.varsayilan);
+        if (!secimEl) return;
+        const ciz = () => {
+          secimEl.innerHTML = "";
+          sec.secenekler.forEach((o) => {
+            const b = document.createElement("button"); b.type = "button"; b.className = "secenek" + (secili[ad] === o.ad ? " on" : "");
+            b.setAttribute("aria-pressed", secili[ad] === o.ad ? "true" : "false");
+            b.innerHTML = `<span class="s-simge" data-ciz="${o.ad}" data-boyut="34"></span><span class="s-ad"></span><span class="s-anlam"></span>`;
+            b.querySelector(".s-ad").textContent = o.etiket; b.querySelector(".s-anlam").textContent = o.anlam || "";
+            b.addEventListener("click", () => { secili[ad] = o.ad; v.choose(ad, o.ad); ciz(); });
+            secimEl.appendChild(b);
+          });
+          if (window.Motif) window.Motif.init();
+        };
+        ciz();
+      });
+      const araclar = root.querySelector(".studio-araclar");
+      Object.entries(v.meta.gruplar).forEach(([ad, gr]) => {
+        if (!araclar) return;
+        const b = document.createElement("button"); b.type = "button"; b.className = "btn btn-secondary btn-sm"; b.textContent = gr.etiket; b.setAttribute("aria-pressed", "false");
+        let acikG = false;
+        b.addEventListener("click", () => { acikG = !acikG; v.group(ad, acikG); b.textContent = acikG ? (gr.kapat || gr.etiket) : gr.etiket; b.setAttribute("aria-pressed", acikG); });
+        araclar.appendChild(b);
+      });
 
       varsayilan(); listeCiz(); renkCiz();
       root.classList.add("hazir"); if (durum) durum.hidden = true;

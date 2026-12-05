@@ -1,0 +1,117 @@
+{
+  "urun": "ok",
+  "aciklama": "Tek ok, yatay (ucu -x yönünde). Parçalar tools/model3d/uretec.py ile koddan üretilir; ok çantasındaki okla aynı geometri. 'ayir' parçalar ayrılınca ok ekseni boyunca gideceği mesafe (mm).",
+  "motif_kaynagi": "../../../src/ArcheryCommerce.Web/wwwroot/js/motifler.js",
+  "parcalar": [
+    {
+      "ad": "ok-uc",
+      "etiket": "Ok ucu (temren)",
+      "uret": "ok",
+      "parca": "uc",
+      "donus": [
+        [
+          "y",
+          90
+        ]
+      ],
+      "konum": [
+        -380,
+        0,
+        0
+      ],
+      "ayir": [
+        -90,
+        0,
+        0
+      ]
+    },
+    {
+      "ad": "ok-govde",
+      "etiket": "Ok gövdesi",
+      "uret": "ok",
+      "parca": "govde",
+      "donus": [
+        [
+          "y",
+          90
+        ]
+      ],
+      "konum": [
+        -380,
+        0,
+        0
+      ],
+      "ayir": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "ad": "ok-tuyler",
+      "etiket": "Tüyler",
+      "uret": "ok",
+      "parca": "tuyler",
+      "donus": [
+        [
+          "y",
+          90
+        ]
+      ],
+      "konum": [
+        -380,
+        0,
+        0
+      ],
+      "ayir": [
+        70,
+        0,
+        0
+      ]
+    },
+    {
+      "ad": "ok-horoz",
+      "etiket": "Horoz tüyü",
+      "uret": "ok",
+      "parca": "horoz",
+      "donus": [
+        [
+          "y",
+          90
+        ]
+      ],
+      "konum": [
+        -380,
+        0,
+        0
+      ],
+      "ayir": [
+        70,
+        0,
+        -30
+      ]
+    },
+    {
+      "ad": "ok-gez",
+      "etiket": "Gez",
+      "uret": "ok",
+      "parca": "gez",
+      "donus": [
+        [
+          "y",
+          90
+        ]
+      ],
+      "konum": [
+        -380,
+        0,
+        0
+      ],
+      "ayir": [
+        130,
+        0,
+        0
+      ]
+    }
+  ]
+}

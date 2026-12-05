@@ -147,7 +147,10 @@
 
     const center = [(mn[0]+mx[0])/2, (mn[1]+mx[1])/2, (mn[2]+mx[2])/2];
     const radius = Math.hypot(mx[0]-mn[0], mx[1]-mn[1], mx[2]-mn[2]) / 2;
-    const fit = radius / Math.tan(.3) * 1.12;
+    // Kamera mesafesi: modelin dikey ve yatay yarı boyu ile tuvalin en-boy oranına göre (uzun ok da dik çanta da kadraja sığar)
+    const hy = (mx[1] - mn[1]) / 2, hxz = Math.hypot(mx[0] - mn[0], mx[2] - mn[2]) / 2;
+    const fitFor = (asp) => Math.max(hy / Math.tan(.3), hxz / (Math.tan(.3) * asp)) * 1.12 + Math.min(hy, hxz) * .4;
+    let fit = fitFor(canvas.clientWidth / Math.max(1, canvas.clientHeight) || 1.4), userZoom = false;
     const cam = { theta: -.9, phi: .22, dist: fit, tTheta: -.9, tPhi: .22, tDist: fit };
     const startCam = { ...cam };
     let explode = 0, explodeTarget = 0, explodeFrom = 0, explodeStart = 0;
@@ -243,6 +246,8 @@
       const r = canvas.getBoundingClientRect(), d = Math.min(window.devicePixelRatio || 1, 2);
       const w = Math.max(1, Math.round(r.width * d)), h = Math.max(1, Math.round(r.height * d));
       if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+      fit = fitFor(w / h);
+      if (!userZoom) cam.tDist = fit;
       request();
     }
     new ResizeObserver(resize).observe(canvas); resize();
@@ -265,7 +270,7 @@
       const prev = pointers.get(e.pointerId); pointers.set(e.pointerId, [e.clientX, e.clientY]);
       if (pointers.size === 2) {
         const [a, b] = [...pointers.values()], d = Math.hypot(a[0]-b[0], a[1]-b[1]);
-        if (pinch) cam.tDist = Math.min(radius * 9, Math.max(radius * .8, cam.tDist * pinch / d)); pinch = d;
+        userZoom = true; if (pinch) cam.tDist =Math.min(radius * 9, Math.max(radius * .8, cam.tDist * pinch / d)); pinch = d;
       } else {
         cam.tTheta -= (e.clientX - prev[0]) * .008;
         cam.tPhi = Math.min(1.35, Math.max(-.25, cam.tPhi + (e.clientY - prev[1]) * .006));
@@ -284,7 +289,7 @@
     canvas.addEventListener("pointerup", up); canvas.addEventListener("pointercancel", up);
     canvas.addEventListener("pointerleave", () => { if (hovered) { hovered = null; onHover && onHover(null); request(); } });
     canvas.addEventListener("wheel", (e) => {
-      e.preventDefault(); cam.tDist = Math.min(radius * 9, Math.max(radius * .8, cam.tDist * Math.exp(e.deltaY * .0012))); request();
+      e.preventDefault(); userZoom = true; cam.tDist =Math.min(radius * 9, Math.max(radius * .8, cam.tDist * Math.exp(e.deltaY * .0012))); request();
     }, { passive: false });
     canvas.addEventListener("keydown", (e) => {
       const m = { ArrowLeft: () => cam.tTheta += .2, ArrowRight: () => cam.tTheta -= .2, ArrowUp: () => cam.tPhi = Math.min(1.35, cam.tPhi + .15),
@@ -306,7 +311,8 @@
       choose(secim, secenek) { parts.forEach((p) => { if (p.secim === secim) p.visible = p.secenek === secenek; }); request(); },
       group(ad, on) { const gd = grupDurum[ad]; if (!gd) return; gd.from = gd.v; gd.to = on ? 1 : 0; gd.start = performance.now(); if (on) cam.tDist = Math.max(cam.tDist, fit * 1.15); request(); },
       explode(on) { explodeFrom = explode; explodeTarget = on ? 1 : 0; explodeStart = performance.now(); cam.tDist = on ? Math.max(cam.tDist, fit * 1.45) : fit; request(); },
-      reset() { Object.assign(cam, { tTheta: startCam.theta, tPhi: startCam.phi, tDist: startCam.dist }); request(); },
+      view(theta, phi) { if (Number.isFinite(theta)) { cam.theta = cam.tTheta = startCam.theta = theta; } if (Number.isFinite(phi)) { cam.phi = cam.tPhi = startCam.phi = phi; } request(); },
+      reset() { userZoom = false; Object.assign(cam, { tTheta: startCam.theta, tPhi: startCam.phi, tDist: fit }); request(); },
     };
     return api;
   }
@@ -327,6 +333,7 @@
       const secim = {}; let aktif = null;
       const v = Viewer(canvas, glb, (ad) => sec(ad), null);
       const parts = v.parts();
+      if (root.dataset.aci) v.view(parseFloat(root.dataset.aci), root.dataset.egim ? parseFloat(root.dataset.egim) : undefined);
 
       function varsayilan() { parts.forEach((p) => { secim[p.ad] = renk((pal.parcalar[p.ad] || {}).varsayilan).ad; v.setColor(p.ad, renk(secim[p.ad]).hex); }); }
       function listeCiz() {
@@ -368,6 +375,7 @@
 
       // seçimler (ör. motif) ve gruplar (ör. oku çıkar)
       const secimEl = root.querySelector("[data-secimler]"), secili = {};
+      const blok = root.querySelector("[data-secim-blok]"); if (blok) blok.hidden = !Object.keys(v.meta.secimler).length;
       Object.entries(v.meta.secimler).forEach(([ad, sec]) => {
         secili[ad] = sec.varsayilan; v.choose(ad, sec.varsayilan);
         if (!secimEl) return;

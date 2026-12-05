@@ -1,18 +1,29 @@
-@page "/3d/ok-cantasi"
+@page "/3d/{Urun}"
 
-<PageTitle>Ok çantası 3D | Renklerini seç</PageTitle>
+@if (u is null)
+{
+    <PageTitle>Bulunamadı</PageTitle>
+    <div class="inner"><h1 class="h-page">Bu 3D ürün bulunamadı</h1><p><a class="link" href="/">Ana sayfaya dön</a></p></div>
+    return;
+}
+
+<PageTitle>@u.Ad 3D | Renklerini seç</PageTitle>
 <HeadContent><meta name="robots" content="noindex" /></HeadContent>
 
 <div class="inner">
-    <nav class="crumbs" aria-label="Konum"><ol><li><a href="/">Ana sayfa</a></li><li aria-current="page">Ok çantası 3D</li></ol></nav>
+    <nav class="crumbs" aria-label="Konum"><ol><li><a href="/">Ana sayfa</a></li><li><a href="/kategori/@u.Kategori">@u.KategoriAdi</a></li><li aria-current="page">@u.Ad 3D</li></ol></nav>
     <div class="plp-head">
-        <h1 class="h-page"><span class="bm" data-ciz="tirkes" data-boyut="44"></span>Ok çantası</h1>
-        <p class="muted" style="max-width:62ch;font-family:var(--font-serif);font-size:1.1rem">Yedi parçadan geçmeli ok çantası, üzerinde kilim motifli madalyon, içinde parçalı bir ok. Modeli çevir, motifi seç, bir parçaya dokunup rengini değiştir; oku çantadan çıkarıp parçalarına ayır. Önizleme aşamasında: renkler örnek, sepete ekleme henüz bağlı değil.</p>
+        <h1 class="h-page"><span class="bm" data-ciz="@u.Motif" data-boyut="44"></span>@u.Ad</h1>
+        <p class="muted" style="max-width:62ch;font-family:var(--font-serif);font-size:1.1rem">@u.Aciklama Önizleme aşamasında: renkler örnek, sepete ekleme henüz bağlı değil.</p>
+        @if (u.Ilgili is { } i)
+        {
+            <p style="margin-top:10px"><a class="link" href="/3d/@i.Slug">@i.Metin</a></p>
+        }
     </div>
 
-    <section class="studio" data-model3d data-glb="/3d/ok-cantasi.glb" data-renkler="/3d/renkler.json" aria-label="Ok çantası 3D görünümü">
+    <section class="studio" data-model3d data-glb="/3d/@(u.Slug).glb" data-renkler="/3d/renkler.json" data-aci="@u.Aci.ToString(System.Globalization.CultureInfo.InvariantCulture)" data-egim="@u.Egim.ToString(System.Globalization.CultureInfo.InvariantCulture)" aria-label="@u.Ad 3D görünümü">
         <div class="studio-sahne">
-            <canvas tabindex="0" aria-label="Ok çantasının döndürülebilir 3D modeli. Ok tuşlarıyla çevir, artı ve eksiyle yakınlaştır."></canvas>
+            <canvas tabindex="0" aria-label="@u.Ad döndürülebilir 3D modeli. Ok tuşlarıyla çevir, artı ve eksiyle yakınlaştır."></canvas>
             <p class="studio-durum" data-durum>3D model yükleniyor…</p>
             <p class="studio-ipucu">Sürükle: çevir · Tekerlek ya da iki parmak: yakınlaştır · Tıkla: parça seç</p>
             <div class="studio-araclar">
@@ -21,8 +32,10 @@
             </div>
         </div>
         <aside class="studio-panel">
-            <h2 class="studio-baslik">Motif</h2>
-            <div class="motif-secim" data-secimler></div>
+            <div data-secim-blok hidden>
+                <h2 class="studio-baslik">Motif</h2>
+                <div class="motif-secim" data-secimler></div>
+            </div>
             <h2 class="studio-baslik">Parçalar</h2>
             <div class="parca-listesi" data-parcalar></div>
             <h2 class="studio-baslik">Renk</h2>
@@ -31,3 +44,25 @@
         </aside>
     </section>
 </div>
+
+@code {
+    [Parameter] public string Urun { get; set; } = "";
+
+    private sealed record Baglanti(string Slug, string Metin);
+    private sealed record Urun3d(string Slug, string Ad, string Motif, string Kategori, string KategoriAdi, string Aciklama, Baglanti? Ilgili, double Aci = -0.9, double Egim = 0.22);
+
+    // 3D önizlemesi olan ürünler (ADR-0014). Kataloğa gerçek ürün olarak girince bu liste ürün kaydından gelecek.
+    private static readonly Dictionary<string, Urun3d> Urunler = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["ok-cantasi"] = new("ok-cantasi", "Ok çantası", "tirkes", "tasima", "Tirkeş ve kılıf",
+            "Yedi parçadan geçmeli ok çantası, üzerinde kilim motifli madalyon, içinde örnek bir ok. Modeli çevir, motifi seç, bir parçaya dokunup rengini değiştir; oku çantadan çıkarıp parçalarına ayır.",
+            new("ok", "Oku ayrı ürün olarak incele"), -0.9, 0.22),
+        ["ok"] = new("ok", "Ok", "temren", "oklar", "Oklar ve temrenler",
+            "Beş parçalı ok: temren motifinden bıçaklı uç, gövde, iki tüy, ayrı renkte horoz tüyü ve gez. Her parçanın rengini seç, parçalarına ayırıp incele.",
+            new("ok-cantasi", "Ok çantasıyla birlikte gör"), -0.15, 0.35),
+    };
+
+    private Urun3d? u;
+
+    protected override void OnParametersSet() => u = Urunler.GetValueOrDefault(Urun);
+}

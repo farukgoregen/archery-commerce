@@ -22,6 +22,10 @@ else
             <h1 class="h-page"><span class="bm" data-ciz="@Motifs.HeadingFor(cat.Slug)" data-boyut="44"></span>@cat.Name</h1>
             @if (!string.IsNullOrWhiteSpace(cat.Description)) { <p class="muted">@cat.Description</p> }
         </div>
+        @if (cat.Slug == "tasima")
+        {
+            <a class="studio-davet" href="/3d/ok-cantasi"><span class="sd-simge" data-ciz="tirkes" data-boyut="40"></span><span><b>Ok çantası 3D önizleme</b><small>Yedi parçalı geçmeli ok çantasını çevir, parçalarının rengini kendin seç.</small></span><span class="sd-ok">3D'de incele</span></a>
+        }
         <div class="plp">
             <form id="filters" class="filters" method="get" action="/kategori/@cat.Slug" data-autosubmit aria-label="Filtreler">
                 @if (!string.IsNullOrEmpty(Sort)) { <input type="hidden" name="sirala" value="@Sort" /> }

@@ -752,3 +752,10 @@ table.spec th::before { content: ""; position: absolute; left: 10px; top: 50%; w
   .studio-sahne { min-height: 460px; }
   .studio-ipucu { display: none; }
 }
+.studio-davet { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 18px; margin: 0 0 28px; padding: 16px 22px; border: 1px solid var(--stone); background: #F6F2EA; box-shadow: inset 0 0 0 5px #F6F2EA, inset 0 0 0 6px rgba(205,191,168,.55); text-decoration: none; color: var(--obsidian); transition: border-color .18s var(--ease); }
+.studio-davet:hover { border-color: var(--tunc); }
+.studio-davet b { display: block; font-family: var(--font-serif); font-size: 1.15rem; }
+.studio-davet small { display: block; color: var(--graphite); font-size: .9rem; margin-top: 2px; }
+.studio-davet .sd-simge { width: 40px; height: 40px; display: block; }
+.studio-davet .sd-ok { font-weight: 700; color: var(--kizil); white-space: nowrap; }
+@media (max-width: 640px) { .studio-davet { grid-template-columns: auto 1fr; } .studio-davet .sd-ok { grid-column: 2; } }

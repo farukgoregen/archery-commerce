@@ -775,3 +775,6 @@ table.spec th::before { content: ""; position: absolute; left: 10px; top: 50%; w
 .secenek.yazili { grid-template-columns: 1fr; }
 .secim-alani .motif-secim { margin-bottom: 16px; }
 .secim-alani { margin-bottom: 10px; }
+.motif-soz { font-family: var(--font-serif); font-style: italic; color: var(--tunc); }
+.sozluk .motif-soz { margin: 6px 0 8px; font-size: 1rem; }
+.soz-not { font-style: normal; font-family: var(--font-body); font-size: .7rem; color: var(--graphite); letter-spacing: .02em; margin-left: 4px; }

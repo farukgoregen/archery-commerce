@@ -24,7 +24,7 @@ else
         <nav class="crumbs" aria-label="Konum"><ol><li><a href="/">Ana sayfa</a></li><li><a href="/kategori/@p.Category!.Slug">@p.Category.Name</a></li><li aria-current="page">@p.Name</li></ol></nav>
         <div class="pdp">
             <div>
-                @{ var motif = Motifs.ForKind(p.ArtKind); var (motifName, motifMeaning) = Motifs.Describe(motif); }
+                @{ var motif = Motifs.ForKind(p.ArtKind); var (motifName, motifSoz, motifAtasozu) = Motifs.Describe(motif); }
                 @* Ürün görseli mihrabiye nişin içinde; köşebentlerde ürünün çarşı simgesi (K-19) *@
                 <div class="mihrap">
                     <svg class="frame" viewBox="0 0 400 500" preserveAspectRatio="none" aria-hidden="true" focusable="false">
@@ -39,7 +39,7 @@ else
                     <div class="art"><ProductArt Kind="@p.ArtKind" Color="@p.ArtColor" ImageUrl="@p.ImageUrl" Alt="@p.Name" Eager="true" /></div>
                     @if (p.ImageUrl is null) { <span class="note">Ürün fotoğrafları yakında</span> }
                 </div>
-                <p class="urun-motif"><span data-ciz="@motif" data-boyut="44"></span><span>Bu çarşının simgesi <b>@motifName</b>: @Motifs.MessageFor(p.ArtKind) anlatır. Dokumacıların dilinde @motifMeaning. <a class="link" href="/motifler">Motif sözlüğü</a></span></p>
+                <p class="urun-motif"><span data-ciz="@motif" data-boyut="44"></span><span>Bu çarşının simgesi <b>@motifName</b>: @Motifs.MessageFor(p.ArtKind) anlatır. <i class="motif-soz">“@motifSoz”</i>@if (motifAtasozu) {<small class="soz-not"> atasözü</small>}&#32;<a class="link" href="/motifler">Motif sözlüğü</a></span></p>
             </div>
             <div class="buy">
                 <div>

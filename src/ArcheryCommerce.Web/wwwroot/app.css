@@ -781,3 +781,26 @@ table.spec th::before { content: ""; position: absolute; left: 10px; top: 50%; w
 /* mitoloji sembolleri: daha dolgun çizgi (kalın iplik) */
 .motif.kalin .m-cizgi { stroke-width: 1.9; }
 .motif.kalin .m-alt { stroke-width: 4.6; }
+/* teknik denemeleri: aynı çizim motoru, farklı malzeme */
+.stil-altin .m-dolgu { fill: #C9A45C; } .stil-altin .m-dokuma { display: none; }
+.stil-altin .m-alt { stroke: #3A2416; stroke-width: 2.6; } .stil-altin .m-cizgi:not(.m-alt) { stroke: #F3DDA2; stroke-width: .9; }
+.stil-altin .m-goz { fill: #A3271B; }
+.stil-tas .m-dolgu { fill: #D9CDB6; } .stil-tas .m-dokuma { display: none; }
+.stil-tas .m-alt { stroke: #6E5E4C; stroke-width: 3; } .stil-tas .m-cizgi:not(.m-alt) { stroke: #FBF6EC; stroke-width: 1; }
+.stil-tas .m-goz { fill: #6E5E4C; }
+.stil-kaya .m-dolgu { fill: #8E4A2A; } .stil-kaya .m-dokuma { display: none; }
+.stil-kaya .m-alt { stroke: #5A2F1A; stroke-width: 3.6; } .stil-kaya .m-cizgi:not(.m-alt) { stroke: #A65A33; stroke-width: 2; }
+.stil-kaya .m-goz { fill: #3A2416; }
+.stil-tezhip .m-dolgu { fill: #C9A45C; } .stil-tezhip .m-dokuma { display: none; }
+.stil-tezhip .m-alt { stroke: #0F1B2B; stroke-width: 2.4; } .stil-tezhip .m-cizgi:not(.m-alt) { stroke: #EBD08E; stroke-width: .8; }
+.stil-tezhip .m-goz { fill: #F3DDA2; }
+.teknik-izgara { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; margin-bottom: 32px; }
+.teknik-kart { padding: 18px 16px 16px; border: 1px solid var(--stone); text-align: center; box-shadow: inset 0 0 0 5px rgba(255,255,255,.06); }
+.teknik-kart .cizim { width: 150px; height: 150px; margin: 0 auto 10px; display: grid; place-items: center; }
+.teknik-kart h3 { font: 700 1.1rem var(--font-serif); margin: 0 0 4px; }
+.teknik-kart p { font-size: .85rem; margin: 0; opacity: .85; }
+.teknik-kilim { background: #F6F2EA; color: var(--obsidian); }
+.teknik-altin { background: #1A1410; color: #EADFC9; }
+.teknik-tas { background: #BFB19A; color: #2C231C; }
+.teknik-kaya { background: #9C8466; color: #1A1410; }
+.teknik-tezhip { background: #1F3550; color: #EADFC9; }

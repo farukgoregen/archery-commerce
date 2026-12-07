@@ -10,6 +10,17 @@
         <p class="muted" style="max-width:64ch;font-family:var(--font-serif);font-size:1.1rem">Kilim motiflerinin yerine önerilen semboller, aynı çizim diliyle. Henüz sitenin geri kalanında kullanılmıyor; seçim yapılınca çarşılara ve kartlara geçecek. Kanıt: A arkeolojik ya da eski yazılı kaynak, B akademik yorum. Araştırma: docs/research/mitoloji-motifleri.md.</p>
     </div>
 
+    <h2 class="h-sec" style="margin:8px 0 14px;font-size:1.5rem">Teknik denemeleri</h2>
+    <p class="muted" style="max-width:64ch;margin:-4px 0 16px">Aynı sembol, farklı çizim tekniği ve malzemeyle. Beğenilen teknik bütün sete uygulanabilir.</p>
+    <div class="teknik-izgara">
+        <article class="teknik-kart teknik-kilim"><div class="cizim" data-ciz="aslan" data-boyut="140"></div><h3>Kilim</h3><p>Geometrik, çift iplik (şu anki stil)</p></article>
+        <article class="teknik-kart teknik-altin"><div class="cizim" data-ciz="aslan_saka" data-boyut="140" data-gecikme="90"></div><h3>Saka altın plaka</h3><p>Eğrisel hayvan üslubu, sarmallar, altın</p></article>
+        <article class="teknik-kart teknik-tas"><div class="cizim" data-ciz="aslan_tas" data-boyut="140" data-gecikme="180"></div><h3>Selçuklu taş kabartma</h3><p>Taşa oyulmuş gibi, ışık ve gölge</p></article>
+        <article class="teknik-kart teknik-kaya"><div class="cizim" data-ciz="aslan_kaya" data-boyut="140" data-gecikme="270"></div><h3>Kaya resmi</h3><p>Kayaya vurularak işlenmiş yalın siluet</p></article>
+        <article class="teknik-kart teknik-tezhip"><div class="cizim" data-ciz="aslan_tezhip" data-boyut="140" data-gecikme="360"></div><h3>Tezhip</h3><p>Altın varak, ince lacivert kalem</p></article>
+        <article class="teknik-kart teknik-altin"><div class="cizim" data-ciz="geyik_saka" data-boyut="140" data-gecikme="450"></div><h3>Geyik, Saka altın</h3><p>Aynı tekniğin bir hayvanda daha</p></article>
+    </div>
+
     @foreach (var grup in Semboller.GroupBy(s => s.Grup))
     {
         <h2 class="h-sec" style="margin:28px 0 14px;font-size:1.5rem">@grup.Key</h2>

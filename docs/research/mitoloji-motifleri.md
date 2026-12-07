@@ -63,3 +63,22 @@ Siyasi çağrışım (K-20): **düşük** / **orta** (kullanıcı kararı) / **y
 | Atlı okçuluk (ileride) | Tulpar | Kanatlı at |
 | Logo ve ana sayfa | Kartal / Öksökö | Gök kapısının bekçisi, keskin göz |
 | Kart ve bölüm çerçeveleri | Rumi | Kilim kenarının yerine Selçuklu kıvrımı |
+
+## Ek semboller (2026-12-07, ikinci tur)
+
+Kullanıcı "çok az" dediği için eklendi. Kanıt düzeyi genel literatüre göre; bu turda ayrı kaynak taraması yapılmadı, uygulamadan önce her biri için kaynak eklenmeli.
+
+| Sembol | Anlamı | Kanıt (tahmini) | Öneri |
+|---|---|---|---|
+| Atlı okçu | Kaya resimlerinde dörtnala geri dönüp atan okçu | A (Altay/Moğolistan kaya resimleri) | Ana sayfa, atlı okçuluk |
+| Teke (dağ keçisi) | Kaya resimlerinin en sık figürü; sarp yolu seçen hayvan | A | Yay seçim sihirbazı |
+| Doğan | Av kuşu, avcının yoldaşı | B | Zihgir ve aksesuar |
+| Pars | Saka hayvan üslubunun avcı kedisi | A | Giyim |
+| Kartal (tek başlı) | Uygurlarda hakanın simgesi | A–B | Yaylar |
+| Koç | Koçbaşı mezar taşları (Akkoyunlu–Karakoyunlu) | A | Kart kenarları |
+| Kün (güneş kursu) | Aydınlık ve dirlik | B | Bölüm başlıkları |
+| Kam davulu | Üç dünyanın tek çemberde çizildiği şaman davulu | A (etnografik davullar) | Rehberler |
+| Od (ateş) | Arınma; Bizans elçisinin ateşten geçirilmesi (Menandros) | A–B | Ustanın tezgâhı |
+| Balbal | Taş insan; kahramanın hatırası | A | Güven satırı |
+
+Çizimler: `wwwroot/js/motifler.js` (mitoloji bölümü, `kalin` iplik), önizleme `/motifler/mitoloji`, toplu görsel `docs/design/mitoloji-sembolleri-taslak.jpg`.

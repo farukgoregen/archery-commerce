@@ -804,3 +804,12 @@ table.spec th::before { content: ""; position: absolute; left: 10px; top: 50%; w
 .teknik-tas { background: #BFB19A; color: #2C231C; }
 .teknik-kaya { background: #9C8466; color: #1A1410; }
 .teknik-tezhip { background: #1F3550; color: #EADFC9; }
+/* yay lakesi: koyu kırmızı lake üstüne ince altın kalem; sadak sırması: kadife üstüne kabarık altın iplik, gümüş pul */
+.stil-lake .m-dolgu { fill: #7A1F17; } .stil-lake .m-dokuma { display: none; }
+.stil-lake .m-alt { stroke: #2E0A07; stroke-width: 1.8; } .stil-lake .m-cizgi:not(.m-alt) { stroke: #E0BE72; stroke-width: 1.05; }
+.stil-lake .m-goz { fill: #E0BE72; }
+.stil-sirma .m-dolgu { fill: #2C4D3E; } .stil-sirma .m-dokuma { display: none; }
+.stil-sirma .m-alt { stroke: #8C6A2C; stroke-width: 2.8; } .stil-sirma .m-cizgi:not(.m-alt) { stroke: #F4DC97; stroke-width: 1.2; }
+.stil-sirma .m-goz { fill: #E8E4DA; }
+.teknik-lake { background: #5A1410; color: #F1E4C6; }
+.teknik-sirma { background: #1E3A2E; color: #F1E4C6; }

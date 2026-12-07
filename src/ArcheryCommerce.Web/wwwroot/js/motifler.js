@@ -203,6 +203,103 @@
       { t: "line", my: 1, p: [[24,17],[24,8]] }, { t: "line", mx: 1, p: [[31,24],[40,24]] },
       { t: "poly", my: 1, p: [[24,3],[20.5,9],[27.5,9]] }, { t: "poly", mx: 1, p: [[45,24],[39,20.5],[39,27.5]] },
       { t: "dot", mx: 1, my: 1, d: [36,12,1.6] }, { t: "dot", d: [24,24,2] } ] },
+    // Mitoloji sembolleri (öneri; docs/research/mitoloji-motifleri.md). Aynı ızgara ve çift iplik dili.
+    hakanyay: { ad: "Yay", kisa: "hâkimiyet ve gök kubbe", anlam: "Eski Türklerde hükümdarlığın ve göğün işareti", parts: [
+      { t: "half", p: [[24,9],[33,12],[40,18],[43,26],[47,24],[44,31],[38,22],[32,16],[24,14]] },
+      { t: "line", p: [[6,30],[42,30]] },
+      { t: "dot", d: [24,11.5,2.2] }, { t: "dot", mx: 1, d: [16,23,1.4] }, { t: "dot", d: [24,22,1.6] } ] },
+    elciok: { ad: "Ok", kisa: "söz ve haber", anlam: "Elçinin taşıdığı ok: sözün ve bağlılığın işareti", parts: [
+      { t: "line", p: [[24,10],[24,44]] },
+      { t: "half", p: [[24,2],[31,11],[24,9]] },
+      { t: "poly", p: [[19,19],[29,19],[29,26],[19,26]] },
+      { t: "line", mx: 1, p: [[24,34],[31,41]] }, { t: "line", mx: 1, p: [[24,38],[31,45]] },
+      { t: "dot", d: [24,22.5,1.6] } ] },
+    okyay: { ad: "Ok ve yay", kisa: "hâkimiyet işareti", anlam: "Selçuklu fetihnamelerinin başındaki ok ve yay", parts: [
+      { t: "line", mx: 1, p: [[24,16],[33,18],[40,23],[43,30],[46,28]] },
+      { t: "line", mx: 1, p: [[43,30],[24,40]] },
+      { t: "line", p: [[24,8],[24,42]] },
+      { t: "half", p: [[24,2],[29,9],[24,8]] },
+      { t: "line", mx: 1, p: [[24,36],[28,41]] },
+      { t: "dot", d: [24,16,2] } ] },
+    altinyay: { ad: "Altın yay ve üç ok", kisa: "ok gibi olun", anlam: "Oğuz Kağan destanı: yay hükümdarlık, oklar elçilik", parts: [
+      { t: "half", p: [[24,4],[33,7],[40,12],[43,18],[46,16],[43,22],[38,15],[32,10],[24,8]] },
+      { t: "line", p: [[24,22],[24,46]] }, { t: "line", mx: 1, p: [[16,46],[20,24]] },
+      { t: "half", p: [[24,16],[27,23],[24,21]] },
+      { t: "poly", mx: 1, p: [[20,19],[23,25],[18,24]] },
+      { t: "dot", d: [24,6,1.6] } ] },
+    demirkazik: { ad: "Demirkazık", kisa: "göğün direği", anlam: "Kutup Yıldızı: göğün etrafında döndüğü demir kazık", parts: [
+      { t: "half", p: [[24,2.6],[26.7,5.3],[30.8,5.3],[30.8,9.3],[33.5,12],[30.8,14.7],[30.8,18.8],[26.7,18.8],[24,21.5]] },
+      { t: "line", p: [[24,22],[24,46]] }, { t: "line", mx: 1, p: [[24,46],[34,46]] },
+      { t: "line", mx: 1, p: [[24,26],[32,28],[38,34],[40,40]] },
+      { t: "dot", mx: 1, d: [37,31,1.8] }, { t: "dot", d: [24,12,2] } ] },
+    ulukayin: { ad: "Ulu Kayın", kisa: "yerden göğe eksen", anlam: "Yeri göğe bağlayan ağaç; tepesinde kartal bekler", parts: [
+      { t: "line", p: [[24,10],[24,40]] },
+      { t: "line", mx: 1, p: [[24,30],[34,24]] }, { t: "line", mx: 1, p: [[24,21],[32,15]] },
+      { t: "line", mx: 1, p: [[24,40],[32,46]] }, { t: "line", p: [[24,40],[24,46]] },
+      { t: "half", p: [[24,3],[30,6],[37,4],[32,9],[24,10]] },
+      { t: "dot", mx: 1, d: [35,23,1.6] }, { t: "dot", mx: 1, d: [33,14,1.6] } ] },
+    tug: { ad: "Tuğ", kisa: "uğur ve kut", anlam: "At kuyruklu sancak: uğurun ve kutun işareti", parts: [
+      { t: "line", p: [[24,10],[24,46]] },
+      { t: "half", p: [[24,2],[28,6.5],[24,10]] },
+      { t: "line", mx: 1, p: [[24,12],[33,12]] },
+      { t: "line", mx: 1, p: [[32,12],[34,18],[33,30]] }, { t: "line", mx: 1, p: [[28,12],[29,18],[28,32]] },
+      { t: "dot", mx: 1, d: [33,32,1.4] }, { t: "dot", mx: 1, d: [28,34,1.4] } ] },
+    geyik: { ad: "Geyik", kisa: "uzun ömür ve av", anlam: "Saka kurganlarının baş figürü; yurdun sınırlarını gözeten hayvan", parts: [
+      { t: "poly", p: [[11,24],[33,24],[33,32],[11,32]] },
+      { t: "poly", p: [[29,24],[34,14],[41,14],[41,18],[37,18],[34,24]] },
+      { t: "line", p: [[13,32],[13,42]] }, { t: "line", p: [[18,32],[18,42]] }, { t: "line", p: [[27,32],[27,42]] }, { t: "line", p: [[32,32],[32,42]] },
+      { t: "line", p: [[35,14],[32,7],[27,4]] }, { t: "line", p: [[33,10],[29,10]] },
+      { t: "line", p: [[38,14],[40,7],[45,3]] }, { t: "line", p: [[40,9],[45,9]] },
+      { t: "line", p: [[11,25],[8,21]] },
+      { t: "dot", d: [22,28,2] } ] },
+    oksoko: { ad: "Öksökö", kisa: "gök kapısının bekçisi", anlam: "Çift başlı kartal: göksel kudret, keskin göz ve koruma", parts: [
+      { t: "half", p: [[24,14],[28,14],[30,20],[40,16],[46,20],[40,23],[34,27],[30,30],[33,40],[28,37],[24,44]] },
+      { t: "line", mx: 1, p: [[27,14],[29,8],[34,6]] },
+      { t: "poly", mx: 1, p: [[34,5],[38,7],[34,9]] },
+      { t: "dot", mx: 1, d: [31,8,1.1] }, { t: "dot", d: [24,26,2.2] } ] },
+    tulpar: { ad: "Tulpar", kisa: "kahramanlık ve hız", anlam: "Kanatlı at: kahramanın yoldaşı, özgürlüğün ve hızın simgesi", parts: [
+      { t: "poly", p: [[13,26],[32,26],[34,32],[13,32]] },
+      { t: "poly", p: [[29,26],[34,16],[40,13],[43,17],[37,19],[35,26]] },
+      { t: "poly", p: [[17,26],[13,12],[19,16],[21,7],[25,16],[30,10],[28,26]] },
+      { t: "line", p: [[15,32],[11,42]] }, { t: "line", p: [[20,32],[20,42]] }, { t: "line", p: [[28,32],[28,42]] }, { t: "line", p: [[32,32],[36,41]] },
+      { t: "line", p: [[13,27],[8,32],[7,39]] },
+      { t: "dot", d: [38,16,1.1] } ] },
+    evren: { ad: "Evren", kisa: "göksel güç", anlam: "Selçuklu çift ejderi: gök düzeninin koruyucusu, karanlıkla savaşan güç", parts: [
+      { t: "line", mx: 1, p: [[24,40],[30,36],[36,38],[40,32],[36,26],[30,28],[28,22],[32,16],[38,14]] },
+      { t: "poly", mx: 1, p: [[37,13],[45,9],[43,15]] },
+      { t: "line", mx: 1, p: [[38,15],[44,19]] },
+      { t: "dot", d: [24,10,2.6] }, { t: "dot", d: [24,40,1.8] } ] },
+    grifon: { ad: "Grifon", kisa: "gök ve yerin gücü", anlam: "Kartal başlı aslan: göğün ve yerin hâkimi bir arada", parts: [
+      { t: "poly", p: [[13,26],[33,26],[33,34],[13,34]] },
+      { t: "poly", p: [[29,26],[33,16],[38,13],[44,16],[38,19],[35,26]] },
+      { t: "poly", p: [[19,26],[17,11],[23,17],[25,9],[29,19],[28,26]] },
+      { t: "line", p: [[15,34],[15,43]] }, { t: "line", p: [[20,34],[20,43]] }, { t: "line", p: [[28,34],[28,43]] }, { t: "line", p: [[32,34],[32,43]] },
+      { t: "line", p: [[44,16],[43,21]] }, { t: "line", p: [[34,15],[33,9]] },
+      { t: "line", p: [[13,28],[8,24],[6,17]] },
+      { t: "dot", d: [6,15,1.6] }, { t: "dot", d: [38,16,1.1] } ] },
+    aslan: { ad: "Aslan", kisa: "güç ve koruma", anlam: "Selçuklu sanatında gücün ve korumanın figürü", parts: [
+      { t: "poly", p: [[9,27],[29,27],[29,35],[9,35]] },
+      { t: "poly", p: [[43.5,20],[39.8,22.8],[39.3,27.4],[35,25.5],[30.8,27.4],[30.2,22.8],[26.5,20],[30.2,17.3],[30.8,12.6],[35,14.5],[39.3,12.6],[39.8,17.3]] },
+      { t: "line", p: [[35,16.5],[38.5,20],[35,23.5],[31.5,20],[35,16.5]] },
+      { t: "line", p: [[11,35],[11,43]] }, { t: "line", p: [[16,35],[16,43]] }, { t: "line", p: [[24,35],[24,43]] }, { t: "line", p: [[28,35],[28,43]] },
+      { t: "line", p: [[9,28],[5,23],[7,17]] },
+      { t: "dot", d: [7,15.5,1.6] }, { t: "dot", d: [35,20,1.2] } ] },
+    tugrul: { ad: "Tuğrul", kisa: "ölümsüzlük", anlam: "Zümrüdüanka: zor anda yardıma gelen, küllerinden doğan kuş", parts: [
+      { t: "half", p: [[24,10],[27,12],[28,18],[44,10],[40,20],[30,24],[29,30],[24,32]] },
+      { t: "half", p: [[24,4],[27,7],[24,10]] },
+      { t: "line", mx: 1, p: [[24,4],[28,1]] },
+      { t: "line", mx: 1, p: [[26,32],[32,44]] }, { t: "line", p: [[24,32],[24,45]] },
+      { t: "dot", mx: 1, d: [33,45,1.6] }, { t: "dot", d: [24,46,1.6] } ] },
+    rumi: { ad: "Rumi", kisa: "Selçuklu kıvrımı", anlam: "Hayvan biçimlerinin üsluplaşmasından doğan Selçuklu süsü", parts: [
+      { t: "half", p: [[24,6],[30,10],[34,18],[40,16],[44,22],[40,30],[32,32],[28,40],[24,44]] },
+      { t: "line", mx: 1, p: [[24,14],[28,20],[32,26],[38,24]] },
+      { t: "dot", d: [24,26,2] }, { t: "dot", mx: 1, d: [40,22,1.4] } ] },
+    cintemani: { ad: "Çintemani", kisa: "güç ve koruma", anlam: "Üç benek ve iki dalga: pars postu gibi gücün işareti", parts: [
+      { t: "poly", p: [[22,5],[26,5],[29,8],[29,12],[26,15],[22,15],[19,12],[19,8]] },
+      { t: "poly", mx: 1, p: [[30,17],[34,17],[37,20],[37,24],[34,27],[30,27],[27,24],[27,20]] },
+      { t: "line", p: [[6,36],[12,32],[18,36],[24,32],[30,36],[36,32],[42,36]] },
+      { t: "line", p: [[6,42],[12,38],[18,42],[24,38],[30,42],[36,38],[42,42]] },
+      { t: "dot", d: [24,10,1.6] }, { t: "dot", mx: 1, d: [32,22,1.6] } ] },
   };
 
   const mirX = (pts) => pts.map(([x, y]) => [2 * C - x, y]);

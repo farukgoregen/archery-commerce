@@ -1,0 +1,54 @@
+@page "/motifler/mitoloji"
+
+<PageTitle>Mitoloji sembolleri | Önizleme</PageTitle>
+<HeadContent><meta name="robots" content="noindex" /></HeadContent>
+
+<div class="inner">
+    <nav class="crumbs" aria-label="Konum"><ol><li><a href="/">Ana sayfa</a></li><li><a href="/motifler">Motif sözlüğü</a></li><li aria-current="page">Mitoloji sembolleri</li></ol></nav>
+    <div class="plp-head">
+        <h1 class="h-page"><span class="bm" data-ciz="oksoko" data-boyut="44"></span>Mitoloji sembolleri</h1>
+        <p class="muted" style="max-width:64ch;font-family:var(--font-serif);font-size:1.1rem">Kilim motiflerinin yerine önerilen semboller, aynı çizim diliyle. Henüz sitenin geri kalanında kullanılmıyor; seçim yapılınca çarşılara ve kartlara geçecek. Kanıt: A arkeolojik ya da eski yazılı kaynak, B akademik yorum. Araştırma: docs/research/mitoloji-motifleri.md.</p>
+    </div>
+
+    @foreach (var grup in Semboller.GroupBy(s => s.Grup))
+    {
+        <h2 class="h-sec" style="margin:28px 0 14px;font-size:1.5rem">@grup.Key</h2>
+        <div class="sozluk">
+            @foreach (var (s, i) in grup.Select((s, i) => (s, i)))
+            {
+                <article class="sozluk-kart">
+                    <div class="sozluk-cizim" data-ciz="@s.Anahtar" data-boyut="72" data-gecikme="@((i % 4) * 90)"></div>
+                    <div>
+                        <h2>@s.Ad</h2>
+                        <p>@s.Anlam</p>
+                        <small>Kanıt @s.Kanit · Öneri: @s.Yer@if (s.Not is not null) {<b style="color:var(--kizil)"> · @s.Not</b>}</small>
+                    </div>
+                </article>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    private sealed record Sembol(string Grup, string Anahtar, string Ad, string Anlam, string Kanit, string Yer, string? Not = null);
+
+    private static readonly Sembol[] Semboller =
+    [
+        new("Okçuluğun kendisi", "hakanyay", "Yay", "Hükümdarlığın ve göğün işareti. Büyük Selçuklu'nun sembolü de bir yaydı.", "B", "Yaylar"),
+        new("Okçuluğun kendisi", "elciok", "Ok", "Elçinin taşıdığı ok: sözün, haberin ve bağlılığın işareti.", "B", "Oklar ve temrenler"),
+        new("Okçuluğun kendisi", "okyay", "Ok ve yay", "Selçuklu fetihnamelerinin başındaki hâkimiyet işareti.", "B", "Setler ya da logo"),
+        new("Okçuluğun kendisi", "altinyay", "Altın yay ve üç ok", "Oğuz Kağan destanı: yay hükümdarlık, oklar elçilik. \"Ok gibi olun.\"", "B", "Karar bekliyor", "Kayı bayrağı imgesiyle karışabilir"),
+        new("Gök ve evren", "demirkazik", "Demirkazık", "Kutup Yıldızı: göğün etrafında döndüğü demir kazık, sabit nokta.", "A", "Hedefler"),
+        new("Gök ve evren", "ulukayin", "Ulu Kayın", "Yeri göğe bağlayan ağaç; tepesinde kartal bekler.", "B", "Setler"),
+        new("Gök ve evren", "tug", "Tuğ", "At kuyruklu sancak: uğurun ve kutun işareti.", "A–B", "Bölüm başlıkları"),
+        new("Canlılar", "geyik", "Geyik", "Saka kurganlarının baş figürü; uzun ömrün ve avın hayvanı.", "A", "Tirkeş ve kılıf"),
+        new("Canlılar", "oksoko", "Öksökö", "Çift başlı kartal: gök kapısının bekçisi, keskin göz, koruma.", "A–B", "Logo ve ana sayfa"),
+        new("Canlılar", "tulpar", "Tulpar", "Kanatlı at: kahramanın yoldaşı, özgürlüğün ve hızın simgesi.", "B", "Atlı okçuluk"),
+        new("Canlılar", "evren", "Evren (ejder)", "Selçuklu çift ejderi: gök düzeninin koruyucusu, karanlıkla savaşan güç.", "A–B", "Zihgir ve aksesuar"),
+        new("Canlılar", "grifon", "Grifon", "Kartal başlı aslan: göğün ve yerin hâkimi bir arada.", "A", "Kart kenarları"),
+        new("Canlılar", "aslan", "Aslan", "Selçuklu sanatında gücün ve korumanın figürü.", "A–B", "Kart kenarları"),
+        new("Canlılar", "tugrul", "Tuğrul", "Zümrüdüanka: zor anda yardıma gelen, ölümsüz kuş.", "B", "Rehberler"),
+        new("Süsleme dili", "rumi", "Rumi", "Hayvan biçimlerinin üsluplaşmasından doğan Selçuklu kıvrımı.", "B", "Kart ve bölüm çerçeveleri"),
+        new("Süsleme dili", "cintemani", "Çintemani", "Üç benek ve iki dalga: pars postu gibi gücün işareti.", "B", "Giyim"),
+    ];
+}

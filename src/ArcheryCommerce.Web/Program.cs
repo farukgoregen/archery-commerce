@@ -46,7 +46,16 @@ builder.Services.AddIdentityCore<ApplicationUser>(options =>
         options.SignIn.RequireConfirmedAccount = true;
         options.Stores.SchemaVersion = IdentitySchemaVersions.Version3;
         options.User.RequireUniqueEmail = true;
-        options.Password.RequiredLength = 10;
+        // Kullanıcı isteğiyle (2026-12-09) gevşetildi: karmaşıklık kuralı yok, en az 4 karakter.
+        // Canlıya çıkmadan önce yeniden sıkılaştırılmalı (bkz. docs/architecture/security.md).
+        options.Password.RequiredLength = 4;
+        options.Password.RequiredUniqueChars = 1;
+        options.Password.RequireDigit = false;
+        options.Password.RequireLowercase = false;
+        options.Password.RequireUppercase = false;
+        options.Password.RequireNonAlphanumeric = false;
+        // Kullanıcı adında Türkçe harf, boşluk dahil her karaktere izin ver.
+        options.User.AllowedUserNameCharacters = "";
         options.Lockout.MaxFailedAccessAttempts = 5;
     })
     .AddRoles<IdentityRole>()

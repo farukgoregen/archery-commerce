@@ -26,7 +26,7 @@
                     <ValidationSummary class="text-danger" />
                 </div>
                 <div class="form-floating mb-3">
-                    <InputText @bind-Value="Input.Email" id="Input.Email" class="form-control" autocomplete="username webauthn" aria-required="true" placeholder="ornek@eposta.com" />
+                    <InputText @bind-Value="Input.Email" id="Input.Email" class="form-control" autocomplete="username webauthn" aria-required="true" placeholder="ornek@eposta.com ya da kullanıcı adı" />
                     <label for="Input.Email" class="form-label">
                         <DisplayName For="() => Input.Email" />
                     </label>
@@ -125,7 +125,10 @@
 
             // This doesn't count login failures towards account lockout
             // To enable password failures to trigger account lockout, set lockoutOnFailure: true
-            result = await SignInManager.PasswordSignInAsync(Input.Email, Input.Password, Input.RememberMe, lockoutOnFailure: false);
+            // Kullanıcı adı ya da e-posta: e-postayla gelinirse hesabın kullanıcı adı bulunur.
+            var girilen = Input.Email.Trim();
+            var bulunan = await UserManager.FindByNameAsync(girilen) ?? await UserManager.FindByEmailAsync(girilen);
+            result = await SignInManager.PasswordSignInAsync(bulunan?.UserName ?? girilen, Input.Password, Input.RememberMe, lockoutOnFailure: false);
         }
 
         if (result.Succeeded)
@@ -146,15 +149,14 @@
         }
         else
         {
-            errorMessage = "E-posta veya şifre hatalı.";
+            errorMessage = "Kullanıcı adı, e-posta ya da şifre hatalı.";
         }
     }
 
     private sealed class InputModel
     {
         [Required(ErrorMessage = "Bu alan gerekli.")]
-        [EmailAddress(ErrorMessage = "Geçerli bir e-posta adresi yaz.")]
-        [Display(Name = "E-posta")]
+        [Display(Name = "E-posta ya da kullanıcı adı")]
         public string Email { get; set; } = "";
 
         [Required(ErrorMessage = "Bu alan gerekli.")]

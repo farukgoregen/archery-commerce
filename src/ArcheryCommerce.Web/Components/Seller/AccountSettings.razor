@@ -18,19 +18,19 @@
 
 <div class="edit-grid" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr));align-items:start">
     <section class="card-box" style="padding:20px;border:1px solid var(--stone);background:var(--white)">
-        <h2 style="font-size:1.15rem;margin:0 0 6px">Giriş adı</h2>
-        <p class="muted" style="margin:0 0 14px;font-size:.9rem">Panele bu e-posta adresiyle giriş yapılır. Şu an: <b>@mevcut</b></p>
+        <h2 style="font-size:1.15rem;margin:0 0 6px">Kullanıcı adı</h2>
+        <p class="muted" style="margin:0 0 14px;font-size:.9rem">Panele bu adla (ya da e-postanla: @eposta) giriş yaparsın. Şu an: <b>@mevcut</b></p>
         <EditForm Model="Ad" FormName="giris-adi" OnValidSubmit="AdDegistir" method="post">
             <DataAnnotationsValidator />
-            <div class="field" style="margin-bottom:12px"><label for="yeni-eposta">Yeni e-posta</label><InputText id="yeni-eposta" type="email" autocomplete="username" @bind-Value="Ad.YeniEposta" /><ValidationMessage For="() => Ad.YeniEposta" /></div>
+            <div class="field" style="margin-bottom:12px"><label for="yeni-ad">Yeni kullanıcı adı</label><InputText id="yeni-ad" autocomplete="username" @bind-Value="Ad.YeniAd" /><span class="help">Harf, rakam, boşluk ya da e-posta; istediğin gibi.</span><ValidationMessage For="() => Ad.YeniAd" /></div>
             <div class="field" style="margin-bottom:16px"><label for="ad-sifre">Mevcut şifre</label><InputText id="ad-sifre" type="password" autocomplete="current-password" @bind-Value="Ad.Sifre" /><span class="help">Değişikliği onaylamak için.</span><ValidationMessage For="() => Ad.Sifre" /></div>
-            <button type="submit" class="btn btn-primary">Giriş adını değiştir</button>
+            <button type="submit" class="btn btn-primary">Kullanıcı adını değiştir</button>
         </EditForm>
     </section>
 
     <section class="card-box" style="padding:20px;border:1px solid var(--stone);background:var(--white)">
         <h2 style="font-size:1.15rem;margin:0 0 6px">Şifre</h2>
-        <p class="muted" style="margin:0 0 14px;font-size:.9rem">En az 6 karakter. Uzun ve tahmin edilmesi zor bir şifre seç.</p>
+        <p class="muted" style="margin:0 0 14px;font-size:.9rem">En az 4 karakter; başka kural yok.</p>
         <EditForm Model="Sifre" FormName="sifre" OnValidSubmit="SifreDegistir" method="post">
             <DataAnnotationsValidator />
             <div class="field" style="margin-bottom:12px"><label for="eski">Mevcut şifre</label><InputText id="eski" type="password" autocomplete="current-password" @bind-Value="Sifre.Eski" /><ValidationMessage For="() => Sifre.Eski" /></div>
@@ -51,33 +51,31 @@
     [SupplyParameterFromForm(FormName = "sifre")] private SifreModel Sifre { get; set; } = default!;
 
     private ApplicationUser? kullanici;
-    private string? mevcut, hata;
+    private string? mevcut, eposta, hata;
 
     protected override async Task OnInitializedAsync()
     {
         Ad ??= new(); Sifre ??= new();
         kullanici = await UserManager.GetUserAsync(HttpContext.User);
         if (kullanici is null) { RedirectManager.RedirectTo("Account/InvalidUser"); return; }
-        mevcut = kullanici.Email;
+        mevcut = kullanici.UserName; eposta = kullanici.Email;
     }
 
     private async Task AdDegistir()
     {
         if (kullanici is null) return;
-        var yeni = Ad.YeniEposta.Trim();
+        var yeni = Ad.YeniAd.Trim();
         if (!await UserManager.CheckPasswordAsync(kullanici, Ad.Sifre)) { hata = "Mevcut şifre yanlış."; return; }
-        if (string.Equals(yeni, kullanici.Email, StringComparison.OrdinalIgnoreCase)) { hata = "Yeni e-posta şu ankiyle aynı."; return; }
-        if (await UserManager.FindByEmailAsync(yeni) is not null || await UserManager.FindByNameAsync(yeni) is not null) { hata = "Bu e-posta başka bir hesapta kullanılıyor."; return; }
+        if (string.Equals(yeni, kullanici.UserName, StringComparison.OrdinalIgnoreCase)) { hata = "Yeni kullanıcı adı şu ankiyle aynı."; return; }
+        var baska = await UserManager.FindByNameAsync(yeni) ?? await UserManager.FindByEmailAsync(yeni);
+        if (baska is not null && baska.Id != kullanici.Id) { hata = "Bu ad başka bir hesapta kullanılıyor."; return; }
 
-        // E-posta gönderimi henüz yok; bu yüzden onay bağlantısı yerine mevcut şifreyle doğrulanıp doğrudan onaylı sayılır.
         var r = await UserManager.SetUserNameAsync(kullanici, yeni);
-        if (r.Succeeded) r = await UserManager.SetEmailAsync(kullanici, yeni);
-        if (r.Succeeded) r = await UserManager.ConfirmEmailAsync(kullanici, await UserManager.GenerateEmailConfirmationTokenAsync(kullanici));
         if (!r.Succeeded) { hata = string.Join(" ", r.Errors.Select(e => e.Description)); return; }
 
         await SignInManager.RefreshSignInAsync(kullanici);
-        Logger.LogInformation("Satıcı giriş adını değiştirdi.");
-        Durum = "Giriş adı değişti. Bundan sonra yeni e-postayla giriş yap.";
+        Logger.LogInformation("Satıcı kullanıcı adını değiştirdi.");
+        Durum = "Kullanıcı adı değişti. Bundan sonra yeni adla (ya da e-postanla) giriş yapabilirsin.";
         RedirectManager.RedirectToCurrentPage();
     }
 
@@ -94,8 +92,8 @@
 
     private sealed class AdModel
     {
-        [Required(ErrorMessage = "Yeni e-postayı yaz."), EmailAddress(ErrorMessage = "Geçerli bir e-posta yaz.")]
-        public string YeniEposta { get; set; } = "";
+        [Required(ErrorMessage = "Yeni kullanıcı adını yaz."), StringLength(64, ErrorMessage = "En fazla 64 karakter.")]
+        public string YeniAd { get; set; } = "";
         [Required(ErrorMessage = "Mevcut şifreni yaz.")]
         public string Sifre { get; set; } = "";
     }
@@ -104,7 +102,7 @@
     {
         [Required(ErrorMessage = "Mevcut şifreni yaz.")]
         public string Eski { get; set; } = "";
-        [Required(ErrorMessage = "Yeni şifreyi yaz."), StringLength(100, MinimumLength = 6, ErrorMessage = "Yeni şifre en az 6 karakter olmalı.")]
+        [Required(ErrorMessage = "Yeni şifreyi yaz."), StringLength(100, MinimumLength = 4, ErrorMessage = "Yeni şifre en az 4 karakter olmalı.")]
         public string Yeni { get; set; } = "";
         [Compare(nameof(Yeni), ErrorMessage = "Yeni şifreler eşleşmiyor.")]
         public string Tekrar { get; set; } = "";

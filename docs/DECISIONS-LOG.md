@@ -35,6 +35,7 @@ Son güncelleme: 2026-11-29
 | K-23 | **Başlık motifleri ve logo**: ana başlıklar (Çarşı, Seviyene göre başla, Ustanın tezgâhından, Dört disiplin) ve kategori başlıkları geleneksel motif yerine aynı çizim dilinde bizim çizdiğimiz okçuluk motiflerini kullanır (yay, temren, tirkeş, zihgir, puta, kaftan, set, çarşı kapısı, basamak, tezgâh, dört yön); çizilme hareketi aynı. Geleneksel motifler çarşı kapılarında, kartlarda ve ürün sayfasında kalır. Logo kullanıcının taslağından uyarlandı: sekiz köşeli yıldız, sekizgen, kubbeden yükselen üç ok; taslaktaki harf benzeri işaretler K-20 gereği göz baklavalarıyla değiştirildi | Kullanıcı, 2026-12-04 |
 | K-24 | **3D ilk ürün: ok çantası, parça renkleri değiştirilebilir** (parça değişimi yok). Palet şimdilik örnek ve dosyadan kolay değiştirilir; montaj ve ayrıntılar bana bırakıldı. Görüntüleyici ve hat: ADR-0014 | Kullanıcı, 2026-12-05 |
 | K-25 | **Ok ve ok çantası tamamen ayrı iki 3D ürün** (çantada ok yok, sayfalar arası çapraz bağlantı yok). Çantada motif madalyonu için yalnızca iki yer: yan yüz (orta dilim) ve kapağın üstü; desen 4 seçenek | Kullanıcı, 2026-12-05 |
+| K-26 | **Şifre kuralları gevşetildi (geliştirme)**: en az 4 karakter, karmaşıklık kuralı yok; kullanıcı adında her karakter serbest, giriş kullanıcı adı ya da e-postayla. Satıcı paneli Hesap sayfasından kullanıcı adı ve şifre değiştirilir. **Canlıya çıkmadan önce sıkılaştırılacak** (en az 10 karakter, kilitlenme açık) | Kullanıcı, 2026-12-09 |
 
 ## 2. Önerilen kararlar (onay bekliyor)
 

@@ -140,7 +140,7 @@
         public string Email { get; set; } = "";
 
         [Required(ErrorMessage = "Bu alan gerekli.")]
-        [StringLength(100, ErrorMessage = "{0} en az {2}, en fazla {1} karakter olmalı.", MinimumLength = 6)]
+        [StringLength(100, ErrorMessage = "{0} en az {2}, en fazla {1} karakter olmalı.", MinimumLength = 4)]
         [DataType(DataType.Password)]
         [Display(Name = "Şifre")]
         public string Password { get; set; } = "";

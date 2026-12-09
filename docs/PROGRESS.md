@@ -59,7 +59,7 @@ Kullanıcı talimatı: marka adını boşver, Konsept 1'e göre siteyi kodla; 3D
 - Düzeltme: `motifler.js` içinde mitoloji bloğu 4 kez kopyalanmıştı (103 KB → 47 KB; eski kopyalar son kopyanın alt kümesiydi).
 - Geliştirmede satıcı şifresi kurtarma: `dotnet run -- --Seed:ResetAdminPassword=true` (yeni şifre user-secrets'taki `Seed:AdminPassword`).
 - **Doğrulandı:** 35/35 test (yeni entegrasyon testleri: alt kategori listeleme ve sayımı, tek seviye ve silme kuralı, rehber kaydı/taslak/adres çakışması). Tarayıcıda (5226): ana sayfa kartları ve "Devamını oku", rehber sayfası, `/rehberler`, olmayan rehber mesajı, alt kategori satırının görünümü (örnek işaretlemeyle), motif önizleme fonksiyonu. **Doğrulanmadı:** satıcı panelindeki rehber ve kategori formları tarayıcıda (giriş gerekiyor; kullanıcı dener).
-- Önceden kalan, dokunulmadı: sitenin genel 404 sayfası çıplak İngilizce "Not Found" gösteriyor; konsolda her sayfada bir satır içi betik CSP hatası var.
+- Önceden kalan iki sorun aynı gün düzeltildi: genel 404 sayfası Türkçe ve site tasarımında (404 durum kodu, noindex); her sayfadaki CSP hatasının kaynağı Blazor `<ImportMap />` satır içi betiğiydi, kaldırıldı (modüller zaten parmak izli `src` ile yükleniyor, dinamik import yok). Doğrulandı: 404 sayfası, import map yok, iki modül yükleniyor, enhanced navigation çalışıyor, yeni yüklemede CSP hatası yok.
 
 ## Sıradaki adımlar
 1. Ödeme entegrasyonu (iyzico/PayTR; sağlayıcının ürün kategorisini kabul ettiği teyit edildikten sonra).

@@ -39,6 +39,13 @@ public static class DatabaseSetup
         if (!string.IsNullOrWhiteSpace(email) && !string.IsNullOrWhiteSpace(password))
         {
             var users = sp.GetRequiredService<UserManager<ApplicationUser>>();
+            // Satıcı giriş adını panelden değiştirdiyse eski adresle yeni hesap açılmasın: zaten bir yönetici varsa dokunma.
+            if ((await users.GetUsersInRoleAsync(Roles.Admin)).Count > 0)
+            {
+                var db0 = sp.GetRequiredService<CatalogDbContext>();
+                if (!await db0.Categories.AnyAsync(ct)) await SeedCatalogAsync(db0, ct);
+                return;
+            }
             var admin = await users.FindByEmailAsync(email);
             if (admin is null)
             {

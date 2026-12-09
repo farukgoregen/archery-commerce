@@ -61,15 +61,15 @@
                         {
                             var f = model.Filters[i];
                             var idx = i;
-                            <div class="filtre-satir @(f.Visible ? null : "kapali")">
+                            <div class="filtre-satir @(f.Visible ? null : "kapali")" @key="f">
                                 <div class="filtre-ust">
                                     <div class="filtre-sira">
-                                        <button type="button" class="ikon-btn" title="Yukarı taşı" aria-label="@f.Label yukarı taşı" disabled="@(idx == 0)" @onclick="() => Move(idx, -1)">▲</button>
-                                        <button type="button" class="ikon-btn" title="Aşağı taşı" aria-label="@f.Label aşağı taşı" disabled="@(idx == model.Filters.Count - 1)" @onclick="() => Move(idx, 1)">▼</button>
+                                        <button type="button" class="ikon-btn" title="Yukarı taşı" aria-label="@f.Label yukarı taşı" disabled="@(idx == 0)" @onclick="() => Move(f, -1)">▲</button>
+                                        <button type="button" class="ikon-btn" title="Aşağı taşı" aria-label="@f.Label aşağı taşı" disabled="@(idx == model.Filters.Count - 1)" @onclick="() => Move(f, 1)">▼</button>
                                     </div>
                                     <input class="filtre-ad" aria-label="Filtre başlığı" value="@f.Label" @onchange="e => f.Label = e.Value?.ToString() ?? string.Empty" />
                                     <label class="filtre-goster"><input type="checkbox" checked="@f.Visible" @onchange="e => f.Visible = (bool)e.Value!" /> Göster</label>
-                                    <button type="button" class="link" @onclick="() => model.Filters.RemoveAt(idx)">Kaldır</button>
+                                    <button type="button" class="link" @onclick="() => model.Filters.Remove(f)">Kaldır</button>
                                 </div>
                                 <small class="muted">@KindText(f)</small>
                                 @if (f.Kind == FilterSetting.Lb)
@@ -78,14 +78,13 @@
                                         @for (var j = 0; j < f.Ranges.Count; j++)
                                         {
                                             var r = f.Ranges[j];
-                                            var jdx = j;
-                                            <div class="aralik">
+                                                            <div class="aralik" @key="r">
                                                 <input type="number" min="0" max="999" aria-label="En az lb" value="@r.Min" @onchange="e => r.Min = int.TryParse(e.Value?.ToString(), out var v) ? v : r.Min" />
                                                 <span>–</span>
                                                 <input type="number" min="0" max="999" aria-label="En çok lb" value="@r.Max" @onchange="e => r.Max = int.TryParse(e.Value?.ToString(), out var v) ? v : r.Max" />
                                                 <span>lb</span>
                                                 <input class="aralik-ad" aria-label="Görünen yazı" value="@r.Label" placeholder="ör. 26–35 lb" @onchange="e => r.Label = e.Value?.ToString() ?? string.Empty" />
-                                                <button type="button" class="link" @onclick="() => f.Ranges.RemoveAt(jdx)">Sil</button>
+                                                <button type="button" class="link" @onclick="() => f.Ranges.Remove(r)">Sil</button>
                                             </div>
                                         }
                                         <button type="button" class="link" @onclick="() => f.Ranges.Add(new LbRange { Min = 0, Max = 0 })">Aralık ekle</button>
@@ -204,8 +203,12 @@
         eklenecek = ""; yeniOzellik = null;
     }
 
-    private void Move(int i, int d)
+    // Satır, sırasıyla değil kendisiyle bulunur: bağlantı gecikip ekran güncellenmeden ikinci tıklama gelirse
+    // eski sıra numarası başka bir satırı gösterebiliyordu (yanlış grup silinip istenen geri geliyordu).
+    private void Move(FilterSetting f, int d)
     {
+        var i = model.Filters.IndexOf(f);
+        if (i < 0) return;
         var j = i + d;
         if (j < 0 || j >= model.Filters.Count) return;
         (model.Filters[i], model.Filters[j]) = (model.Filters[j], model.Filters[i]);

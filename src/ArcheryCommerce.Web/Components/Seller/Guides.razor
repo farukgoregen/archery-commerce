@@ -76,19 +76,83 @@
                 <div class="field"><label for="gso">Sıra</label><InputNumber id="gso" @bind-Value="model.SortOrder" /></div>
                 <label class="consent"><InputCheckbox @bind-Value="model.IsPublished" /> Yayında (işaretsizse taslak kalır)</label>
                 <div style="display:flex;gap:8px;flex-wrap:wrap">
+                    <button class="btn btn-secondary btn-sm" type="button" @onclick="OnizlemeAc">Önizle</button>
                     <button class="btn btn-primary btn-sm" type="submit" disabled="@Busy">Kaydet</button>
                     @if (model.Id is not null) { <button class="btn btn-secondary btn-sm" type="button" @onclick="Yeni">Yeni rehber</button> }
                 </div>
+                <span class="help">Önizle, formdaki hâli kaydetmeden gösterir. Emin olana kadar “Yayında” işaretini kaldırıp taslak olarak kaydedebilirsin.</span>
             </div>
         </EditForm>
     </section>
 </div>
+
+@if (onizlemeAcik)
+{
+    <div class="onizleme-kaplama" role="dialog" aria-modal="true" aria-labelledby="onizT" @onkeydown="Tus">
+        <div class="onizleme-cerceve">
+            <div class="onizleme-ust">
+                <h2 id="onizT">Önizleme <small class="muted">· kaydedilmedi@(model.IsPublished ? "" : ", taslak")</small></h2>
+                <button class="btn btn-secondary btn-sm" type="button" @onclick="() => onizlemeAcik = false" autofocus>Kapat</button>
+            </div>
+
+            <h3 class="onizleme-baslik">Ana sayfadaki kart</h3>
+            <div class="guides onizleme-kartlar">
+                <article class="guide">
+                    <span class="guide-simge" aria-hidden="true">@((MarkupString)kartSimge)</span>
+                    <h3><a>@Bos(model.Title, "Başlık")</a></h3>
+                    <p>@Bos(model.Summary, "Kart özeti")</p>
+                    <div class="guide-linkler">
+                        <a class="link">Devamını oku</a>
+                        @if (!string.IsNullOrWhiteSpace(model.LinkUrl)) { <a class="link ikincil">@Bos(model.LinkText, "Bağlantı yazısı")</a> }
+                    </div>
+                </article>
+            </div>
+
+            <h3 class="onizleme-baslik">Yazı sayfası</h3>
+            <div class="onizleme-sayfa">
+                <nav class="crumbs" aria-label="Konum"><ol><li>Ana sayfa</li><li>Rehberler</li><li>@Bos(model.Title, "Başlık")</li></ol></nav>
+                <article class="rehber">
+                    <header class="rehber-bas">
+                        <span class="rehber-simge" aria-hidden="true">@((MarkupString)sayfaSimge)</span>
+                        <h1>@Bos(model.Title, "Başlık")</h1>
+                        <p class="rehber-ozet">@Bos(model.Summary, "Kart özeti")</p>
+                    </header>
+                    <div class="rehber-govde">
+                        @if (string.IsNullOrWhiteSpace(model.Body)) { <p class="muted">Yazı alanı boş.</p> } else { <GuideBody Text="@model.Body" /> }
+                    </div>
+                    @if (!string.IsNullOrWhiteSpace(model.LinkUrl))
+                    {
+                        <p class="rehber-eylem"><a class="btn btn-primary">@Bos(model.LinkText, "Bağlantı yazısı")</a></p>
+                    }
+                </article>
+            </div>
+        </div>
+    </div>
+}
 
 @code {
     private List<Guide> items = [];
     private GuideEditModel model = new();
     private int? silinecek;
     private string onizleme = "";
+    private bool onizlemeAcik;
+    private string kartSimge = "", sayfaSimge = "";
+
+    private void Tus(KeyboardEventArgs e) { if (e.Key == "Escape") onizlemeAcik = false; }
+
+    private static string Bos(string? s, string yer) => string.IsNullOrWhiteSpace(s) ? $"({yer} boş)" : s;
+
+    /// <summary>Formdaki hâli kaydetmeden, vitrindeki kart ve yazı sayfası stilleriyle gösterir.</summary>
+    private async Task OnizlemeAc()
+    {
+        try
+        {
+            kartSimge = await JS.InvokeAsync<string>("Motif.onizleme", model.Motif, 46);
+            sayfaSimge = await JS.InvokeAsync<string>("Motif.onizleme", model.Motif, 72);
+        }
+        catch (JSException) { kartSimge = sayfaSimge = ""; }
+        onizlemeAcik = true;
+    }
 
     protected override Task OnInitializedAsync() => Load();
 

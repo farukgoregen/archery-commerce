@@ -68,6 +68,9 @@ Kullanıcı talimatı: marka adını boşver, Konsept 1'e göre siteyi kodla; 3D
 - Rehber hatası (kullanıcı videosu `bozuk.mp4`): boşluksuz çok uzun kelime yazı sayfasını yana taşırıyordu. `overflow-wrap: anywhere` eklendi (rehber kartları ve sayfası, kategori başlığı, filtreler). Doğrulandı: aynı rehberde sayfa genişliği pencereyi aşmıyor.
 - **Doğrulandı:** 36/36 test (yeni: kaydedilmiş filtre ayarı grup sırası, başlık, gizli seçenek, özel aralık ve geçersiz aralık reddi). Tarayıcıda yaylar sayfasının filtreleri değişmedi, "26–35 lb + Sol" yine 6 ürün. **Doğrulanmadı:** paneldeki filtre düzenleyici tarayıcıda (giriş gerekiyor).
 
+- Rehber önizlemesi: panelde "Önizle" düğmesi formdaki hâli kaydetmeden, vitrin stilleriyle (ana sayfa kartı + yazı sayfası) bir pencerede gösterir; Esc ya da Kapat ile kapanır.
+- Filtre düzenleyici hatası (kullanıcı: "kaldır deyip kaydediyorum, bazen geri geliyor"): Kaldır/Taşı düğmeleri satırı sıra numarasıyla buluyordu; bağlantı gecikip ekran güncellenmeden ikinci tıklama gelirse yanlış satır siliniyordu. Satır artık kendisiyle bulunuyor, satırlara `@key` eklendi. Sunucu logu okunamadı (kullanıcı durdurdu); neden kod incelemesiyle bulundu, panelde tarayıcıda denenmedi.
+
 ## Sıradaki adımlar
 1. Ödeme entegrasyonu (iyzico/PayTR; sağlayıcının ürün kategorisini kabul ettiği teyit edildikten sonra).
 2. Ödeme onay kutusunun erişilebilir adını düzelt ("True" okunuyor). (Fontlar 2026-12-04'te yerele alındı.)

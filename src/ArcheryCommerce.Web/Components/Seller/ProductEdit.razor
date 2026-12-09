@@ -43,7 +43,7 @@ else
                             <label for="cat">Kategori</label>
                             <InputSelect id="cat" @bind-Value="model.CategoryId">
                                 <option value="0">Seçin…</option>
-                                @foreach (var c in categories) { <option value="@c.Id">@c.Name</option> }
+                                @foreach (var c in categories) { <option value="@c.Id">@(c.ParentId is null ? c.Name : "— " + c.Name)</option> }
                             </InputSelect>
                             <ValidationMessage For="() => model.CategoryId" />
                         </div>
@@ -154,7 +154,7 @@ else
 
     protected override async Task OnParametersSetAsync()
     {
-        categories = await Use<CatalogAdmin, List<Category>>(s => s.ListCategoriesAsync());
+        categories = CatalogAdmin.OrderAsTree(await Use<CatalogAdmin, List<Category>>(s => s.ListCategoriesAsync()));
         if (Id is { } id)
         {
             model = await Use<CatalogAdmin, ProductEditModel?>(s => s.GetProductAsync(id));

@@ -9,6 +9,7 @@ public sealed class CatalogDbContext(DbContextOptions<CatalogDbContext> options)
     public DbSet<Category> Categories => Set<Category>();
     public DbSet<Product> Products => Set<Product>();
     public DbSet<ProductVariant> Variants => Set<ProductVariant>();
+    public DbSet<Guide> Guides => Set<Guide>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {
@@ -21,6 +22,19 @@ public sealed class CatalogDbContext(DbContextOptions<CatalogDbContext> options)
             e.Property(x => x.Name).HasMaxLength(120);
             e.Property(x => x.FilterKeys).HasMaxLength(300);
             e.Ignore(x => x.FilterKeyList);
+            e.HasOne(x => x.Parent).WithMany(x => x.Children).HasForeignKey(x => x.ParentId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        b.Entity<Guide>(e =>
+        {
+            e.Property(x => x.Slug).HasMaxLength(160);
+            e.HasIndex(x => x.Slug).IsUnique();
+            e.Property(x => x.Title).HasMaxLength(160);
+            e.Property(x => x.Summary).HasMaxLength(400);
+            e.Property(x => x.Body).HasMaxLength(20000);
+            e.Property(x => x.Motif).HasMaxLength(40);
+            e.Property(x => x.LinkUrl).HasMaxLength(300);
+            e.Property(x => x.LinkText).HasMaxLength(60);
         });
 
         b.Entity<Product>(e =>

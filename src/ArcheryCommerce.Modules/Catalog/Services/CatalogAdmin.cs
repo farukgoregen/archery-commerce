@@ -53,6 +53,8 @@ public sealed class CategoryEditModel
     public int SortOrder { get; set; }
     public bool IsActive { get; set; } = true;
     [StringLength(300)] public string FilterKeys { get; set; } = "";
+    /// <summary>Boşsa ana kategori; doluysa bu kategorinin alt kategorisi.</summary>
+    public int? ParentId { get; set; }
 }
 
 public sealed record ProductRow(int Id, string Name, string Slug, string Category, bool IsPublished, bool IsSample,
@@ -188,12 +190,37 @@ public sealed class CatalogAdmin(CatalogDbContext db, TimeProvider clock)
     public Task<List<Category>> ListCategoriesAsync(CancellationToken ct = default) =>
         db.Categories.AsNoTracking().OrderBy(c => c.SortOrder).ThenBy(c => c.Name).ToListAsync(ct);
 
+    /// <summary>Ana kategorileri sırayla, her birinin altına kendi alt kategorilerini dizer.</summary>
+    public static List<Category> OrderAsTree(IReadOnlyList<Category> all)
+    {
+        static IOrderedEnumerable<Category> Sort(IEnumerable<Category> x) => x.OrderBy(c => c.SortOrder).ThenBy(c => c.Name);
+        var ids = all.Select(c => c.Id).ToHashSet();
+        var list = new List<Category>();
+        foreach (var top in Sort(all.Where(c => c.ParentId is null || !ids.Contains(c.ParentId.Value))))
+        {
+            list.Add(top);
+            list.AddRange(Sort(all.Where(c => c.ParentId == top.Id)));
+        }
+        return list;
+    }
+
     public async Task<Result<int>> SaveCategoryAsync(CategoryEditModel m, CancellationToken ct = default)
     {
         var slug = string.IsNullOrWhiteSpace(m.Slug) ? TurkishText.Slugify(m.Name) : TurkishText.Slugify(m.Slug);
         if (await db.Categories.AnyAsync(c => c.Slug == slug && c.Id != m.Id, ct)) return Result<int>.Fail($"\"{slug}\" adresi kullanılıyor.");
+        int? parentId = m.ParentId is > 0 ? m.ParentId : null;
+        if (parentId is { } pid)
+        {
+            if (pid == m.Id) return Result<int>.Fail("Kategori kendisinin alt kategorisi olamaz.");
+            var parent = await db.Categories.AsNoTracking().FirstOrDefaultAsync(x => x.Id == pid, ct);
+            if (parent is null) return Result<int>.Fail("Seçilen üst kategori bulunamadı.");
+            if (parent.ParentId is not null) return Result<int>.Fail("Üst kategori olarak yalnızca ana kategoriler seçilebilir (tek seviye alt kategori).");
+            if (m.Id is { } self && await db.Categories.AnyAsync(x => x.ParentId == self, ct))
+                return Result<int>.Fail("Bu kategorinin kendi alt kategorileri var; önce onları taşıyın, sonra bunu alt kategori yapın.");
+        }
         var c = m.Id is { } id ? await db.Categories.FirstAsync(x => x.Id == id, ct) : db.Categories.Add(new Category { Name = m.Name, Slug = slug }).Entity;
         c.Name = m.Name.Trim(); c.Slug = slug; c.Description = m.Description?.Trim(); c.SortOrder = m.SortOrder; c.IsActive = m.IsActive;
+        c.ParentId = parentId;
         c.FilterKeys = string.Join(',', m.FilterKeys.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries));
         await db.SaveChangesAsync(ct);
         return Result<int>.Ok(c.Id);
@@ -202,6 +229,7 @@ public sealed class CatalogAdmin(CatalogDbContext db, TimeProvider clock)
     public async Task<Result> DeleteCategoryAsync(int id, CancellationToken ct = default)
     {
         if (await db.Products.AnyAsync(p => p.CategoryId == id, ct)) return Result.Fail("Bu kategoride ürün var. Önce ürünleri başka kategoriye taşıyın.");
+        if (await db.Categories.AnyAsync(c => c.ParentId == id, ct)) return Result.Fail("Bu kategorinin alt kategorileri var. Önce onları silin ya da başka bir üst kategoriye taşıyın.");
         await db.Categories.Where(c => c.Id == id).ExecuteDeleteAsync(ct);
         return Result.Ok();
     }

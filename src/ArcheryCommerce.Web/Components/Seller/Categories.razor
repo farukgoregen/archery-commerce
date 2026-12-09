@@ -15,9 +15,10 @@
             <tbody>
                 @foreach (var c in categories)
                 {
-                    <tr>
+                    var alt = c.ParentId is not null;
+                    <tr class="@(alt ? "alt-satir" : null)">
                         <td class="num">@c.SortOrder</td>
-                        <td><b>@c.Name</b></td>
+                        <td>@if (alt) { <span class="alt-isaret" aria-hidden="true"></span><span>@c.Name</span><small class="muted"> · alt kategori</small> } else { <b>@c.Name</b> }</td>
                         <td><a class="link" href="/kategori/@c.Slug" target="_blank" rel="noopener">/kategori/@c.Slug</a></td>
                         <td>@(string.IsNullOrEmpty(c.FilterKeys) ? "—" : c.FilterKeys.Replace(",", ", "))</td>
                         <td><span class="pill @(c.IsActive ? "on" : "off")">@(c.IsActive ? "Aktif" : "Gizli")</span></td>
@@ -34,9 +35,20 @@
             <DataAnnotationsValidator />
             <div style="display:grid;gap:12px">
                 <div class="field"><label for="n">Ad</label><InputText id="n" @bind-Value="model.Name" /><ValidationMessage For="() => model.Name" /></div>
+                <div class="field">
+                    <label for="p">Üst kategori</label>
+                    <InputSelect id="p" @bind-Value="model.ParentId">
+                        <option value="">Yok (ana kategori)</option>
+                        @foreach (var a in categories.Where(x => x.ParentId is null && x.Id != model.Id))
+                        {
+                            <option value="@a.Id">@a.Name</option>
+                        }
+                    </InputSelect>
+                    <span class="help">Seçersen bu kategori, seçtiğin kategorinin sayfasında alt kategori olarak listelenir; menüde yalnızca ana kategoriler görünür.</span>
+                </div>
                 <div class="field"><label for="s">Adres</label><InputText id="s" @bind-Value="model.Slug" placeholder="boşsa addan üretilir" /></div>
                 <div class="field"><label for="d">Açıklama</label><InputTextArea id="d" @bind-Value="model.Description" rows="3" /><span class="help">Kategori sayfasında başlığın altında görünür.</span></div>
-                <div class="field"><label for="f">Filtre olarak gösterilecek özellikler</label><InputText id="f" @bind-Value="model.FilterKeys" placeholder="Stil, Malzeme, Seviye" /><span class="help">Ürün özelliklerindeki adlarla aynı yazılmalı. Çekiş ağırlığı, el yönü, beden ve renk filtreleri otomatik eklenir.</span></div>
+                <div class="field"><label for="f">Filtre olarak gösterilecek özellikler</label><InputText id="f" @bind-Value="model.FilterKeys" placeholder="Stil, Malzeme, Seviye" /><span class="help">Ürün özelliklerindeki adlarla aynı yazılmalı. Çekiş ağırlığı, el yönü, beden ve renk filtreleri otomatik eklenir. Alt kategoride boş bırakırsan üst kategorinin filtreleri kullanılır.</span></div>
                 <div class="field"><label for="o">Sıra</label><InputNumber id="o" @bind-Value="model.SortOrder" /></div>
                 <label class="consent"><InputCheckbox @bind-Value="model.IsActive" /> Vitrinde göster</label>
                 <div style="display:flex;gap:8px;flex-wrap:wrap">
@@ -53,11 +65,11 @@
     private CategoryEditModel model = new();
 
     protected override Task OnInitializedAsync() => Load();
-    private async Task Load() => categories = await Use<CatalogAdmin, List<Category>>(s => s.ListCategoriesAsync());
+    private async Task Load() => categories = CatalogAdmin.OrderAsTree(await Use<CatalogAdmin, List<Category>>(s => s.ListCategoriesAsync()));
 
     private void Edit(Category c) => model = new CategoryEditModel
     {
-        Id = c.Id, Name = c.Name, Slug = c.Slug, Description = c.Description, SortOrder = c.SortOrder, IsActive = c.IsActive, FilterKeys = c.FilterKeys,
+        Id = c.Id, Name = c.Name, Slug = c.Slug, Description = c.Description, SortOrder = c.SortOrder, IsActive = c.IsActive, FilterKeys = c.FilterKeys, ParentId = c.ParentId,
     };
 
     private Task Save() => Guard(async () =>

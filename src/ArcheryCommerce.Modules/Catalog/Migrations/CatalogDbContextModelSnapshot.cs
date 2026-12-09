@@ -16,7 +16,7 @@ partial class CatalogDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261202191654_Initial";
+    public override string LastMigrationId => "20261209172430_AltKategoriVeRehber";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -52,6 +52,9 @@ partial class CatalogDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(120)
                     .HasColumnType("character varying(120)");
 
+                b.Property<int?>("ParentId")
+                    .HasColumnType("integer");
+
                 b.Property<string>("Slug")
                     .IsRequired()
                     .HasMaxLength(120)
@@ -62,10 +65,73 @@ partial class CatalogDbContextModelSnapshot : ModelSnapshot
 
                 b.HasKey("Id");
 
+                b.HasIndex("ParentId");
+
                 b.HasIndex("Slug")
                     .IsUnique();
 
                 b.ToTable("Categories", "catalog");
+            });
+
+        modelBuilder.Entity("ArcheryCommerce.Catalog.Domain.Guide", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<string>("Body")
+                    .IsRequired()
+                    .HasMaxLength(20000)
+                    .HasColumnType("character varying(20000)");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<bool>("IsPublished")
+                    .HasColumnType("boolean");
+
+                b.Property<string>("LinkText")
+                    .HasMaxLength(60)
+                    .HasColumnType("character varying(60)");
+
+                b.Property<string>("LinkUrl")
+                    .HasMaxLength(300)
+                    .HasColumnType("character varying(300)");
+
+                b.Property<string>("Motif")
+                    .IsRequired()
+                    .HasMaxLength(40)
+                    .HasColumnType("character varying(40)");
+
+                b.Property<string>("Slug")
+                    .IsRequired()
+                    .HasMaxLength(160)
+                    .HasColumnType("character varying(160)");
+
+                b.Property<int>("SortOrder")
+                    .HasColumnType("integer");
+
+                b.Property<string>("Summary")
+                    .IsRequired()
+                    .HasMaxLength(400)
+                    .HasColumnType("character varying(400)");
+
+                b.Property<string>("Title")
+                    .IsRequired()
+                    .HasMaxLength(160)
+                    .HasColumnType("character varying(160)");
+
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.HasKey("Id");
+
+                b.HasIndex("Slug")
+                    .IsUnique();
+
+                b.ToTable("Guides", "catalog");
             });
 
         modelBuilder.Entity("ArcheryCommerce.Catalog.Domain.Product", b =>
@@ -232,6 +298,16 @@ partial class CatalogDbContextModelSnapshot : ModelSnapshot
                     });
             });
 
+        modelBuilder.Entity("ArcheryCommerce.Catalog.Domain.Category", b =>
+            {
+                b.HasOne("ArcheryCommerce.Catalog.Domain.Category", "Parent")
+                    .WithMany("Children")
+                    .HasForeignKey("ParentId")
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                b.Navigation("Parent");
+            });
+
         modelBuilder.Entity("ArcheryCommerce.Catalog.Domain.Product", b =>
             {
                 b.HasOne("ArcheryCommerce.Catalog.Domain.Category", "Category")
@@ -265,6 +341,8 @@ partial class CatalogDbContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("ArcheryCommerce.Catalog.Domain.Category", b =>
             {
+                b.Navigation("Children");
+
                 b.Navigation("Products");
             });
 

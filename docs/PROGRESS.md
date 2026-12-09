@@ -1,7 +1,7 @@
 # İlerleme Durumu
 
 ## Şu anki faz
-**Commerce MVP (ödemesiz)**: çalışıyor, 32/32 test geçti. Tasarım "Kervansaray ve Ocak" (K-19) siteye uygulandı (2026-12-04). Phase 0 araştırması 2026-11-29'da tamamlandı.
+**Commerce MVP (ödemesiz)**: çalışıyor, 35/35 test geçti (2026-12-09). Tasarım "Kervansaray ve Ocak" (K-19) siteye uygulandı (2026-12-04). Phase 0 araştırması 2026-11-29'da tamamlandı.
 
 ## Tamamlananlar (2026-11-29)
 - Proje çalışma alanı: `Desktop/ArcheryCommerce`, git, `eleven/2026-11-29-phase0-arastirma` dalı, private GitHub repo `farukgoregen/archery-commerce`.
@@ -51,6 +51,15 @@ Kullanıcı talimatı: marka adını boşver, Konsept 1'e göre siteyi kodla; 3D
 - Motifler 3D: motifler.js tanımlarından kabartma plaket (madalyon + zemin + işleme), orta dilimin yüzüne kıvrılarak oturur; seçenekler pıtrak, koçboynuzu, göz, hayat ağacı. Parçalı ok (temren motifinden bıçaklı uç, gövde, iki tüy + horoz tüyü, gez) çantanın bölmesinde; 'Oku çıkar' ve 'Parçaları ayır' ile ayrışır, her parça renklendirilir. `tools/model3d/uretec.py`. GLB 2,26 MB.
 - Kullanıcı videosundaki hata giderildi: sayfalar arası geçişte (enhanced navigation) eski görüntüleyici kapanmıyor, iki model aynı tuvalde karışıyordu; artık her kurulum kendi tuvali ve dinleyicileriyle açılıp ürün değişince kapanıyor. Ok çantadan çıkarıldı (K-25); motif yeri seçimi: yan yüz / kapağın üstü.
 - Sıradaki: montajı kullanıcı kontrol etsin; renkler ve parça seçenekleri satıcı paneline + veritabanına taşınsın, seçim Heybe'ye yazılsın (sunucu doğrulamalı); ürün sayfasına "3D incele" bağlantısı; GLB'yi 1,5 MB bütçesine indirmek (kulp seyreltme, konum nicemleme).
+
+## Alt kategoriler ve rehber yazıları (2026-12-09), dal `eleven/2026-12-04-kervansaray-tasarim`
+- Kullanıcı isteği: kategorilerin alt kategorileri panelden yönetilsin; ana sayfadaki rehber kartları "Devamını oku" ile tam sayfaya gitsin, satıcı yeni yazı ekleyip motifini seçebilsin (K-27).
+- Alt kategori: `Category.ParentId` (tek seviye). Panelde "Üst kategori" seçimi, ağaç görünümü; ürün formunda alt kategoriler "— " ile. Menü ve ana sayfa yalnızca ana kategorileri gösterir; ana kategori sayfası alt kategorilerin ürünlerini de listeler ve "Tümü · alt kategoriler" satırı çıkar; alt kategori sayfasında yol üst kategoriyi içerir, filtre boşsa üst kategorinin filtreleri kullanılır.
+- Rehber: `catalog.Guides` tablosu (migration `AltKategoriVeRehber`), `GuideService`, `/rehberler`, `/rehber/{adres}`, satıcı paneli `/satici/rehberler` (başlık, adres, özet, yazı, motif + canlı önizleme, ek bağlantı, sıra, yayın/taslak, iki adımlı silme). Yazı düz metin: boş satır paragraf, `## ` ara başlık, `- ` madde; HTML yorumlanmaz. Geliştirme seed'i mevcut üç rehberi uzun metinleriyle ekler.
+- Düzeltme: `motifler.js` içinde mitoloji bloğu 4 kez kopyalanmıştı (103 KB → 47 KB; eski kopyalar son kopyanın alt kümesiydi).
+- Geliştirmede satıcı şifresi kurtarma: `dotnet run -- --Seed:ResetAdminPassword=true` (yeni şifre user-secrets'taki `Seed:AdminPassword`).
+- **Doğrulandı:** 35/35 test (yeni entegrasyon testleri: alt kategori listeleme ve sayımı, tek seviye ve silme kuralı, rehber kaydı/taslak/adres çakışması). Tarayıcıda (5226): ana sayfa kartları ve "Devamını oku", rehber sayfası, `/rehberler`, olmayan rehber mesajı, alt kategori satırının görünümü (örnek işaretlemeyle), motif önizleme fonksiyonu. **Doğrulanmadı:** satıcı panelindeki rehber ve kategori formları tarayıcıda (giriş gerekiyor; kullanıcı dener).
+- Önceden kalan, dokunulmadı: sitenin genel 404 sayfası çıplak İngilizce "Not Found" gösteriyor; konsolda her sayfada bir satır içi betik CSP hatası var.
 
 ## Sıradaki adımlar
 1. Ödeme entegrasyonu (iyzico/PayTR; sağlayıcının ürün kategorisini kabul ettiği teyit edildikten sonra).

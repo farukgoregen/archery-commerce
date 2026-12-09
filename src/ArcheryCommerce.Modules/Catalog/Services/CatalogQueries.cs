@@ -7,7 +7,13 @@ namespace ArcheryCommerce.Catalog.Services;
 
 public sealed record FacetOption(string Value, string Label, int Count, bool Selected);
 public sealed record Facet(string Key, string Label, IReadOnlyList<FacetOption> Options);
-public sealed record BrowseResult(Category Category, PagedResult<Product> Products, IReadOnlyList<Facet> Facets, int ActiveFilterCount);
+public sealed record BrowseResult(Category Category, PagedResult<Product> Products, IReadOnlyList<Facet> Facets, int ActiveFilterCount)
+{
+    /// <summary>Alt kategoriyse üst kategorisi (sayfa yolu için).</summary>
+    public Category? Parent { get; init; }
+    /// <summary>Ana kategoriyse vitrindeki alt kategorileri; alt kategoriyse kardeşleri.</summary>
+    public IReadOnlyList<Category> Subcategories { get; init; } = [];
+}
 
 /// <summary>Vitrin sorguları. Katalog küçük olduğu için (yüzlerce SKU) faceting kategori içinde bellekte yapılır.</summary>
 public sealed class CatalogQueries(CatalogDbContext db)
@@ -27,9 +33,22 @@ public sealed class CatalogQueries(CatalogDbContext db)
     public Task<List<Category>> GetCategoriesAsync(CancellationToken ct = default) =>
         db.Categories.AsNoTracking().Where(c => c.IsActive).OrderBy(c => c.SortOrder).ThenBy(c => c.Name).ToListAsync(ct);
 
-    public async Task<Dictionary<int, int>> CountByCategoryAsync(CancellationToken ct = default) =>
-        await db.Products.Where(p => p.IsPublished).GroupBy(p => p.CategoryId)
+    /// <summary>Menü ve ana sayfa için yalnızca ana kategoriler (alt kategoriler kendi üst kategorisinin sayfasında listelenir).</summary>
+    public async Task<List<Category>> GetMainCategoriesAsync(CancellationToken ct = default) =>
+        (await GetCategoriesAsync(ct)).Where(c => c.ParentId is null).ToList();
+
+    /// <summary>Kategori başına yayındaki ürün sayısı; ana kategorinin sayısına alt kategorilerinin ürünleri de eklenir.</summary>
+    public async Task<Dictionary<int, int>> CountByCategoryAsync(CancellationToken ct = default)
+    {
+        var own = await db.Products.Where(p => p.IsPublished).GroupBy(p => p.CategoryId)
             .Select(g => new { g.Key, Count = g.Count() }).ToDictionaryAsync(x => x.Key, x => x.Count, ct);
+        var parents = await db.Categories.AsNoTracking().Where(c => c.ParentId != null)
+            .Select(c => new { c.Id, Parent = c.ParentId!.Value }).ToListAsync(ct);
+        var total = new Dictionary<int, int>(own);
+        foreach (var c in parents)
+            if (own.TryGetValue(c.Id, out var n)) total[c.Parent] = total.GetValueOrDefault(c.Parent) + n;
+        return total;
+    }
 
     public Task<List<Product>> GetFeaturedAsync(int take, CancellationToken ct = default) =>
         Published.Where(p => p.IsFeatured).OrderByDescending(p => p.UpdatedAt).Take(take).AsSplitQuery().ToListAsync(ct);
@@ -46,9 +65,21 @@ public sealed class CatalogQueries(CatalogDbContext db)
     {
         var category = await db.Categories.AsNoTracking().FirstOrDefaultAsync(c => c.Slug == categorySlug && c.IsActive, ct);
         if (category is null) return null;
+        Category? parent = null;
+        if (category.ParentId is { } pid)
+        {
+            parent = await db.Categories.AsNoTracking().FirstOrDefaultAsync(c => c.Id == pid && c.IsActive, ct);
+            if (parent is null) return null; // üst kategorisi gizlenmiş alt kategori de gizlidir
+        }
+        var familyId = parent?.Id ?? category.Id;
+        var subcategories = await db.Categories.AsNoTracking().Where(c => c.ParentId == familyId && c.IsActive)
+            .OrderBy(c => c.SortOrder).ThenBy(c => c.Name).ToListAsync(ct);
 
-        var all = await Published.Where(p => p.CategoryId == category.Id).AsSplitQuery().ToListAsync(ct);
-        var dimensions = BuildDimensions(category, all);
+        // Ana kategori sayfası alt kategorilerin ürünlerini de gösterir.
+        var ids = parent is null ? subcategories.Select(c => c.Id).Append(category.Id).ToList() : [category.Id];
+        var all = await Published.Where(p => ids.Contains(p.CategoryId)).AsSplitQuery().ToListAsync(ct);
+        // Alt kategoride filtre tanımlanmadıysa üst kategorinin filtreleri kullanılır.
+        var dimensions = BuildDimensions(string.IsNullOrWhiteSpace(category.FilterKeys) && parent is not null ? parent : category, all);
 
         string[] Selected(string key) => filters.TryGetValue(key, out var v) ? v : [];
         bool Matches(Product p, Dimension? except) => dimensions.All(d =>
@@ -72,7 +103,10 @@ public sealed class CatalogQueries(CatalogDbContext db)
         page = Math.Max(1, page);
         var items = ordered.Skip((page - 1) * PageSize).Take(PageSize).ToList();
         var active = dimensions.Sum(d => Selected(d.Key).Length);
-        return new BrowseResult(category, new PagedResult<Product>(items, filtered.Count, page, PageSize), facets, active);
+        return new BrowseResult(category, new PagedResult<Product>(items, filtered.Count, page, PageSize), facets, active)
+        {
+            Parent = parent, Subcategories = subcategories,
+        };
     }
 
     public async Task<List<Product>> SearchAsync(string query, int take = 48, CancellationToken ct = default)

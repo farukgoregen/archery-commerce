@@ -813,3 +813,41 @@ table.spec th::before { content: ""; position: absolute; left: 10px; top: 50%; w
 .stil-sirma .m-goz { fill: #E8E4DA; }
 .teknik-lake { background: #5A1410; color: #F1E4C6; }
 .teknik-sirma { background: #1E3A2E; color: #F1E4C6; }
+
+/* ---------- alt kategoriler (kategori sayfası) ---------- */
+.alt-kat { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 0; margin: -6px 0 24px; }
+.alt-kat a { display: inline-flex; align-items: center; padding: 6px 14px; text-decoration: none; font-weight: 500; color: var(--graphite); border-bottom: 2px solid transparent; }
+.alt-kat a:first-child { padding-left: 0; }
+.alt-kat a + a::before { content: ""; width: 5px; height: 5px; margin: 0 14px 0 -14px; border: 1px solid var(--bakir); transform: translateX(-3px) rotate(45deg); opacity: .8; }
+.alt-kat a:hover { color: var(--obsidian); }
+.alt-kat a.active { color: var(--obsidian); font-weight: 600; text-decoration: underline; text-decoration-color: var(--kizil); text-decoration-thickness: 2px; text-underline-offset: 7px; }
+
+/* ---------- rehber kartları: bağlantılar kartın dibinde ---------- */
+.guide { display: flex; flex-direction: column; gap: 10px; }
+.guide h3 a { color: inherit; text-decoration: none; }
+.guide h3 a:hover { color: var(--kizil); }
+.guide-linkler { margin-top: auto; padding-top: 6px; display: flex; flex-wrap: wrap; gap: 6px 20px; }
+.guide-linkler .ikincil { font-weight: 500; color: var(--graphite); }
+
+/* ---------- rehber yazısı ---------- */
+.rehber { max-width: 720px; padding: 8px 0 48px; }
+.rehber-bas { display: grid; gap: 12px; padding-bottom: 26px; margin-bottom: 30px; position: relative; border-bottom: 1px solid var(--stone); }
+.rehber-bas::after { content: ""; position: absolute; left: 0; bottom: -5px; width: 9px; height: 9px; background: var(--porcelain); border: 1px solid var(--bakir); transform: rotate(45deg); }
+.rehber-simge { display: block; width: 72px; height: 72px; }
+.rehber-bas h1 { font: 700 clamp(1.9rem, 1.4rem + 2vw, 2.6rem)/1.15 var(--font-serif); margin: 0; }
+.rehber-ozet { font: 400 1.2rem/1.55 var(--font-serif); color: var(--graphite); margin: 0; max-width: 60ch; }
+.rehber-govde { font: 400 1.125rem/1.75 var(--font-serif); max-width: 66ch; }
+.rehber-govde p { margin: 0 0 1.1em; }
+.rehber-govde h2 { font: 700 1.4rem/1.3 var(--font-serif); margin: 1.6em 0 .5em; }
+.rehber-govde ul { list-style: none; margin: 0 0 1.2em; padding: 0; display: grid; gap: .45em; }
+.rehber-govde li { position: relative; padding-left: 22px; }
+.rehber-govde li::before { content: ""; position: absolute; left: 3px; top: .72em; width: 6px; height: 6px; border: 1px solid var(--bakir); transform: rotate(45deg); }
+.rehber-eylem { margin-top: 28px; }
+
+/* ---------- satıcı paneli: motif seçimi ve alt kategori satırı ---------- */
+.motif-secim { display: flex; align-items: center; gap: 12px; }
+.motif-secim select { flex: 1; }
+.motif-onizleme { flex: none; width: 56px; height: 56px; display: grid; place-items: center; background: var(--porcelain); border: 1px solid var(--stone); }
+.motif-onizleme svg { width: 46px; height: 46px; }
+.alt-satir td:nth-child(2) { padding-left: 30px; }
+.alt-isaret { display: inline-block; width: 10px; height: 10px; margin: 0 8px 2px -18px; border-left: 1px solid var(--stone); border-bottom: 1px solid var(--stone); }

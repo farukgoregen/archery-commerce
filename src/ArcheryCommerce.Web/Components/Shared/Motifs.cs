@@ -129,6 +129,19 @@ public static class Motifs
         return a == own ? $"{b} {Pool[(h + 3) % Pool.Length]}" : $"{a} {b}";
     }
 
+    /// <summary>Başlık motifleri (K-23): okçuluk nesneleri, kilim motifleriyle aynı çizgi.</summary>
+    public static readonly IReadOnlyList<(string Key, string Name)> Headings =
+    [
+        ("yay", "Yay"), ("temren", "Temren"), ("tirkes", "Tirkeş"), ("zihgir", "Zihgir"), ("puta", "Puta"),
+        ("kaftan", "Kaftan"), ("set", "Set"), ("carsi", "Çarşı kapısı"), ("seviye", "Basamak"), ("tezgah", "Tezgâh"), ("disiplin", "Dört yön"),
+    ];
+
+    /// <summary>Rehber yazılarında seçilebilecek motifler. Mitoloji önerileri onaylanana kadar listede yok.</summary>
+    public static IEnumerable<(string Key, string Name)> GuideOptions =>
+        Headings.Concat(All.Select(m => (m.Key, m.Name)));
+
+    public static bool IsGuideOption(string key) => GuideOptions.Any(o => o.Key == key);
+
     /// <summary>Ürün sayfasındaki motif notu için ad (küçük harf), söz ve sözün atasözü olup olmadığı.</summary>
     public static (string Name, string Soz, bool Atasozu) Describe(string ad)
     {

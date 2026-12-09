@@ -90,7 +90,7 @@
 
     protected override async Task OnInitializedAsync()
     {
-        categories = await Catalog.GetCategoriesAsync();
+        categories = await Catalog.GetMainCategoriesAsync();
         cartCount = await Carts.CountAsync(CartCookie.Get());
     }
 

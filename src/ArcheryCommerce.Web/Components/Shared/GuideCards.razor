@@ -1,0 +1,19 @@
+@* Rehber kartları (ana sayfa ve /rehberler). Kart motifi satıcının seçtiği motiftir. *@
+<div class="guides">
+    @foreach (var (g, i) in Items.Select((g, i) => (g, i)))
+    {
+        <article class="guide">
+            <span class="guide-simge" data-ciz="@g.Motif" data-boyut="46" data-gecikme="@((i % 3) * 120)"></span>
+            <h3><a href="/rehber/@g.Slug">@g.Title</a></h3>
+            <p>@g.Summary</p>
+            <div class="guide-linkler">
+                <a class="link" href="/rehber/@g.Slug" aria-label="@g.Title: devamını oku">Devamını oku</a>
+                @if (g.LinkUrl is not null) { <a class="link ikincil" href="@g.LinkUrl">@g.LinkText</a> }
+            </div>
+        </article>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<Guide> Items { get; set; } = [];
+}

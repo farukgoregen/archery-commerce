@@ -64,6 +64,7 @@ public static class DatabaseSetup
 
                 var db0 = sp.GetRequiredService<CatalogDbContext>();
                 if (!await db0.Categories.AnyAsync(ct)) await SeedCatalogAsync(db0, ct);
+                if (!await db0.Guides.AnyAsync(ct)) await SeedGuidesAsync(db0, ct);
                 return;
             }
             var admin = await users.FindByEmailAsync(email);
@@ -79,6 +80,80 @@ public static class DatabaseSetup
 
         var db = sp.GetRequiredService<CatalogDbContext>();
         if (!await db.Categories.AnyAsync(ct)) await SeedCatalogAsync(db, ct);
+        if (!await db.Guides.AnyAsync(ct)) await SeedGuidesAsync(db, ct);
+    }
+
+    /// <summary>Ana sayfadaki üç rehber kartının ilk yazıları. Satıcı panelinden (/satici/rehberler) değiştirilebilir.</summary>
+    private static async Task SeedGuidesAsync(CatalogDbContext db, CancellationToken ct)
+    {
+        var now = DateTimeOffset.UtcNow;
+        db.Guides.AddRange(
+            new Guide
+            {
+                Slug = "kac-libre-yayla-baslamaliyim", Title = "Kaç libre yayla başlamalıyım?", Motif = "tarak", SortOrder = 1,
+                LinkUrl = "/yay-secim-sihirbazi", LinkText = "Sihirbazı aç", CreatedAt = now, UpdatedAt = now,
+                Summary = "Kaynakların çoğu yeni başlayanlara 20–35 lb aralığını öneriyor. Çekiş boyun etiketteki değeri değiştirir.",
+                Body = """
+                    Çekiş ağırlığı, yayı tam çekişte tutmak için gereken kuvvettir ve libre (lb) ile yazılır. Yeni başlayanların en sık yaptığı hata gereğinden ağır bir yayla başlamaktır: form bozulur, omuz yorulur, atış zevki kaçar.
+
+                    ## Genel aralık
+                    - Yetişkin yeni başlayanlar için kaynakların çoğu 20–35 lb aralığını önerir.
+                    - Çocuk ve gençler için bu aralık daha düşüktür.
+                    - Düzenli çalışan bir okçu, formu oturdukça ağırlığı adım adım artırabilir.
+
+                    ## Çekiş boyu etiketi değiştirir
+                    Yayın üzerindeki değer çoğunlukla 28" çekiş boyunda ölçülür. Senin çekiş boyun daha kısaysa yay daha hafif, daha uzunsa daha ağır hisseder. Farkın ne kadar olduğu yaydan yaya değişir; ürün sayfasındaki ölçü notunu oku.
+
+                    ## Kendini dene
+                    Yayı titremeden tam çekebiliyor, birkaç saniye tutabiliyor ve bir atış seansı boyunca formunu koruyorsan ağırlık sana uygundur. Omzun kalkıyorsa ya da kirişi her seferinde aynı noktaya çekemiyorsan yay ağır geliyordur.
+
+                    Emin değilsen bir hocayla ya da kulüple birlikte dene. Yay seçim sihirbazı da boyuna, kol açıklığına ve deneyimine göre bir aralık önerir.
+                    """,
+            },
+            new Guide
+            {
+                Slug = "ok-agirligi-ve-gpp", Title = "Ok ağırlığı ve GPP", Motif = "kus", SortOrder = 2, CreatedAt = now, UpdatedAt = now,
+                Summary = "Geleneksel yaylarda libre başına en az 9 grain önerilir. Her yay sayfasında senin seçtiğin libreye göre hesaplıyoruz.",
+                Body = """
+                    GPP (grain per pound), okun toplam ağırlığının yayın çekiş ağırlığına bölümüdür. Okun yay için yeterince ağır olup olmadığını gösterir.
+
+                    ## Neden önemli
+                    Çok hafif bir ok, yayın biriktirdiği enerjinin tamamını taşıyamaz; artan enerji yayın kollarına ve kirişe geri döner. Bu, boş atışa benzer bir zorlanmadır ve yaya zarar verebilir.
+
+                    ## Alt sınır
+                    - Geleneksel yaylarda libre başına en az 9 grain yaygın bir öneridir.
+                    - Bazı üreticiler kendi yayları için farklı bir alt sınır yazar; üreticinin değeri her zaman önce gelir.
+
+                    ## Hesap örneği
+                    35 lb bir yay için 35 × 9 = en az 315 grain'lik ok gerekir. Bir grain yaklaşık 0,065 gram olduğundan bu, yaklaşık 20 gram eder.
+
+                    ## Ağır ok, hafif ok
+                    Ağır ok daha yavaş ama daha sessizdir ve yaya daha az yük bindirir. Hafif ok daha hızlı ve düz uçar, ama alt sınırın altına inmemelidir.
+
+                    Her yay sayfasında seçtiğin libreye göre bu alt sınırı senin için hesaplıyoruz.
+                    """,
+            },
+            new Guide
+            {
+                Slug = "zihgir-olcusu-nasil-alinir", Title = "Zihgir ölçüsü nasıl alınır?", Motif = "bukagi", SortOrder = 3, CreatedAt = now, UpdatedAt = now,
+                Summary = "Başparmak tabanını ve eklemini ayrı ölç, ikisinin arasını seç. Gün sonunda ölçmek daha doğru sonuç verir.",
+                Body = """
+                    Zihgir, Türk okçuluğunda kirişi başparmakla çekmek için takılan yüzüktür. Doğru ölçü hem rahatlık hem güvenlik içindir: bol bir zihgir atış sırasında dönebilir ya da parmaktan kayabilir, dar bir zihgir parmağı sıkar.
+
+                    ## Nasıl ölçülür
+                    - İnce bir kâğıt şerit ya da esnemeyen bir ip al.
+                    - Kirişi çeken elinin başparmağını ölç (sağ elle çekiyorsan sağ başparmak).
+                    - Önce başparmak tabanının çevresini, sonra eklemin üzerinden çevresini ölç.
+                    - Şeridi işaretle ve cetvelle milimetre olarak oku.
+
+                    ## Hangi ölçüyü seçmeli
+                    Zihgir eklemden geçip tabana oturur. Eklem tabandan kalınsa ikisinin arasındaki bir ölçüyü seç: eklemden biraz zorlanarak geçmeli, tabanda ise dönmemeli.
+
+                    ## Ne zaman ölçmeli
+                    Parmaklar gün içinde ve sıcakta bir miktar kalınlaşır. Gün sonunda, oda sıcaklığında ölçmek daha doğru sonuç verir.
+                    """,
+            });
+        await db.SaveChangesAsync(ct);
     }
 
     private static async Task SeedCatalogAsync(CatalogDbContext db, CancellationToken ct)

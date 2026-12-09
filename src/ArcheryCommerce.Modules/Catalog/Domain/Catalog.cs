@@ -10,6 +10,10 @@ public sealed class Category
     public bool IsActive { get; set; } = true;
     /// <summary>Bu kategoride filtre olarak gösterilecek özellik adları (ör. "Stil,Malzeme,Seviye").</summary>
     public string FilterKeys { get; set; } = string.Empty;
+    /// <summary>Alt kategoriyse üst kategorisi (tek seviye: üst kategorinin kendisi alt kategori olamaz).</summary>
+    public int? ParentId { get; set; }
+    public Category? Parent { get; set; }
+    public List<Category> Children { get; set; } = [];
     public List<Product> Products { get; set; } = [];
 
     public IReadOnlyList<string> FilterKeyList =>

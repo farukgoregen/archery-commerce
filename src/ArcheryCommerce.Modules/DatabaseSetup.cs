@@ -40,8 +40,28 @@ public static class DatabaseSetup
         {
             var users = sp.GetRequiredService<UserManager<ApplicationUser>>();
             // Satıcı giriş adını panelden değiştirdiyse eski adresle yeni hesap açılmasın: zaten bir yönetici varsa dokunma.
-            if ((await users.GetUsersInRoleAsync(Roles.Admin)).Count > 0)
+            var yoneticiler = await users.GetUsersInRoleAsync(Roles.Admin);
+            if (yoneticiler.Count > 0)
             {
+                // Şifresini unutan satıcı için tek seferlik kurtarma (yalnızca Development, çünkü bu metot orada çağrılır):
+                //   dotnet run -- --Seed:ResetAdminPassword=true
+                // Yeni şifre kullanıcının kendi user-secrets'ındaki Seed:AdminPassword'dür; koda ya da loga yazılmaz.
+                if (config.GetValue("Seed:ResetAdminPassword", false))
+                {
+                    foreach (var y in yoneticiler)
+                    {
+                        var token = await users.GeneratePasswordResetTokenAsync(y);
+                        var rr = await users.ResetPasswordAsync(y, token, password);
+                        if (rr.Succeeded)
+                        {
+                            await users.SetLockoutEndDateAsync(y, null);
+                            await users.ResetAccessFailedCountAsync(y);
+                            log.LogWarning("Satıcı şifresi user-secrets'taki Seed:AdminPassword ile sıfırlandı. Giriş adı: {UserName}", y.UserName);
+                        }
+                        else log.LogWarning("Satıcı şifresi sıfırlanamadı: {Errors}", string.Join("; ", rr.Errors.Select(e => e.Description)));
+                    }
+                }
+
                 var db0 = sp.GetRequiredService<CatalogDbContext>();
                 if (!await db0.Categories.AnyAsync(ct)) await SeedCatalogAsync(db0, ct);
                 return;

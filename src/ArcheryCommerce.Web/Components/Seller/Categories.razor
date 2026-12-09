@@ -48,12 +48,87 @@
                 </div>
                 <div class="field"><label for="s">Adres</label><InputText id="s" @bind-Value="model.Slug" placeholder="boşsa addan üretilir" /></div>
                 <div class="field"><label for="d">Açıklama</label><InputTextArea id="d" @bind-Value="model.Description" rows="3" /><span class="help">Kategori sayfasında başlığın altında görünür.</span></div>
-                <div class="field"><label for="f">Filtre olarak gösterilecek özellikler</label><InputText id="f" @bind-Value="model.FilterKeys" placeholder="Stil, Malzeme, Seviye" /><span class="help">Ürün özelliklerindeki adlarla aynı yazılmalı. Çekiş ağırlığı, el yönü, beden ve renk filtreleri otomatik eklenir. Alt kategoride boş bırakırsan üst kategorinin filtreleri kullanılır.</span></div>
+                <fieldset class="filtre-duzen">
+                    <legend>Yandaki filtreler</legend>
+                    <p class="help" style="margin:0">Kategori sayfasının solundaki gruplar. Seçenekler ürünlerden gelir: bir yayın Stil özelliğine “Türk” yazarsan “Türk” seçeneği burada çıkar. İşaretini kaldırdığın seçenek vitrinde görünmez.</p>
+                    @if (model.ParentId is not null)
+                    {
+                        <label class="consent"><input type="checkbox" checked="@model.InheritFilters" @onchange="e => model.InheritFilters = (bool)e.Value!" /> Üst kategorinin filtrelerini kullan</label>
+                    }
+                    @if (model.ParentId is null || !model.InheritFilters)
+                    {
+                        @for (var i = 0; i < model.Filters.Count; i++)
+                        {
+                            var f = model.Filters[i];
+                            var idx = i;
+                            <div class="filtre-satir @(f.Visible ? null : "kapali")">
+                                <div class="filtre-ust">
+                                    <div class="filtre-sira">
+                                        <button type="button" class="ikon-btn" title="Yukarı taşı" aria-label="@f.Label yukarı taşı" disabled="@(idx == 0)" @onclick="() => Move(idx, -1)">▲</button>
+                                        <button type="button" class="ikon-btn" title="Aşağı taşı" aria-label="@f.Label aşağı taşı" disabled="@(idx == model.Filters.Count - 1)" @onclick="() => Move(idx, 1)">▼</button>
+                                    </div>
+                                    <input class="filtre-ad" aria-label="Filtre başlığı" value="@f.Label" @onchange="e => f.Label = e.Value?.ToString() ?? string.Empty" />
+                                    <label class="filtre-goster"><input type="checkbox" checked="@f.Visible" @onchange="e => f.Visible = (bool)e.Value!" /> Göster</label>
+                                    <button type="button" class="link" @onclick="() => model.Filters.RemoveAt(idx)">Kaldır</button>
+                                </div>
+                                <small class="muted">@KindText(f)</small>
+                                @if (f.Kind == FilterSetting.Lb)
+                                {
+                                    <div class="aralik-liste">
+                                        @for (var j = 0; j < f.Ranges.Count; j++)
+                                        {
+                                            var r = f.Ranges[j];
+                                            var jdx = j;
+                                            <div class="aralik">
+                                                <input type="number" min="0" max="999" aria-label="En az lb" value="@r.Min" @onchange="e => r.Min = int.TryParse(e.Value?.ToString(), out var v) ? v : r.Min" />
+                                                <span>–</span>
+                                                <input type="number" min="0" max="999" aria-label="En çok lb" value="@r.Max" @onchange="e => r.Max = int.TryParse(e.Value?.ToString(), out var v) ? v : r.Max" />
+                                                <span>lb</span>
+                                                <input class="aralik-ad" aria-label="Görünen yazı" value="@r.Label" placeholder="ör. 26–35 lb" @onchange="e => r.Label = e.Value?.ToString() ?? string.Empty" />
+                                                <button type="button" class="link" @onclick="() => f.Ranges.RemoveAt(jdx)">Sil</button>
+                                            </div>
+                                        }
+                                        <button type="button" class="link" @onclick="() => f.Ranges.Add(new LbRange { Min = 0, Max = 0 })">Aralık ekle</button>
+                                    </div>
+                                }
+                                else if (f.Kind != FilterSetting.Stock)
+                                {
+                                    var values = ValuesFor(f);
+                                    @if (values.Count == 0)
+                                    {
+                                        <small class="muted">Bu kategoride henüz bu bilgiye sahip ürün yok. Ürünlere eklendiğinde seçenekler burada görünür.</small>
+                                    }
+                                    else
+                                    {
+                                        <div class="secenekler">
+                                            @foreach (var v in values)
+                                            {
+                                                <label><input type="checkbox" checked="@(!f.Hidden.Contains(v))" @onchange="e => Toggle(f, v, (bool)e.Value!)" /> @v</label>
+                                            }
+                                        </div>
+                                    }
+                                }
+                            </div>
+                        }
+                        <div class="filtre-ekle">
+                            <select aria-label="Eklenecek filtre" @bind="eklenecek">
+                                <option value="">Filtre ekle…</option>
+                                @foreach (var (val, text) in Addable()) { <option value="@val">@text</option> }
+                                <option value="yeni">Yeni ürün özelliği…</option>
+                            </select>
+                            @if (eklenecek == "yeni")
+                            {
+                                <input aria-label="Özellik adı" placeholder="ör. Kabza" @bind="yeniOzellik" />
+                            }
+                            <button type="button" class="btn btn-secondary btn-sm" disabled="@(string.IsNullOrEmpty(eklenecek) || (eklenecek == "yeni" && string.IsNullOrWhiteSpace(yeniOzellik)))" @onclick="Add">Ekle</button>
+                        </div>
+                    }
+                </fieldset>
                 <div class="field"><label for="o">Sıra</label><InputNumber id="o" @bind-Value="model.SortOrder" /></div>
                 <label class="consent"><InputCheckbox @bind-Value="model.IsActive" /> Vitrinde göster</label>
                 <div style="display:flex;gap:8px;flex-wrap:wrap">
                     <button class="btn btn-primary btn-sm" type="submit" disabled="@Busy">Kaydet</button>
-                    @if (model.Id is not null) { <button class="btn btn-secondary btn-sm" type="button" @onclick="() => model = new()">Yeni kategori</button> }
+                    @if (model.Id is not null) { <button class="btn btn-secondary btn-sm" type="button" @onclick="New">Yeni kategori</button> }
                 </div>
             </div>
         </EditForm>
@@ -62,21 +137,90 @@
 
 @code {
     private List<Category> categories = [];
-    private CategoryEditModel model = new();
+    private CategoryEditModel model = NewModel();
+    private Dictionary<string, List<string>> options = [];
+    private string eklenecek = "";
+    private string? yeniOzellik;
 
     protected override Task OnInitializedAsync() => Load();
     private async Task Load() => categories = CatalogAdmin.OrderAsTree(await Use<CatalogAdmin, List<Category>>(s => s.ListCategoriesAsync()));
 
-    private void Edit(Category c) => model = new CategoryEditModel
+    private static CategoryEditModel NewModel() => new() { Filters = CategoryFilters.Defaults(new Category { Name = "", Slug = "" }) };
+
+    private void New() { model = NewModel(); options = []; eklenecek = ""; }
+
+    private async Task Edit(Category c)
     {
-        Id = c.Id, Name = c.Name, Slug = c.Slug, Description = c.Description, SortOrder = c.SortOrder, IsActive = c.IsActive, FilterKeys = c.FilterKeys, ParentId = c.ParentId,
+        model = new CategoryEditModel
+        {
+            Id = c.Id, Name = c.Name, Slug = c.Slug, Description = c.Description, SortOrder = c.SortOrder, IsActive = c.IsActive, ParentId = c.ParentId,
+            Filters = CatalogAdmin.FiltersFor(c), InheritFilters = c.ParentId is not null && !CategoryFilters.HasOwn(c),
+        };
+        eklenecek = ""; yeniOzellik = null;
+        options = await Use<CatalogAdmin, Dictionary<string, List<string>>>(s => s.GetFilterOptionsAsync(c.Id));
+    }
+
+    private List<string> ValuesFor(FilterSetting f)
+    {
+        var d = f.Kind == FilterSetting.Spec ? "spec:" + f.SpecName : f.Kind;
+        var found = options.TryGetValue(d, out var v) ? v : [];
+        return found.Concat(f.Hidden.Where(h => !found.Contains(h))).ToList(); // ürünü kalmamış gizli değerler de görünsün
+    }
+
+    private static string KindText(FilterSetting f) => f.Kind switch
+    {
+        FilterSetting.Lb => "Çekiş ağırlığı: aralıkları sen belirlersin; ürün varyantlarındaki lb değerine göre süzer.",
+        FilterSetting.Hand => "Varyantların el yönünden gelir.",
+        FilterSetting.Size => "Varyantların bedeninden gelir.",
+        FilterSetting.Color => "Varyantların renginden gelir.",
+        FilterSetting.Stock => "Yalnızca stokta olanları gösterme seçeneği.",
+        _ => $"Ürün özelliği: {f.SpecName}",
     };
+
+    private IEnumerable<(string Value, string Text)> Addable()
+    {
+        foreach (var k in new[] { FilterSetting.Lb, FilterSetting.Hand, FilterSetting.Size, FilterSetting.Color, FilterSetting.Stock })
+            if (!model.Filters.Any(f => f.Kind == k)) yield return (k, FilterSetting.DefaultLabel(k));
+        foreach (var name in options.Keys.Where(x => x.StartsWith("spec:")).Select(x => x[5..]).OrderBy(x => x))
+            if (!model.Filters.Any(f => f.Kind == FilterSetting.Spec && string.Equals(f.SpecName, name, StringComparison.OrdinalIgnoreCase)))
+                yield return ("spec:" + name, $"Ürün özelliği: {name}");
+    }
+
+    private void Add()
+    {
+        FilterSetting f;
+        if (eklenecek == "yeni")
+        {
+            var name = yeniOzellik?.Trim();
+            if (string.IsNullOrEmpty(name)) return;
+            f = new FilterSetting { Kind = FilterSetting.Spec, SpecName = name, Label = name };
+        }
+        else if (eklenecek.StartsWith("spec:")) f = new FilterSetting { Kind = FilterSetting.Spec, SpecName = eklenecek[5..], Label = eklenecek[5..] };
+        else if (eklenecek.Length > 0) f = new FilterSetting { Kind = eklenecek, Label = FilterSetting.DefaultLabel(eklenecek), Ranges = eklenecek == FilterSetting.Lb ? CategoryFilters.DefaultRanges() : [] };
+        else return;
+        // stok filtresi hep en altta kalsın
+        var stock = model.Filters.FindIndex(x => x.Kind == FilterSetting.Stock);
+        if (stock >= 0 && f.Kind != FilterSetting.Stock) model.Filters.Insert(stock, f); else model.Filters.Add(f);
+        eklenecek = ""; yeniOzellik = null;
+    }
+
+    private void Move(int i, int d)
+    {
+        var j = i + d;
+        if (j < 0 || j >= model.Filters.Count) return;
+        (model.Filters[i], model.Filters[j]) = (model.Filters[j], model.Filters[i]);
+    }
+
+    private static void Toggle(FilterSetting f, string v, bool show)
+    {
+        if (show) f.Hidden.Remove(v); else if (!f.Hidden.Contains(v)) f.Hidden.Add(v);
+    }
 
     private Task Save() => Guard(async () =>
     {
         var r = await Use<CatalogAdmin, Result<int>>(s => s.SaveCategoryAsync(model));
         if (!r.Succeeded) { Error = r.Error; return; }
-        Notice = "Kategori kaydedildi."; model = new(); await Load();
+        Notice = "Kategori kaydedildi."; New(); await Load();
     });
 
     private Task Delete(int id) => Guard(async () =>

@@ -21,6 +21,7 @@ public sealed class CatalogDbContext(DbContextOptions<CatalogDbContext> options)
             e.HasIndex(x => x.Slug).IsUnique();
             e.Property(x => x.Name).HasMaxLength(120);
             e.Property(x => x.FilterKeys).HasMaxLength(300);
+            e.Property(x => x.FilterConfig).HasMaxLength(8000);
             e.Ignore(x => x.FilterKeyList);
             e.HasOne(x => x.Parent).WithMany(x => x.Children).HasForeignKey(x => x.ParentId).OnDelete(DeleteBehavior.Restrict);
         });

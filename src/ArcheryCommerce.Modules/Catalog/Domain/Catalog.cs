@@ -10,6 +10,8 @@ public sealed class Category
     public bool IsActive { get; set; } = true;
     /// <summary>Bu kategoride filtre olarak gösterilecek özellik adları (ör. "Stil,Malzeme,Seviye").</summary>
     public string FilterKeys { get; set; } = string.Empty;
+    /// <summary>Satıcının panelden kurduğu filtre grupları (JSON, bkz. CategoryFilters). Boşsa varsayılan gruplar kullanılır.</summary>
+    public string? FilterConfig { get; set; }
     /// <summary>Alt kategoriyse üst kategorisi (tek seviye: üst kategorinin kendisi alt kategori olamaz).</summary>
     public int? ParentId { get; set; }
     public Category? Parent { get; set; }

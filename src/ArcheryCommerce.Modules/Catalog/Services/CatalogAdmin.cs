@@ -55,6 +55,10 @@ public sealed class CategoryEditModel
     [StringLength(300)] public string FilterKeys { get; set; } = "";
     /// <summary>Boşsa ana kategori; doluysa bu kategorinin alt kategorisi.</summary>
     public int? ParentId { get; set; }
+    /// <summary>Kategori sayfasının yanındaki filtre grupları, ekrandaki sırasıyla.</summary>
+    public List<FilterSetting> Filters { get; set; } = [];
+    /// <summary>Alt kategori kendi filtrelerini tutmaz, üst kategorininkini kullanır.</summary>
+    public bool InheritFilters { get; set; }
 }
 
 public sealed record ProductRow(int Id, string Name, string Slug, string Category, bool IsPublished, bool IsSample,
@@ -221,9 +225,54 @@ public sealed class CatalogAdmin(CatalogDbContext db, TimeProvider clock)
         var c = m.Id is { } id ? await db.Categories.FirstAsync(x => x.Id == id, ct) : db.Categories.Add(new Category { Name = m.Name, Slug = slug }).Entity;
         c.Name = m.Name.Trim(); c.Slug = slug; c.Description = m.Description?.Trim(); c.SortOrder = m.SortOrder; c.IsActive = m.IsActive;
         c.ParentId = parentId;
-        c.FilterKeys = string.Join(',', m.FilterKeys.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries));
+        var inherit = parentId is not null && m.InheritFilters;
+        if (inherit) { c.FilterConfig = null; c.FilterKeys = ""; }
+        else
+        {
+            var check = ValidateFilters(m.Filters);
+            if (check is not null) return Result<int>.Fail(check);
+            c.FilterConfig = CategoryFilters.Serialize(m.Filters);
+            c.FilterKeys = string.Join(',', m.Filters.Where(f => f.Kind == FilterSetting.Spec && f.Visible).Select(f => f.SpecName!.Trim()));
+        }
         await db.SaveChangesAsync(ct);
         return Result<int>.Ok(c.Id);
+    }
+
+    /// <summary>Panelde düzenlemek için kategorinin geçerli filtre grupları (kaydedilmemişse varsayılanlar).</summary>
+    public static List<FilterSetting> FiltersFor(Category c) => CategoryFilters.For(c).Select(f => f.Clone()).ToList();
+
+    /// <summary>Kategorideki (ana kategoriyse alt kategorileriyle) ürünlerden gelen seçenekler; panelde gizle/göster için.</summary>
+    public async Task<Dictionary<string, List<string>>> GetFilterOptionsAsync(int? categoryId, CancellationToken ct = default)
+    {
+        if (categoryId is not { } id) return CatalogQueries.OptionValues([]);
+        var ids = await db.Categories.Where(c => c.Id == id || c.ParentId == id).Select(c => c.Id).ToListAsync(ct);
+        var products = await db.Products.AsNoTracking().Where(p => ids.Contains(p.CategoryId))
+            .Include(p => p.Specs).Include(p => p.Variants).AsSplitQuery().ToListAsync(ct);
+        return CatalogQueries.OptionValues(products);
+    }
+
+    private static string? ValidateFilters(List<FilterSetting> filters)
+    {
+        string[] kinds = [FilterSetting.Lb, FilterSetting.Hand, FilterSetting.Size, FilterSetting.Color, FilterSetting.Stock, FilterSetting.Spec];
+        if (filters.Count > 20) return "En fazla 20 filtre grubu eklenebilir.";
+        foreach (var f in filters)
+        {
+            if (!kinds.Contains(f.Kind)) return "Bilinmeyen filtre türü.";
+            if (f.Kind == FilterSetting.Spec && string.IsNullOrWhiteSpace(f.SpecName)) return "Ürün özelliği filtresinde özellik adı boş olamaz.";
+            f.SpecName = f.Kind == FilterSetting.Spec ? f.SpecName!.Trim() : null;
+            f.Label = string.IsNullOrWhiteSpace(f.Label) ? (f.SpecName ?? FilterSetting.DefaultLabel(f.Kind)) : f.Label.Trim();
+            if (f.Label.Length > 60) return "Filtre başlığı en fazla 60 karakter.";
+            f.Hidden = f.Hidden.Where(h => !string.IsNullOrWhiteSpace(h)).Distinct().ToList();
+            if (f.Kind != FilterSetting.Lb) f.Ranges = [];
+            foreach (var r in f.Ranges)
+            {
+                if (r.Min < 0 || r.Max > 999 || r.Min > r.Max) return $"Çekiş ağırlığı aralığı geçersiz: {r.Min}–{r.Max} lb (0–999, alt değer üst değerden büyük olamaz).";
+                r.Label = string.IsNullOrWhiteSpace(r.Label) ? $"{r.Min}–{r.Max} lb" : r.Label.Trim();
+            }
+        }
+        var groups = filters.GroupBy(f => f.Key).FirstOrDefault(g => g.Count() > 1);
+        if (groups is not null) return $"\"{groups.First().Label}\" filtresi iki kez eklenmiş.";
+        return null;
     }
 
     public async Task<Result> DeleteCategoryAsync(int id, CancellationToken ct = default)

@@ -1,3 +1,4 @@
+using ArcheryCommerce.Catalog.Domain;
 using ArcheryCommerce.Catalog.Services;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -58,6 +59,51 @@ public class CategoryAndGuideTests(PostgresFixture fx)
         Assert.False((await admin.DeleteCategoryAsync(a)).Succeeded);
         Assert.True((await admin.DeleteCategoryAsync(b)).Succeeded);
         Assert.True((await admin.DeleteCategoryAsync(a)).Succeeded);
+    }
+
+    [PostgresFact]
+    public async Task Saved_filter_settings_control_groups_labels_hidden_options_and_ranges()
+    {
+        using var scope = fx.Services.CreateScope();
+        var admin = fx.Get<CatalogAdmin>(scope);
+        var catId = (await admin.SaveCategoryAsync(new CategoryEditModel { Name = "Filtre " + U(), Filters = [] })).Value;
+        async Task Product(string stil, int lb) => Assert.True((await admin.SaveProductAsync(new ProductEditModel
+        {
+            Name = "Yay " + U(), CategoryId = catId, IsPublished = true,
+            Specs = [new ProductEditModel.SpecRow { Name = "Stil", Value = stil }],
+            Variants = [new ProductEditModel.VariantRow { Sku = "F-" + U().ToUpperInvariant(), Price = 100, Stock = 1, DrawWeightLb = lb, Hand = "Sağ" }],
+        })).Succeeded);
+        await Product("Türk", 30); await Product("Macar", 40);
+
+        var options = await admin.GetFilterOptionsAsync(catId);
+        Assert.Equal(["Macar", "Türk"], options["spec:Stil"]);
+
+        var cat = (await admin.ListCategoriesAsync()).Single(c => c.Id == catId);
+        var saved = await admin.SaveCategoryAsync(new CategoryEditModel
+        {
+            Id = catId, Name = cat.Name, Slug = cat.Slug,
+            Filters =
+            [
+                new FilterSetting { Kind = FilterSetting.Spec, SpecName = "Stil", Label = "Yay tipi", Hidden = ["Macar"] },
+                new FilterSetting { Kind = FilterSetting.Lb, Label = "Libre", Ranges = [new LbRange { Min = 0, Max = 35, Label = "Hafif" }, new LbRange { Min = 36, Max = 999 }] },
+            ],
+        });
+        Assert.True(saved.Succeeded, saved.Error);
+
+        var r = await fx.Get<CatalogQueries>(scope).BrowseAsync(cat.Slug, new Dictionary<string, string[]>(), null, 1);
+        Assert.NotNull(r);
+        Assert.Equal(["Yay tipi", "Libre"], r.Facets.Select(f => f.Label)); // el yönü ve stok grupları kaldırıldı, sıra korunur
+        Assert.Equal(["Türk"], r.Facets[0].Options.Select(o => o.Label)); // Macar gizli
+        Assert.Equal(["Hafif", "36–999 lb"], r.Facets[1].Options.Select(o => o.Label));
+
+        var lb = await fx.Get<CatalogQueries>(scope).BrowseAsync(cat.Slug, new Dictionary<string, string[]> { ["lb"] = ["0-35"] }, null, 1);
+        Assert.Equal(1, lb!.Products.Total);
+
+        Assert.False((await admin.SaveCategoryAsync(new CategoryEditModel
+        {
+            Id = catId, Name = cat.Name, Slug = cat.Slug,
+            Filters = [new FilterSetting { Kind = FilterSetting.Lb, Ranges = [new LbRange { Min = 50, Max = 10 }] }],
+        })).Succeeded);
     }
 
     [PostgresFact]

@@ -16,7 +16,7 @@ partial class CatalogDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261209172430_AltKategoriVeRehber";
+    public override string LastMigrationId => "20261209174045_KategoriFiltreAyari";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -38,6 +38,10 @@ partial class CatalogDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<string>("Description")
                     .HasColumnType("text");
+
+                b.Property<string>("FilterConfig")
+                    .HasMaxLength(8000)
+                    .HasColumnType("character varying(8000)");
 
                 b.Property<string>("FilterKeys")
                     .IsRequired()

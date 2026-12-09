@@ -79,7 +79,7 @@ public sealed class CatalogQueries(CatalogDbContext db)
         var ids = parent is null ? subcategories.Select(c => c.Id).Append(category.Id).ToList() : [category.Id];
         var all = await Published.Where(p => ids.Contains(p.CategoryId)).AsSplitQuery().ToListAsync(ct);
         // Alt kategoride filtre tanımlanmadıysa üst kategorinin filtreleri kullanılır.
-        var dimensions = BuildDimensions(string.IsNullOrWhiteSpace(category.FilterKeys) && parent is not null ? parent : category, all);
+        var dimensions = BuildDimensions(!CategoryFilters.HasOwn(category) && parent is not null ? parent : category, all);
 
         string[] Selected(string key) => filters.TryGetValue(key, out var v) ? v : [];
         bool Matches(Product p, Dimension? except) => dimensions.All(d =>
@@ -147,36 +147,68 @@ public sealed class CatalogQueries(CatalogDbContext db)
         var dims = new List<Dimension>();
         var variants = products.SelectMany(p => p.ActiveVariants).ToList();
 
-        if (variants.Any(v => v.DrawWeightLb is not null))
-            dims.Add(new Dimension("lb", "Çekiş ağırlığı",
-                DrawWeightRanges.Select(r => (r.Value, r.Label)).ToList(),
-                (p, v) =>
-                {
-                    var r = DrawWeightRanges.FirstOrDefault(x => x.Value == v);
-                    return r.Value is not null && p.ActiveVariants.Any(x => x.DrawWeightLb >= r.Min && x.DrawWeightLb <= r.Max);
-                }));
-
-        AddVariantDimension(dims, variants, "el", "El yönü", v => v.Hand, (p, val) => p.ActiveVariants.Any(x => x.Hand == val));
-        AddVariantDimension(dims, variants, "beden", "Beden", v => v.Size, (p, val) => p.ActiveVariants.Any(x => x.Size == val));
-        AddVariantDimension(dims, variants, "renk", "Renk", v => v.Color, (p, val) => p.ActiveVariants.Any(x => x.Color == val));
-
-        foreach (var specName in category.FilterKeyList)
+        foreach (var f in CategoryFilters.For(category).Where(f => f.Visible))
         {
-            var values = products.Select(p => p.Spec(specName)).Where(v => !string.IsNullOrWhiteSpace(v))
-                .Distinct().OrderBy(v => v).ToList();
-            if (values.Count == 0) continue;
-            var key = TurkishText.Slugify(specName);
-            dims.Add(new Dimension(key, specName, values.Select(v => (v!, v!)).ToList(), (p, val) => p.Spec(specName) == val));
+            var label = string.IsNullOrWhiteSpace(f.Label) ? FilterSetting.DefaultLabel(f.Kind) : f.Label;
+            var hidden = f.Hidden.ToHashSet();
+            if (dims.Any(d => d.Key == f.Key)) continue; // aynı grup iki kez eklenmişse ilki geçerli
+            switch (f.Kind)
+            {
+                case FilterSetting.Lb:
+                    if (!variants.Any(v => v.DrawWeightLb is not null)) break;
+                    var ranges = (f.Ranges.Count > 0 ? f.Ranges : CategoryFilters.DefaultRanges()).Where(r => !hidden.Contains(r.Value)).ToList();
+                    if (ranges.Count == 0) break;
+                    dims.Add(new Dimension(FilterSetting.Lb, label, ranges.Select(r => (r.Value, r.Label)).ToList(), (p, v) =>
+                    {
+                        var r = ranges.FirstOrDefault(x => x.Value == v);
+                        return r is not null && p.ActiveVariants.Any(x => x.DrawWeightLb >= r.Min && x.DrawWeightLb <= r.Max);
+                    }));
+                    break;
+                case FilterSetting.Hand:
+                    AddVariantDimension(dims, variants, f.Key, label, hidden, v => v.Hand, (p, val) => p.ActiveVariants.Any(x => x.Hand == val));
+                    break;
+                case FilterSetting.Size:
+                    AddVariantDimension(dims, variants, f.Key, label, hidden, v => v.Size, (p, val) => p.ActiveVariants.Any(x => x.Size == val));
+                    break;
+                case FilterSetting.Color:
+                    AddVariantDimension(dims, variants, f.Key, label, hidden, v => v.Color, (p, val) => p.ActiveVariants.Any(x => x.Color == val));
+                    break;
+                case FilterSetting.Stock:
+                    dims.Add(new Dimension(FilterSetting.Stock, label, [("var", "Stokta olanlar")], (p, _) => p.InStock));
+                    break;
+                case FilterSetting.Spec when !string.IsNullOrWhiteSpace(f.SpecName):
+                    var specName = f.SpecName;
+                    var values = products.Select(p => p.Spec(specName)).Where(v => !string.IsNullOrWhiteSpace(v) && !hidden.Contains(v!))
+                        .Distinct().OrderBy(v => v).ToList();
+                    if (values.Count == 0) break;
+                    dims.Add(new Dimension(f.Key, label, values.Select(v => (v!, v!)).ToList(), (p, val) => p.Spec(specName) == val));
+                    break;
+            }
         }
-
-        dims.Add(new Dimension("stok", "Stok durumu", [("var", "Stokta olanlar")], (p, _) => p.InStock));
         return dims;
     }
 
-    private static void AddVariantDimension(List<Dimension> dims, List<ProductVariant> variants, string key, string label,
-        Func<ProductVariant, string?> selector, Func<Product, string, bool> test)
+    /// <summary>Panel için: ürünlerde bulunan filtre seçenekleri (el, beden, renk ve her ürün özelliği için "spec:Ad").</summary>
+    public static Dictionary<string, List<string>> OptionValues(IEnumerable<Product> source)
     {
-        var values = variants.Select(selector).Where(v => !string.IsNullOrWhiteSpace(v)).Distinct()
+        var products = source.ToList();
+        var variants = products.SelectMany(p => p.Variants).ToList();
+        static List<string> D(IEnumerable<string?> x) => x.Where(v => !string.IsNullOrWhiteSpace(v)).Select(v => v!).Distinct().OrderBy(SizeOrder).ThenBy(v => v).ToList();
+        var d = new Dictionary<string, List<string>>
+        {
+            [FilterSetting.Hand] = D(variants.Select(v => v.Hand)),
+            [FilterSetting.Size] = D(variants.Select(v => v.Size)),
+            [FilterSetting.Color] = D(variants.Select(v => v.Color)),
+        };
+        foreach (var name in products.SelectMany(p => p.Specs).Select(s => s.Name).Distinct())
+            d["spec:" + name] = D(products.Select(p => p.Spec(name)));
+        return d;
+    }
+
+    private static void AddVariantDimension(List<Dimension> dims, List<ProductVariant> variants, string key, string label,
+        HashSet<string> hidden, Func<ProductVariant, string?> selector, Func<Product, string, bool> test)
+    {
+        var values = variants.Select(selector).Where(v => !string.IsNullOrWhiteSpace(v) && !hidden.Contains(v!)).Distinct()
             .OrderBy(v => SizeOrder(v!)).ThenBy(v => v).ToList();
         if (values.Count > 0) dims.Add(new Dimension(key, label, values.Select(v => (v!, v!)).ToList(), test));
     }

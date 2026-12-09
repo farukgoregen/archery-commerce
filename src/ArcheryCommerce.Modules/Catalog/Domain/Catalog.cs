@@ -51,6 +51,8 @@ public sealed class Product
     public string ArtKind { get; set; } = ArtKinds.Bow;
     public string ArtColor { get; set; } = "#5A3420";
     public string? ImageUrl { get; set; }
+    /// <summary>Ürün sayfasında açılacak 3D model (wwwroot/3d/{Model3d}.glb). Kişiselleştirme ücretleri ConfiguratorOption'da.</summary>
+    public string? Model3d { get; set; }
     /// <summary>Türkçe-normalize arama metni; kaydederken yeniden üretilir.</summary>
     public string SearchText { get; set; } = string.Empty;
     public DateTimeOffset CreatedAt { get; set; }

@@ -1,4 +1,5 @@
 using ArcheryCommerce.Catalog.Data;
+using ArcheryCommerce.SharedKernel;
 using Microsoft.EntityFrameworkCore;
 
 namespace ArcheryCommerce.Catalog.Services;
@@ -12,6 +13,9 @@ public interface ICatalogApi
     Task<bool> TryReserveStockAsync(IReadOnlyCollection<(int VariantId, int Quantity)> lines, CancellationToken ct = default);
 
     Task ReleaseStockAsync(IReadOnlyCollection<(int VariantId, int Quantity)> lines, CancellationToken ct = default);
+
+    /// <summary>Varyantın ürünü kişiselleştirilebiliyorsa seçimi doğrular ve ek ücreti hesaplar; değilse null döner (seçim yok sayılmaz, reddedilir).</summary>
+    Task<Result<CustomizationQuote>?> QuoteCustomizationAsync(int variantId, string? json, CancellationToken ct = default);
 }
 
 public sealed record VariantSnapshot(
@@ -20,6 +24,15 @@ public sealed record VariantSnapshot(
 
 internal sealed class CatalogApi(CatalogDbContext db) : ICatalogApi
 {
+    public async Task<Result<CustomizationQuote>?> QuoteCustomizationAsync(int variantId, string? json, CancellationToken ct = default)
+    {
+        var model = await db.Variants.Where(v => v.Id == variantId).Select(v => v.Product!.Model3d).FirstOrDefaultAsync(ct);
+        var svc = new ConfiguratorService(db);
+        if (model is null || !await svc.HasOptionsAsync(model, ct))
+            return string.IsNullOrWhiteSpace(json) ? null : Result<CustomizationQuote>.Fail("Bu ürün kişiselleştirilemiyor.");
+        return await svc.QuoteAsync(model, ConfiguratorService.Parse(json), ct);
+    }
+
     public async Task<IReadOnlyDictionary<int, VariantSnapshot>> GetVariantsAsync(IEnumerable<int> variantIds, CancellationToken ct = default)
     {
         var ids = variantIds.Distinct().ToArray();

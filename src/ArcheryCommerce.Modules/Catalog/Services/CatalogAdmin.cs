@@ -21,6 +21,8 @@ public sealed class ProductEditModel
     public string ArtKind { get; set; } = ArtKinds.Bow;
     [RegularExpression("^#[0-9A-Fa-f]{6}$", ErrorMessage = "Renk #RRGGBB biçiminde olmalı.")] public string ArtColor { get; set; } = "#5A3420";
     [StringLength(500), Url(ErrorMessage = "Geçerli bir adres girin.")] public string? ImageUrl { get; set; }
+    /// <summary>Ürün sayfasında açılacak 3D model; boşsa yok.</summary>
+    [StringLength(40)] public string? Model3d { get; set; }
     public List<SpecRow> Specs { get; set; } = [];
     public List<VariantRow> Variants { get; set; } = [new()];
 
@@ -97,7 +99,7 @@ public sealed class CatalogAdmin(CatalogDbContext db, TimeProvider clock)
         {
             Id = p.Id, Name = p.Name, Slug = p.Slug, Subtitle = p.Subtitle, Description = p.Description,
             CategoryId = p.CategoryId, IsPublished = p.IsPublished, IsFeatured = p.IsFeatured, IsSample = p.IsSample,
-            ArtKind = p.ArtKind, ArtColor = p.ArtColor, ImageUrl = p.ImageUrl,
+            ArtKind = p.ArtKind, ArtColor = p.ArtColor, ImageUrl = p.ImageUrl, Model3d = p.Model3d,
             Specs = p.Specs.OrderBy(s => s.SortOrder).Select(s => new ProductEditModel.SpecRow { Name = s.Name, Value = s.Value }).ToList(),
             Variants = p.Variants.OrderBy(v => v.DrawWeightLb).ThenBy(v => v.Hand).ThenBy(v => v.Id).Select(v => new ProductEditModel.VariantRow
             {
@@ -137,6 +139,7 @@ public sealed class CatalogAdmin(CatalogDbContext db, TimeProvider clock)
         p.CategoryId = m.CategoryId; p.IsPublished = m.IsPublished; p.IsFeatured = m.IsFeatured; p.IsSample = m.IsSample;
         p.ArtKind = ArtKinds.Labels.ContainsKey(m.ArtKind) ? m.ArtKind : ArtKinds.Bow;
         p.ArtColor = m.ArtColor; p.ImageUrl = string.IsNullOrWhiteSpace(m.ImageUrl) ? null : m.ImageUrl.Trim(); p.UpdatedAt = now;
+        p.Model3d = string.IsNullOrWhiteSpace(m.Model3d) ? null : ConfiguratorService.Models.ContainsKey(m.Model3d) ? m.Model3d : null;
 
         p.Specs.Clear();
         var order = 0;

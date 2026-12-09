@@ -65,6 +65,7 @@ public static class DatabaseSetup
                 var db0 = sp.GetRequiredService<CatalogDbContext>();
                 if (!await db0.Categories.AnyAsync(ct)) await SeedCatalogAsync(db0, ct);
                 if (!await db0.Guides.AnyAsync(ct)) await SeedGuidesAsync(db0, ct);
+                await SeedTirdanAsync(db0, ct);
                 return;
             }
             var admin = await users.FindByEmailAsync(email);
@@ -81,6 +82,38 @@ public static class DatabaseSetup
         var db = sp.GetRequiredService<CatalogDbContext>();
         if (!await db.Categories.AnyAsync(ct)) await SeedCatalogAsync(db, ct);
         if (!await db.Guides.AnyAsync(ct)) await SeedGuidesAsync(db, ct);
+        await SeedTirdanAsync(db, ct);
+    }
+
+    /// <summary>
+    /// Tirdan (geçmeli ok çantası, 3D kişiselleştirmeli). Fiyat ve stok gerçek değil: ürün "örnek" işaretli,
+    /// satıcı panelden gerçek fiyatı girene kadar. Kişiselleştirme ücretleri 0 başlar.
+    /// </summary>
+    private static async Task SeedTirdanAsync(CatalogDbContext db, CancellationToken ct)
+    {
+        await new ConfiguratorService(db).SeedTirdanAsync(ct);
+        if (await db.Products.AnyAsync(p => p.Slug == "tirdan", ct)) return;
+        var cat = await db.Categories.FirstOrDefaultAsync(c => c.Slug == "tasima", ct) ?? await db.Categories.OrderBy(c => c.SortOrder).FirstOrDefaultAsync(ct);
+        if (cat is null) return;
+        var now = DateTimeOffset.UtcNow;
+        var p = new Product
+        {
+            Slug = "tirdan", Name = "Tirdan", CategoryId = cat.Id, IsPublished = true, IsSample = true, IsFeatured = true,
+            Subtitle = "Kendi renklerinle tasarladığın geçmeli ok çantası",
+            Description = "Tirdan, yedi geçmeli parçadan oluşan oval gövdeli bir ok çantası: üç gövde dilimi, ağız halkası, menteşeli kapak, kulp tutucu ve kulp. " +
+                          "Üstteki 3D görünümde her parçanın rengini seçebilir, gövdeye ya da kapağa kilim motifi ekleyebilir, kapağa ismini yazdırabilirsin. " +
+                          "Yaptığın her seçimin ücreti fiyata eklenir ve heybede ayrı ayrı görünür.",
+            ArtKind = ArtKinds.Quiver, ArtColor = "#5A3A22", Model3d = "ok-cantasi", CreatedAt = now, UpdatedAt = now,
+            Specs =
+            [
+                new ProductSpec { Name = "Yapı", Value = "Geçmeli, 7 parça", SortOrder = 0 },
+                new ProductSpec { Name = "Ölçü", Value = "Yaklaşık 77 × 18 × 10 cm (3D modelden)", SortOrder = 1 },
+            ],
+            Variants = [new ProductVariant { Sku = "TIRDAN-STD", Price = 2400m, Stock = 10 }],
+        };
+        p.SearchText = SearchIndex.Build(p, cat.Name);
+        db.Products.Add(p);
+        await db.SaveChangesAsync(ct);
     }
 
     /// <summary>Ana sayfadaki üç rehber kartının ilk yazıları. Satıcı panelinden (/satici/rehberler) değiştirilebilir.</summary>

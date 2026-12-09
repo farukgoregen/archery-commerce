@@ -1,0 +1,126 @@
+@page "/satici/kisisellestirme"
+@rendermode InteractiveServer
+
+<PageTitle>Kişiselleştirme · Satıcı paneli</PageTitle>
+
+<div class="seller-head"><h1>Kişiselleştirme ücretleri</h1><a class="link" href="/urun/tirdan" target="_blank" rel="noopener">Tirdan'ı vitrinde gör</a></div>
+
+@if (Error is not null) { <div class="alert alert-danger" role="alert" style="margin-bottom:12px">@Error</div> }
+@if (Notice is not null) { <div class="alert alert-success" role="status" style="margin-bottom:12px">@Notice</div> }
+
+<p class="muted" style="max-width:72ch;margin:0 0 18px">Müşteri 3D'de bir parçanın rengini varsayılandan farklı seçerse o rengin ücreti, motif eklerse motifin ücreti, kapağa isim yazarsa isim ücreti ürün fiyatına eklenir. Ücretler sunucuda hesaplanır; heybedeki fiyat her açılışta bu tabloyla güncellenir. Kapattığın seçenek müşteriye gösterilmez.</p>
+
+@if (rows.Count == 0)
+{
+    <p class="muted">Bu model için kişiselleştirme tanımlı değil.</p>
+}
+else
+{
+    <div class="kisisel-grid">
+        <section class="panel">
+            <h2>Renkler <small class="muted">(varsayılandan farklı her parça için)</small></h2>
+            <table class="data">
+                <thead><tr><th>Renk</th><th>Ad</th><th>Ücret (₺)</th><th>Açık</th></tr></thead>
+                <tbody>
+                    @foreach (var r in Of(ConfiguratorOption.Color))
+                    {
+                        <tr>
+                            <td><input type="color" aria-label="@r.Label rengi" value="@r.Hex" @onchange="e => r.Hex = e.Value?.ToString()" /></td>
+                            <td><input aria-label="Renk adı" value="@r.Label" @onchange="e => r.Label = e.Value?.ToString() ?? r.Label" /></td>
+                            <td><input class="ucret" type="number" min="0" step="0.01" aria-label="@r.Label ücreti" value="@Fmt(r.Price)" @onchange="e => r.Price = Parse(e.Value, r.Price)" /></td>
+                            <td><input type="checkbox" aria-label="@r.Label açık" checked="@r.IsActive" @onchange="e => r.IsActive = (bool)e.Value!" /></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+            <div class="renk-ekle">
+                <input type="color" aria-label="Yeni renk" @bind="yeniHex" />
+                <input aria-label="Yeni renk adı" placeholder="Yeni renk adı" @bind="yeniAd" />
+                <input class="ucret" type="number" min="0" step="0.01" aria-label="Yeni renk ücreti" @bind="yeniUcret" />
+                <button class="btn btn-secondary btn-sm" type="button" disabled="@Busy" @onclick="AddColor">Renk ekle</button>
+            </div>
+        </section>
+
+        <section class="panel">
+            <h2>Motifler</h2>
+            <table class="data">
+                <thead><tr><th>Motif</th><th>Ücret (₺)</th><th>Açık</th></tr></thead>
+                <tbody>
+                    @foreach (var r in Of(ConfiguratorOption.Motif))
+                    {
+                        <tr>
+                            <td>@r.Label</td>
+                            <td><input class="ucret" type="number" min="0" step="0.01" aria-label="@r.Label ücreti" value="@Fmt(r.Price)" @onchange="e => r.Price = Parse(e.Value, r.Price)" /></td>
+                            <td><input type="checkbox" aria-label="@r.Label açık" checked="@r.IsActive" @onchange="e => r.IsActive = (bool)e.Value!" /></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+
+            <h2 style="margin-top:22px">Kapağa isim</h2>
+            @foreach (var r in Of(ConfiguratorOption.Name))
+            {
+                <div class="isim-ucret">
+                    <label>Ücret (₺) <input class="ucret" type="number" min="0" step="0.01" value="@Fmt(r.Price)" @onchange="e => r.Price = Parse(e.Value, r.Price)" /></label>
+                    <label class="consent"><input type="checkbox" checked="@r.IsActive" @onchange="e => r.IsActive = (bool)e.Value!" /> İsim yazdırma açık</label>
+                </div>
+            }
+
+            <h2 style="margin-top:22px">Parçalar <small class="muted">(varsayılan renk ücretsiz)</small></h2>
+            <table class="data">
+                <thead><tr><th>Parça</th><th>Varsayılan renk</th></tr></thead>
+                <tbody>
+                    @foreach (var r in Of(ConfiguratorOption.Part))
+                    {
+                        <tr>
+                            <td>@r.Label</td>
+                            <td>
+                                <select aria-label="@r.Label varsayılan rengi" value="@r.DefaultColor" @onchange="e => r.DefaultColor = e.Value?.ToString()">
+                                    @foreach (var c in Of(ConfiguratorOption.Color)) { <option value="@c.Code" selected="@(c.Code == r.DefaultColor)">@c.Label</option> }
+                                </select>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </section>
+    </div>
+    <div style="margin-top:16px"><button class="btn btn-primary" type="button" disabled="@Busy" @onclick="Save">Ücretleri kaydet</button></div>
+}
+
+@code {
+    private const string ModelKey = "ok-cantasi";
+    private List<ConfiguratorPriceRow> rows = [];
+    private string yeniHex = "#7A5226", yeniAd = "";
+    private decimal yeniUcret;
+
+    protected override Task OnInitializedAsync() => Load();
+
+    private async Task Load()
+    {
+        var list = await Use<ConfiguratorService, List<ConfiguratorOption>>(s => s.ListAsync(ModelKey));
+        rows = list.Select(o => new ConfiguratorPriceRow
+        {
+            Id = o.Id, Kind = o.Kind, Code = o.Code, Label = o.Label, Hex = o.Hex, DefaultColor = o.DefaultColor, Price = o.Price, IsActive = o.IsActive,
+        }).ToList();
+    }
+
+    private IEnumerable<ConfiguratorPriceRow> Of(string kind) => rows.Where(r => r.Kind == kind);
+    private static string Fmt(decimal d) => d.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
+    private static decimal Parse(object? v, decimal old) =>
+        decimal.TryParse(v?.ToString()?.Replace(',', '.'), System.Globalization.NumberStyles.Number, System.Globalization.CultureInfo.InvariantCulture, out var d) ? d : old;
+
+    private Task Save() => Guard(async () =>
+    {
+        var r = await Use<ConfiguratorService, Result>(s => s.SavePricesAsync(ModelKey, rows));
+        if (!r.Succeeded) { Error = r.Error; return; }
+        Notice = "Ücretler kaydedildi."; await Load();
+    });
+
+    private Task AddColor() => Guard(async () =>
+    {
+        var r = await Use<ConfiguratorService, Result>(s => s.AddColorAsync(ModelKey, yeniAd, yeniHex, yeniUcret));
+        if (!r.Succeeded) { Error = r.Error; return; }
+        Notice = $"\"{yeniAd.Trim()}\" rengi eklendi."; yeniAd = ""; yeniUcret = 0; await Load();
+    });
+}

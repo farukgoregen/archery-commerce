@@ -87,6 +87,10 @@ public sealed class OrderLine
     public decimal LineTotal { get; set; }
     public string ArtKind { get; set; } = "";
     public string ArtColor { get; set; } = "";
+    /// <summary>Kişiselleştirme özeti (sipariş anındaki hâli; ör. "Kapak: Lacivert; Kapakta isim: Ali").</summary>
+    public string? Customization { get; set; }
+    /// <summary>Üretim için doğrulanmış seçim JSON'u.</summary>
+    public string? CustomizationJson { get; set; }
 }
 
 public sealed class OrderStatusChange
@@ -144,6 +148,8 @@ public sealed class OrderingDbContext(DbContextOptions<OrderingDbContext> option
             e.Property(x => x.Sku).HasMaxLength(64);
             e.Property(x => x.ArtKind).HasMaxLength(20);
             e.Property(x => x.ArtColor).HasMaxLength(9);
+            e.Property(x => x.Customization).HasMaxLength(1000);
+            e.Property(x => x.CustomizationJson).HasMaxLength(4000);
         });
         b.Entity<OrderStatusChange>(e => e.Property(x => x.ChangedBy).HasMaxLength(256));
     }
@@ -204,6 +210,7 @@ public sealed class OrderService(OrderingDbContext db, ICartService carts, ICata
                 VariantId = l.VariantId, ProductId = l.ProductId, ProductName = l.ProductName, ProductSlug = l.ProductSlug,
                 VariantLabel = l.VariantLabel, Sku = l.Sku, UnitPrice = l.UnitPrice, Quantity = l.Quantity, LineTotal = l.LineTotal,
                 ArtKind = l.ArtKind, ArtColor = l.ArtColor,
+                Customization = l.CustomizationJson is null ? null : l.Customization, CustomizationJson = l.CustomizationJson,
             }).ToList(),
         };
 

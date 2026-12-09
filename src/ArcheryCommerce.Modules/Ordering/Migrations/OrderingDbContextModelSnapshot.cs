@@ -16,7 +16,7 @@ partial class OrderingDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261202191706_Initial";
+    public override string LastMigrationId => "20261209181639_SiparisKisisellestirme";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -118,6 +118,14 @@ partial class OrderingDbContextModelSnapshot : ModelSnapshot
                     .IsRequired()
                     .HasMaxLength(20)
                     .HasColumnType("character varying(20)");
+
+                b.Property<string>("Customization")
+                    .HasMaxLength(1000)
+                    .HasColumnType("character varying(1000)");
+
+                b.Property<string>("CustomizationJson")
+                    .HasMaxLength(4000)
+                    .HasColumnType("character varying(4000)");
 
                 b.Property<decimal>("LineTotal")
                     .HasPrecision(18, 2)

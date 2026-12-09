@@ -1,7 +1,7 @@
 # İlerleme Durumu
 
 ## Şu anki faz
-**Commerce MVP (ödemesiz)**: çalışıyor, 36/36 test geçti (2026-12-09). Tasarım "Kervansaray ve Ocak" (K-19) siteye uygulandı (2026-12-04). Phase 0 araştırması 2026-11-29'da tamamlandı.
+**Commerce MVP (ödemesiz)**: çalışıyor, 38/38 test geçti (2026-12-09). Tasarım "Kervansaray ve Ocak" (K-19) siteye uygulandı (2026-12-04). Phase 0 araştırması 2026-11-29'da tamamlandı.
 
 ## Tamamlananlar (2026-11-29)
 - Proje çalışma alanı: `Desktop/ArcheryCommerce`, git, `eleven/2026-11-29-phase0-arastirma` dalı, private GitHub repo `farukgoregen/archery-commerce`.
@@ -70,6 +70,15 @@ Kullanıcı talimatı: marka adını boşver, Konsept 1'e göre siteyi kodla; 3D
 
 - Rehber önizlemesi: panelde "Önizle" düğmesi formdaki hâli kaydetmeden, vitrin stilleriyle (ana sayfa kartı + yazı sayfası) bir pencerede gösterir; Esc ya da Kapat ile kapanır.
 - Filtre düzenleyici hatası (kullanıcı: "kaldır deyip kaydediyorum, bazen geri geliyor"): Kaldır/Taşı düğmeleri satırı sıra numarasıyla buluyordu; bağlantı gecikip ekran güncellenmeden ikinci tıklama gelirse yanlış satır siliniyordu. Satır artık kendisiyle bulunuyor, satırlara `@key` eklendi. Sunucu logu okunamadı (kullanıcı durdurdu); neden kod incelemesiyle bulundu, panelde tarayıcıda denenmedi.
+
+## Tirdan: 3D kişiselleştirmeli ürün (2026-12-09), aynı dal
+- Kullanıcı isteği: çantanın adı Tirdan; ürün olarak eklensin, ürün sayfası 3D ile açılsın; montaj hataları düzeltilsin; kapağa isim; her kişiselleştirme ücretli, ücretler panelden (K-29).
+- Montaj (`assets/3d/ok-cantasi/montaj.json`, STL ölçümüyle): kulp ve tutucu gövdenin ince yüzüne (yuvarlak uç, y=126; tutucunun kavisli tabanı r 42.1 bu yüzeye göre çizilmiş); gövde üst ve alt parça yer değiştirdi (kullanıcı kararı; "son" parçanın 5 mm kapalı tabanı artık ortada kalıyor, kullanıcıya bildirildi); kapak 2.5 mm geçme oluğu ağız halkasının kenarına oturacak şekilde 767.5'e indi (önceden havadaydı). GLB yeniden üretildi.
+- Motif seçimine "Motifsiz" (varsayılan) eklendi; madalyon motifsizde gizli ("!" koşulu). Kapağa isim: görüntüleyicide tuvalden dokulu yazı (Alegreya SC, altın dolgu, koyu kontur), isim yazılınca "Kapağın üstü" kilitlenir; sunucu da reddeder.
+- Fiyat: `ConfiguratorOption` tablosu (renk, parça varsayılanı, motif, isim; ücretler 0 başlar), `ConfiguratorService.QuoteAsync` sunucuda doğrular ve hesaplar (varsayılan renk ücretsiz, farklı her parça renginin ücreti, motif, isim; bilinmeyen parça/renk/motif ve geçersiz isim reddedilir). `/api/3d/{model}/secenekler` (palet) ve `/api/3d/{model}/fiyat` (gösterim). Heybe satırı seçimi normalize JSON olarak taşır; fiyat her okumada güncel tabloyla hesaplanır; aynı seçim birleşir, farklı seçim ayrı satır; sipariş satırı özet + JSON saklar. Panel: `/satici/kisisellestirme` (renk ekle, ücret, aç/kapa, parça varsayılan rengi), ürün formunda "3D model" seçimi.
+- Tirdan ürünü geliştirme seed'iyle eklendi: **örnek** işaretli, fiyat (2.400 ₺) ve stok gerçek değil; satıcı panelden gerçek fiyatı girmeli.
+- Düzeltmeler: rehber panelindeki `.motif-secim` stili 3D motif ızgarasını bozuyordu (sayfa yana taşıyordu), ayrı sınıf yapıldı; görüntüleyicide yeni `durum()` fonksiyonu durum yazısını gölgeliyordu ("yükleniyor" kapanmıyordu).
+- **Doğrulandı:** 38/38 test (yeni: sunucu fiyat hesabı ve ret kuralları; heybede ayrı/birleşik satırlar, fiyat ve siparişe geçiş). Tarayıcıda (5226): ürün sayfası 3D ile açılıyor, isim kapakta görünüyor, kapak seçeneği kilitleniyor, fiyat kutusu sunucudan geliyor, heybeye kişiselleştirme özetiyle ekleniyor; kulp ince yanda; parçalar ayrılınca gövde sırası doğru. **Doğrulanmadı:** `/satici/kisisellestirme` tarayıcıda (giriş gerekiyor); kapak oturuşu yakın plan (görüntüleyicide kaydırma yok, ölçüyle doğrulandı). Bilinen: parçalar ayrılınca kamera en üst parçaları tam sığdırmıyor.
 
 ## Sıradaki adımlar
 1. Ödeme entegrasyonu (iyzico/PayTR; sağlayıcının ürün kategorisini kabul ettiği teyit edildikten sonra).

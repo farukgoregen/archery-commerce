@@ -16,7 +16,7 @@ partial class CatalogDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261209174045_KategoriFiltreAyari";
+    public override string LastMigrationId => "20261209181623_Kisisellestirme";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -75,6 +75,63 @@ partial class CatalogDbContextModelSnapshot : ModelSnapshot
                     .IsUnique();
 
                 b.ToTable("Categories", "catalog");
+            });
+
+        modelBuilder.Entity("ArcheryCommerce.Catalog.Domain.ConfiguratorOption", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<string>("Code")
+                    .IsRequired()
+                    .HasMaxLength(60)
+                    .HasColumnType("character varying(60)");
+
+                b.Property<string>("DefaultColor")
+                    .HasMaxLength(60)
+                    .HasColumnType("character varying(60)");
+
+                b.Property<string>("Hex")
+                    .HasMaxLength(7)
+                    .HasColumnType("character varying(7)");
+
+                b.Property<bool>("IsActive")
+                    .HasColumnType("boolean");
+
+                b.Property<string>("Kind")
+                    .IsRequired()
+                    .HasMaxLength(10)
+                    .HasColumnType("character varying(10)");
+
+                b.Property<string>("Label")
+                    .IsRequired()
+                    .HasMaxLength(80)
+                    .HasColumnType("character varying(80)");
+
+                b.Property<string>("Model")
+                    .IsRequired()
+                    .HasMaxLength(40)
+                    .HasColumnType("character varying(40)");
+
+                b.Property<decimal>("Price")
+                    .HasPrecision(18, 2)
+                    .HasColumnType("numeric(18,2)");
+
+                b.Property<int>("SortOrder")
+                    .HasColumnType("integer");
+
+                b.HasKey("Id");
+
+                b.HasIndex("Model", "Kind", "Code")
+                    .IsUnique();
+
+                b.ToTable("ConfiguratorOptions", "catalog", t =>
+                    {
+                        t.HasCheckConstraint("ck_configurator_price_nonnegative", "\"Price\" >= 0");
+                    });
             });
 
         modelBuilder.Entity("ArcheryCommerce.Catalog.Domain.Guide", b =>
@@ -178,6 +235,10 @@ partial class CatalogDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<bool>("IsSample")
                     .HasColumnType("boolean");
+
+                b.Property<string>("Model3d")
+                    .HasMaxLength(40)
+                    .HasColumnType("character varying(40)");
 
                 b.Property<string>("Name")
                     .IsRequired()

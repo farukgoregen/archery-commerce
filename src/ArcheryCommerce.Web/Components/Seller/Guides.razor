@@ -51,7 +51,7 @@
                 <div class="field"><label for="gs">Adres</label><InputText id="gs" @bind-Value="model.Slug" placeholder="boşsa başlıktan üretilir" /><span class="help">/rehber/… kısmı. Yayındaki bir yazının adresini değiştirirsen eski bağlantılar çalışmaz.</span></div>
                 <div class="field">
                     <label for="gm">Motif</label>
-                    <div class="motif-secim">
+                    <div class="rehber-motif-sec">
                         <span class="motif-onizleme" aria-hidden="true">@((MarkupString)onizleme)</span>
                         <InputSelect id="gm" @bind-Value="model.Motif" @bind-Value:after="Onizle">
                             <optgroup label="Okçuluk">

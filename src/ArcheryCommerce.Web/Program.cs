@@ -104,6 +104,33 @@ app.MapGet("/api/arama/oneri", async (string? q, CatalogQueries catalog, Cancell
         Results.Ok(string.IsNullOrWhiteSpace(q) || q.Length > 80 ? [] : await catalog.SuggestAsync(q, ct)))
     .WithName("SearchSuggestions");
 
+// 3D kişiselleştirme (Tirdan): palet ve ücretler; fiyat yalnızca sunucuda hesaplanır, istemci gösterir.
+app.MapGet("/api/3d/{model}/secenekler", async (string model, ConfiguratorService svc, HttpContext http, CancellationToken ct) =>
+{
+    http.Response.Headers.CacheControl = "no-store";
+    return await svc.PaletteAsync(model, ct) is { } p ? Results.Json(p) : Results.NotFound();
+}).WithName("ConfiguratorPalette");
+
+app.MapPost("/api/3d/{model}/fiyat", async (string model, ConfiguratorPriceRequest req, ICatalogApi catalog, CancellationToken ct) =>
+{
+    if (req.VariantId <= 0) return Results.Json(new { hata = "Önce bir seçenek seç." });
+    var variants = await catalog.GetVariantsAsync([req.VariantId], ct);
+    if (!variants.TryGetValue(req.VariantId, out var v) || !v.IsAvailable) return Results.Json(new { hata = "Bu ürün şu an satışta değil." });
+    var json = req.Kisisel.ValueKind == System.Text.Json.JsonValueKind.Object ? req.Kisisel.GetRawText() : null;
+    if (json is { Length: > 4000 }) return Results.Json(new { hata = "Seçim çok uzun." });
+    var q = await catalog.QuoteCustomizationAsync(req.VariantId, json, ct);
+    if (q is null) return Results.Json(new { hata = "Bu ürün kişiselleştirilemiyor." });
+    if (!q.Succeeded) return Results.Json(new { hata = q.Error });
+    return Results.Json(new
+    {
+        birimFiyat = v.UnitPrice + q.Value!.Extra,
+        ekler = q.Value.Charges.Select(c => new { ad = c.Ad, tutar = c.Tutar }),
+        ozet = q.Value.Summary,
+    });
+}).WithName("ConfiguratorPrice").DisableAntiforgery();
+
 app.Run();
 
 public partial class Program;
+
+public sealed record ConfiguratorPriceRequest(int VariantId, System.Text.Json.JsonElement Kisisel);

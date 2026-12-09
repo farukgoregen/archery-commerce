@@ -2,7 +2,7 @@
     @foreach (var l in Order.Lines)
     {
         <div class="row">
-            <span>@l.Quantity × <a class="link" style="font-weight:500" href="/urun/@l.ProductSlug">@l.ProductName</a> <small class="muted">(@l.VariantLabel · @l.Sku)</small></span>
+            <span>@l.Quantity × <a class="link" style="font-weight:500" href="/urun/@l.ProductSlug">@l.ProductName</a> <small class="muted">(@l.VariantLabel · @l.Sku)</small>@if (l.Customization is not null) {<br /><small class="muted">@l.Customization</small>}</span>
             <span>@Money.Format(l.LineTotal)</span>
         </div>
     }

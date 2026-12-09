@@ -845,8 +845,9 @@ table.spec th::before { content: ""; position: absolute; left: 10px; top: 50%; w
 .rehber-eylem { margin-top: 28px; }
 
 /* ---------- satıcı paneli: motif seçimi ve alt kategori satırı ---------- */
-.motif-secim { display: flex; align-items: center; gap: 12px; }
-.motif-secim select { flex: 1; }
+/* rehber formundaki motif seçimi (3D'deki .motif-secim ızgarasıyla karışmasın diye ayrı ad) */
+.rehber-motif-sec { display: flex; align-items: center; gap: 12px; }
+.rehber-motif-sec select { flex: 1; }
 .motif-onizleme { flex: none; width: 56px; height: 56px; display: grid; place-items: center; background: var(--porcelain); border: 1px solid var(--stone); }
 .motif-onizleme svg { width: 46px; height: 46px; }
 .alt-satir td:nth-child(2) { padding-left: 30px; }
@@ -885,3 +886,21 @@ table.spec th::before { content: ""; position: absolute; left: 10px; top: 50%; w
 .onizleme-kartlar { grid-template-columns: minmax(0, 360px); }
 .onizleme-sayfa { background: var(--porcelain); border: 1px dashed var(--stone); padding: 0 24px; }
 .onizleme-cerceve a { cursor: default; }
+
+/* ---------- Tirdan: ürün sayfasında 3D ve kişiselleştirme ---------- */
+.pdp-3d { margin: 4px 0 34px; }
+.isim-alani input { width: 100%; font: 600 1.1rem/1.2 var(--font-serif); letter-spacing: .04em; }
+.isim-alani .help { margin: 6px 0 0; }
+.studio-fiyat { display: grid; gap: 4px; margin: 18px 0 6px; padding: 12px 14px; background: var(--white); border: 1px solid var(--stone); }
+.studio-fiyat .ekler { font-size: .9rem; color: var(--graphite); }
+.studio-fiyat b { font: 700 1.25rem/1.2 var(--font-serif); }
+.studio-fiyat.hata { color: var(--err); background: var(--err-soft); border-color: var(--err); }
+.motif-secim .secenek:disabled { opacity: .45; cursor: not-allowed; }
+.line .kisisel { color: var(--tunc); }
+
+/* ---------- satıcı paneli: kişiselleştirme ücretleri ---------- */
+.kisisel-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 18px; align-items: start; }
+.kisisel-grid input.ucret { width: 110px; }
+.kisisel-grid input[type=color] { width: 44px; height: 30px; padding: 0; border: 1px solid var(--stone); }
+.renk-ekle { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
+.isim-ucret { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }

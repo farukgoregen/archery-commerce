@@ -4,6 +4,7 @@
 @inject ICartService Carts
 @inject CartCookie CartCookie
 @inject NavigationManager Nav
+@inject ConfiguratorService Configurator
 
 @if (product is null)
 {
@@ -22,6 +23,14 @@ else
     </HeadContent>
     <div class="inner @(v is not null ? "has-mbar" : null)">
         <nav class="crumbs" aria-label="Konum"><ol><li><a href="/">Ana sayfa</a></li><li><a href="/kategori/@p.Category!.Slug">@p.Category.Name</a></li><li aria-current="page">@p.Name</li></ol></nav>
+        @if (p.Model3d is not null)
+        {
+            @* 3D ürün: sayfa 3D görünümle açılır; kişiselleştirme ücretleri sunucuda hesaplanır *@
+            <div class="pdp-3d">
+                <Studio3d Model="@p.Model3d" Title="@p.Name" Palette="@(kisisel ? $"/api/3d/{p.Model3d}/secenekler" : "/3d/renkler.json")"
+                          FormId="@(kisisel ? "sepet-form" : null)" PriceUrl="@(kisisel ? $"/api/3d/{p.Model3d}/fiyat" : null)" AllowName="kisisel" />
+            </div>
+        }
         <div class="pdp">
             <div>
                 @{ var motif = Motifs.ForKind(p.ArtKind); var (motifName, motifSoz, motifAtasozu) = Motifs.Describe(motif); }
@@ -54,7 +63,7 @@ else
                     @if (v is not null) { <span>Ürün kodu @v.Sku</span> }
                     @if (p.IsSample) { <span class="tag-sample">Örnek ürün</span> }
                 </div>
-                <div class="fiyat-levha"><p class="price">@(v is not null ? Money.Format(v.Price) : "")</p><span>KDV dahil</span></div>
+                <div class="fiyat-levha"><p class="price" data-urun-fiyat>@(v is not null ? Money.Format(v.Price) : "")</p><span>KDV dahil@(kisisel ? ", kişiselleştirme ücreti dahil" : "")</span></div>
 
                 @foreach (var d in Dimensions)
                 {
@@ -72,9 +81,10 @@ else
 
                 @if (error is not null) { <div class="alert alert-danger" role="alert">@error</div> }
 
-                <form method="post" @onsubmit="AddToCart" @formname="add-to-cart" class="qty-row">
+                <form method="post" @onsubmit="AddToCart" @formname="add-to-cart" class="qty-row" id="sepet-form">
                     <AntiforgeryToken />
                     <input type="hidden" name="VariantId" value="@v?.Id" />
+                    @if (kisisel) { <input type="hidden" name="Kisisel" value="@Kisisel" /> }
                     <label class="sr-only" for="qty">Adet</label>
                     <select id="qty" name="Quantity" class="qty-sel" disabled="@(v is null || v.Stock == 0)">
                         @for (var i = 1; i <= Math.Max(1, Math.Min(10, v?.Stock ?? 1)); i++) { <option value="@i">@i adet</option> }
@@ -138,6 +148,7 @@ else
                 <AntiforgeryToken />
                 <input type="hidden" name="VariantId" value="@v.Id" />
                 <input type="hidden" name="Quantity" value="1" />
+                @if (kisisel) { <input type="hidden" name="Kisisel" value="@Kisisel" /> }
                 <button class="btn btn-primary" type="submit">Heybeye ekle</button>
             </form>
         </div>
@@ -163,6 +174,9 @@ else
     [SupplyParameterFromQuery(Name = "v")] private int? VariantParam { get; set; }
     [SupplyParameterFromForm] private int? VariantId { get; set; }
     [SupplyParameterFromForm] private int? Quantity { get; set; }
+    /// <summary>3D seçim (JSON). Sunucuda doğrulanır; ücret sunucuda hesaplanır.</summary>
+    [SupplyParameterFromForm] private string? Kisisel { get; set; }
+    private bool kisisel;
 
     private Product? product;
     private ProductVariant? selected;
@@ -178,12 +192,13 @@ else
                    ?? variants.Where(x => x.Stock > 0).OrderBy(x => x.Price).ThenBy(x => x.DrawWeightLb).FirstOrDefault()
                    ?? variants.FirstOrDefault();
         related = await Catalog.GetRelatedAsync(product, 4);
+        kisisel = product.Model3d is not null && await Configurator.HasOptionsAsync(product.Model3d);
     }
 
     private async Task AddToCart()
     {
         if (VariantId is not { } id) { error = "Önce bir seçenek seç."; return; }
-        var result = await Carts.AddAsync(CartCookie.Get(), id, Math.Clamp(Quantity ?? 1, 1, 10));
+        var result = await Carts.AddAsync(CartCookie.Get(), id, Math.Clamp(Quantity ?? 1, 1, 10), kisisel ? Kisisel : null);
         if (!result.Succeeded) { error = result.Error; return; }
         CartCookie.Set(result.Value);
         Nav.NavigateTo(result.Error is null ? "/heybe?eklendi=1" : "/heybe?sinir=1");

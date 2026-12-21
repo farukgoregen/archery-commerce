@@ -1,11 +1,11 @@
 {
   "urun": "ok-cantasi",
-  "aciklama": "Konumlar mm, Z yukarı. 'donus' adımları sırayla dünya eksenleri etrafında uygulanır (derece), sonra 'konum' eklenir. 'ayir' parçalar ayrılınca gideceği yön ve mesafe (mm). Geometriden çıkarıldı: gövde parçaları 250 mm'de bir üst üste oturur (10 mm geçme yuvası), tambur başı en üstte, kapak menteşe tarafı başın menteşesine denk gelecek şekilde 180° döndürüldü. Motif plaketi iki yerden birine konur: 'yan' orta dilimin dış yüzüne sarılır (merkez 0,42; yarıçap 42), 'kapak' kapağın düz üst yüzüne (z=775) oturur. 'kosul' alanı parçanın hangi seçimlerde görüneceğini söyler. 'uret' alanlı parçalar tools/model3d/uretec.py ile koddan üretilir.",
+  "aciklama": "Konumlar mm, Z yukarı. 'donus' adımları sırayla dünya eksenleri etrafında uygulanır (derece), sonra 'konum' eklenir. 'ayir' parçalar ayrılınca gideceği yön ve mesafe (mm). Gövde kesiti ovaldir: düz geniş yüzler x=±42, ince yüzler y=-42 ve y=126 (yuvarlak uçlar, merkez 0,0 ve 0,84). Gövde alttan üste: bas, orta, son (kullanıcı kararı 2026-12-09). Kulp tutucu ince yüze (y=126) oturur. Kapak, alttaki 2.5 mm geçme oluğu ağız halkasının kenarına girecek şekilde 767.5'te. Motif plaketi 'yan' (geniş yüz, merkez 0,42; yarıçap 42) ya da 'kapak' (kapağın üstü, z=772.5). 'kosul' değeri '!' ile başlarsa 'eşit değilse' demektir. 'isim_alani' kapağa yazılan ismin yeri; isim yazılınca kapağa motif konmaz. 'uret' alanlı parçalar uretec.py ile üretilir.",
   "parcalar": [
     {
-      "ad": "govde-son",
+      "ad": "govde-bas",
       "etiket": "Gövde alt parça",
-      "dosya": "ovaltambur_son_azok-BodyChamfer.stl",
+      "dosya": "ovaltambur_bas_azok-BodyPocket001.stl",
       "donus": [],
       "konum": [
         0,
@@ -35,9 +35,9 @@
       ]
     },
     {
-      "ad": "govde-bas",
+      "ad": "govde-son",
       "etiket": "Gövde üst parça",
-      "dosya": "ovaltambur_bas_azok-BodyPocket001.stl",
+      "dosya": "ovaltambur_son_azok-BodyChamfer.stl",
       "donus": [],
       "konum": [
         0,
@@ -79,7 +79,7 @@
       "konum": [
         0,
         84,
-        770
+        767.5
       ],
       "ayir": [
         0,
@@ -91,20 +91,15 @@
       "ad": "kulp-tutan",
       "etiket": "Kulp tutucu",
       "dosya": "kulpTutanIlave-BodyChamfer.stl",
-      "donus": [
-        [
-          "z",
-          -90
-        ]
-      ],
+      "donus": [],
       "konum": [
-        2.4,
-        42,
+        0,
+        84,
         285
       ],
       "ayir": [
-        70,
         0,
+        70,
         0
       ]
     },
@@ -116,20 +111,16 @@
         [
           "y",
           -90
-        ],
-        [
-          "z",
-          -90
         ]
       ],
       "konum": [
-        20,
-        34.5,
+        7.5,
+        101.6,
         305
       ],
       "ayir": [
-        150,
         0,
+        150,
         0
       ]
     },
@@ -141,7 +132,8 @@
       "katman": "madalyon",
       "renk": "motif-madalyon",
       "kosul": {
-        "yer": "yan"
+        "yer": "yan",
+        "motif": "!yok"
       },
       "kivir": {
         "merkez": [
@@ -374,7 +366,8 @@
       "katman": "madalyon",
       "renk": "motif-madalyon",
       "kosul": {
-        "yer": "kapak"
+        "yer": "kapak",
+        "motif": "!yok"
       },
       "donus": [
         [
@@ -385,7 +378,7 @@
       "konum": [
         0,
         42,
-        775
+        772.5
       ],
       "ayir": [
         0,
@@ -413,7 +406,7 @@
       "konum": [
         0,
         42,
-        775
+        772.5
       ],
       "ayir": [
         0,
@@ -441,7 +434,7 @@
       "konum": [
         0,
         42,
-        775
+        772.5
       ],
       "ayir": [
         0,
@@ -469,7 +462,7 @@
       "konum": [
         0,
         42,
-        775
+        772.5
       ],
       "ayir": [
         0,
@@ -497,7 +490,7 @@
       "konum": [
         0,
         42,
-        775
+        772.5
       ],
       "ayir": [
         0,
@@ -525,7 +518,7 @@
       "konum": [
         0,
         42,
-        775
+        772.5
       ],
       "ayir": [
         0,
@@ -553,7 +546,7 @@
       "konum": [
         0,
         42,
-        775
+        772.5
       ],
       "ayir": [
         0,
@@ -581,7 +574,7 @@
       "konum": [
         0,
         42,
-        775
+        772.5
       ],
       "ayir": [
         0,
@@ -609,7 +602,7 @@
       "konum": [
         0,
         42,
-        775
+        772.5
       ],
       "ayir": [
         0,
@@ -627,8 +620,13 @@
   "secimler": {
     "motif": {
       "etiket": "Desen",
-      "varsayilan": "pitrak",
+      "varsayilan": "yok",
       "secenekler": [
+        {
+          "ad": "yok",
+          "etiket": "Motifsiz",
+          "anlam": "sade gövde"
+        },
         {
           "ad": "pitrak",
           "etiket": "Pıtrak",
@@ -679,5 +677,25 @@
         }
       ]
     }
+  },
+  "isim_alani": {
+    "merkez": [
+      0,
+      42,
+      773.1
+    ],
+    "uzunluk": 136,
+    "genislik": 52,
+    "okuma": [
+      0,
+      -1,
+      0
+    ],
+    "yukari": [
+      1,
+      0,
+      0
+    ],
+    "parca": "kapak"
   }
 }

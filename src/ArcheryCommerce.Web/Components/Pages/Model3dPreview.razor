@@ -14,35 +14,14 @@
     <nav class="crumbs" aria-label="Konum"><ol><li><a href="/">Ana sayfa</a></li><li><a href="/kategori/@u.Kategori">@u.KategoriAdi</a></li><li aria-current="page">@u.Ad 3D</li></ol></nav>
     <div class="plp-head">
         <h1 class="h-page"><span class="bm" data-ciz="@u.Motif" data-boyut="44"></span>@u.Ad</h1>
-        <p class="muted" style="max-width:62ch;font-family:var(--font-serif);font-size:1.1rem">@u.Aciklama Önizleme aşamasında: renkler örnek, sepete ekleme henüz bağlı değil.</p>
+        <p class="muted" style="max-width:62ch;font-family:var(--font-serif);font-size:1.1rem">@u.Aciklama</p>
         @if (u.Ilgili is { } i)
         {
-            <p style="margin-top:10px"><a class="link" href="/3d/@i.Slug">@i.Metin</a></p>
+            <p style="margin-top:10px"><a class="link" href="@i.Slug">@i.Metin</a></p>
         }
     </div>
 
-    <section class="studio" data-model3d data-glb="/3d/@(u.Slug).glb" data-renkler="/3d/renkler.json" data-aci="@u.Aci.ToString(System.Globalization.CultureInfo.InvariantCulture)" data-egim="@u.Egim.ToString(System.Globalization.CultureInfo.InvariantCulture)" aria-label="@u.Ad 3D görünümü">
-        <div class="studio-sahne">
-            <canvas tabindex="0" aria-label="@u.Ad döndürülebilir 3D modeli. Ok tuşlarıyla çevir, artı ve eksiyle yakınlaştır."></canvas>
-            <p class="studio-durum" data-durum>3D model yükleniyor…</p>
-            <p class="studio-ipucu">Sürükle: çevir · Tekerlek ya da iki parmak: yakınlaştır · Tıkla: parça seç</p>
-            <div class="studio-araclar">
-                <button type="button" class="btn btn-secondary btn-sm" data-ayir aria-pressed="false">Parçaları ayır</button>
-                <button type="button" class="btn btn-secondary btn-sm" data-sifirla>Varsayılana dön</button>
-            </div>
-        </div>
-        <aside class="studio-panel">
-            <div data-secim-blok hidden>
-                <h2 class="studio-baslik">Motif</h2>
-                <div class="secim-alani" data-secimler></div>
-            </div>
-            <h2 class="studio-baslik">Parçalar</h2>
-            <div class="parca-listesi" data-parcalar></div>
-            <h2 class="studio-baslik">Renk</h2>
-            <p class="studio-secili" data-secili></p>
-            <div class="renk-listesi" data-renkler></div>
-        </aside>
-    </section>
+    <Studio3d Model="@u.Slug" Title="@u.Ad" Aci="u.Aci" Egim="u.Egim" />
 </div>
 
 @code {
@@ -54,9 +33,9 @@
     // 3D önizlemesi olan ürünler (ADR-0014). Kataloğa gerçek ürün olarak girince bu liste ürün kaydından gelecek.
     private static readonly Dictionary<string, Urun3d> Urunler = new(StringComparer.OrdinalIgnoreCase)
     {
-        ["ok-cantasi"] = new("ok-cantasi", "Ok çantası", "tirkes", "tasima", "Tirkeş ve kılıf",
-            "Yedi parçadan geçmeli ok çantası ve kilim motifli madalyonu. Modeli çevir, motifin desenini ve yerini (yan yüz ya da kapağın üstü) seç, bir parçaya dokunup rengini değiştir, parçalarına ayır.",
-            null, -0.9, 0.22),
+        ["ok-cantasi"] = new("ok-cantasi", "Tirdan", "tirkes", "tasima", "Tirkeş ve kılıf",
+            "Yedi parçadan geçmeli ok çantası. Satın almak ve kapağa isim yazdırmak için ürün sayfasına geç.",
+            new("/urun/tirdan", "Tirdan ürün sayfası"), -0.9, 0.22),
         ["ok"] = new("ok", "Ok", "temren", "oklar", "Oklar ve temrenler",
             "Beş parçalı ok: temren motifinden bıçaklı uç, gövde, iki tüy, ayrı renkte horoz tüyü ve gez. Her parçanın rengini seç, parçalarına ayırıp incele.",
             null, -0.15, 0.35),

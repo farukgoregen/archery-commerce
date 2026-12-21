@@ -1,0 +1,55 @@
+@page "/rehber/{Slug}"
+@inject GuideService Guides
+
+@if (guide is null)
+{
+    <PageTitle>Rehber bulunamadı</PageTitle>
+    <div class="inner"><div class="empty"><h1 class="h-page">Rehber bulunamadı</h1><p class="muted">Bu yazı kaldırılmış ya da adresi değişmiş olabilir.</p><a class="btn btn-primary" href="/rehberler">Tüm rehberler</a></div></div>
+}
+else
+{
+    <PageTitle>@guide.Title | Rehber</PageTitle>
+    <HeadContent>
+        <meta name="description" content="@guide.Summary" />
+        <link rel="canonical" href="@($"{Nav.BaseUri}rehber/{guide.Slug}")" />
+    </HeadContent>
+    <div class="inner">
+        <nav class="crumbs" aria-label="Konum"><ol><li><a href="/">Ana sayfa</a></li><li><a href="/rehberler">Rehberler</a></li><li aria-current="page">@guide.Title</li></ol></nav>
+        <article class="rehber">
+            <header class="rehber-bas">
+                <span class="rehber-simge" data-ciz="@guide.Motif" data-boyut="72"></span>
+                <h1>@guide.Title</h1>
+                <p class="rehber-ozet">@guide.Summary</p>
+            </header>
+            <div class="rehber-govde">
+                <GuideBody Text="@guide.Body" />
+            </div>
+            @if (guide.LinkUrl is not null)
+            {
+                <p class="rehber-eylem"><a class="btn btn-primary" href="@guide.LinkUrl">@guide.LinkText</a></p>
+            }
+        </article>
+        @if (others.Count > 0)
+        {
+            <section class="band tight" aria-labelledby="digerT">
+                <div class="band-head"><h2 class="h-sec" id="digerT"><span class="bm" data-ciz="goz" data-boyut="38"></span>Diğer rehberler</h2></div>
+                <GuideCards Items="others" />
+            </section>
+        }
+    </div>
+}
+
+@code {
+    [Parameter] public string Slug { get; set; } = "";
+    [Inject] private NavigationManager Nav { get; set; } = default!;
+
+    private Guide? guide;
+    private List<Guide> others = [];
+
+    protected override async Task OnParametersSetAsync()
+    {
+        guide = await Guides.GetPublishedAsync(Slug);
+        if (guide is null) return; // ürün sayfasındaki gibi kendi "bulunamadı" mesajını gösterir
+        others = (await Guides.ListPublishedAsync()).Where(g => g.Id != guide.Id).Take(3).ToList();
+    }
+}

@@ -89,6 +89,14 @@
   precision highp float; in vec2 vQ; out vec4 o;
   void main(){ float d = length(vQ); o = vec4(.10,.07,.05, smoothstep(1.,.05,d) * .42); }`;
 
+  // Kapağa yazılan isim: tuvalde çizilen yazı, kapağın üst yüzüne oturan dokulu bir dörtgen olarak çizilir.
+  const DEC_VS = `#version 300 es
+  in vec2 aQ; uniform mat4 uVP, uM; uniform vec3 uC, uU, uV; out vec2 vT;
+  void main(){ vT = aQ * .5 + .5; gl_Position = uVP * uM * vec4(uC + aQ.x * uU + aQ.y * uV, 1.); }`;
+  const DEC_FS = `#version 300 es
+  precision highp float; in vec2 vT; uniform sampler2D uTex; out vec4 o;
+  void main(){ vec4 c = texture(uTex, vec2(vT.x, 1. - vT.y)); if (c.a < .02) discard; o = c; }`;
+
   function program(gl, vs, fs) {
     const p = gl.createProgram();
     for (const [t, s] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) {
@@ -107,7 +115,7 @@
   function Viewer(canvas, glb, onPick, onHover) {
     const gl = canvas.getContext("webgl2", { antialias: true, alpha: true, premultipliedAlpha: false });
     if (!gl) throw new Error("WebGL2 yok");
-    const main = program(gl, VS, FS), pick = program(gl, VS, PICK_FS), shadow = program(gl, SH_VS, SH_FS);
+    const main = program(gl, VS, FS), pick = program(gl, VS, PICK_FS), shadow = program(gl, SH_VS, SH_FS), decal = program(gl, DEC_VS, DEC_FS);
     const { json: g, bin } = parseGlb(glb);
     const parts = [];
     let mn = [Infinity, Infinity, Infinity], mx = [-Infinity, -Infinity, -Infinity];
@@ -156,6 +164,9 @@
     let explode = 0, explodeTarget = 0, explodeFrom = 0, explodeStart = 0;
     let selected = null, hovered = null, dirty = true, raf = 0, kapandi = false;
     const secimDurum = {};
+    const isim = { alan: meta.isimAlani || null, tex: null, metin: "" };
+    const kosulUyar = (kosul) => Object.entries(kosul).every(([k, val]) =>
+      typeof val === "string" && val.startsWith("!") ? secimDurum[k] !== val.slice(1) : secimDurum[k] === val);
 
     const quad = gl.createVertexArray(); gl.bindVertexArray(quad);
     const qb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, qb);
@@ -206,7 +217,44 @@
         gl.uniform1f(main.u.uSel, sel ? 1 : 0); gl.uniform1f(main.u.uHover, hov && !sel ? 1 : 0);
         gl.bindVertexArray(p.vao); gl.drawElements(gl.TRIANGLES, p.count, p.itype, 0);
       }
+      drawName(VP);
       gl.bindVertexArray(null);
+    }
+    function drawName(VP) {
+      const a = isim.alan; if (!a || !isim.tex || !isim.metin) return;
+      const host = parts.find((p) => p.ad === a.parca); if (host && !host.visible) return;
+      const k = ease(explode), ay = host ? host.ayir : [0, 0, 0];
+      const M = mul(host ? host.parent : I(), translate([ay[0] * k, ay[1] * k, ay[2] * k]));
+      const hu = a.uzunluk / 2, hv = a.genislik / 2;
+      gl.useProgram(decal.p); gl.uniformMatrix4fv(decal.u.uVP, false, VP); gl.uniformMatrix4fv(decal.u.uM, false, M);
+      gl.uniform3fv(decal.u.uC, a.merkez); gl.uniform3f(decal.u.uU, a.okuma[0] * hu, a.okuma[1] * hu, a.okuma[2] * hu);
+      gl.uniform3f(decal.u.uV, a.yukari[0] * hv, a.yukari[1] * hv, a.yukari[2] * hv);
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, isim.tex); gl.uniform1i(decal.u.uTex, 0);
+      gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
+      gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-2, -4);
+      gl.bindVertexArray(quad); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      gl.disable(gl.POLYGON_OFFSET_FILL); gl.depthMask(true); gl.disable(gl.BLEND);
+    }
+    /** İsmi tuvale çizer: altın iplik dolgusu, koyu kontur (işleme ya da kabartma görünümü). */
+    function nameTexture(text) {
+      const a = isim.alan, W = 1024, H = Math.round(W * a.genislik / a.uzunluk);
+      const c = document.createElement("canvas"); c.width = W; c.height = H;
+      const x = c.getContext("2d"); x.clearRect(0, 0, W, H);
+      let size = H * .62; const aile = "'Alegreya SC', 'Alegreya', Georgia, serif";
+      x.font = `700 ${size}px ${aile}`;
+      const w = x.measureText(text).width; if (w > W * .9) { size *= W * .9 / w; x.font = `700 ${size}px ${aile}`; }
+      x.textAlign = "center"; x.textBaseline = "middle"; x.lineJoin = "round";
+      x.lineWidth = Math.max(4, size * .09); x.strokeStyle = "rgba(30,18,10,.95)"; x.strokeText(text, W / 2, H / 2 + size * .04);
+      const gr = x.createLinearGradient(0, H / 2 - size / 2, 0, H / 2 + size / 2);
+      gr.addColorStop(0, "#F1D79A"); gr.addColorStop(.5, "#C9A45C"); gr.addColorStop(1, "#8C6A2E");
+      x.fillStyle = gr; x.fillText(text, W / 2, H / 2 + size * .04);
+      if (!isim.tex) isim.tex = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, isim.tex);
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
+      gl.generateMipmap(gl.TEXTURE_2D);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     }
     function pickAt(x, y) {
       const w = canvas.width, h = canvas.height; ensurePick(w, h);
@@ -311,9 +359,21 @@
       select(ad) { selected = ad || null; request(); },
       choose(secim, secenek) {
         secimDurum[secim] = secenek;
-        parts.forEach((p) => { if (p.kosul) p.visible = Object.entries(p.kosul).every(([k, val]) => secimDurum[k] === val); });
+        parts.forEach((p) => { if (p.kosul) p.visible = kosulUyar(p.kosul); });
         request();
       },
+      /** Kapağa isim yazar (boş metin ismi kaldırır). Yazı tipi yüklenene kadar bekler. */
+      async setName(text) {
+        text = (text || "").trim(); isim.metin = text;
+        if (!isim.alan) return false;
+        if (text) {
+          try { if (document.fonts && document.fonts.load) await document.fonts.load("700 64px 'Alegreya SC'"); } catch (e) { /* yedek yazı tipiyle sürer */ }
+          if (isim.metin !== text || kapandi) return true; // bu arada yeni harf yazıldı
+          nameTexture(text);
+        }
+        request(); return true;
+      },
+      hasNameArea: () => !!isim.alan,
       look(theta, phi) { if (Number.isFinite(theta)) cam.tTheta = theta; if (Number.isFinite(phi)) cam.tPhi = phi; request(); },
       dispose() {
         kapandi = true; if (raf) cancelAnimationFrame(raf); raf = 0; ro.disconnect();
@@ -381,7 +441,8 @@
           b.style.setProperty("--renk", r.hex); b.title = r.ad; b.setAttribute("aria-label", r.ad);
           b.setAttribute("aria-pressed", secim[p.ad] === r.ad ? "true" : "false");
           b.innerHTML = `<span class="kare"></span><span class="ad"></span>`; b.querySelector(".ad").textContent = r.ad;
-          b.addEventListener("click", () => { secim[p.ad] = r.ad; v.setColor(p.ad, r.hex); listeCiz(); renkCiz(); });
+          if (r.fiyat > 0 && r.ad !== renk((pal.parcalar[p.ad] || {}).varsayilan).ad) b.title = `${r.ad} (+${para(r.fiyat)})`;
+          b.addEventListener("click", () => { secim[p.ad] = r.ad; v.setColor(p.ad, r.hex); listeCiz(); renkCiz(); yay(); });
           swEl.appendChild(b);
         });
       }
@@ -394,6 +455,18 @@
       // seçimler (desen, yer): her biri kendi başlığıyla; bir seçeneğin kamerası varsa model ona döner
       const secili = {};
       const secimler = Object.entries(v.meta.secimler);
+      // kapağa isim: yazılınca kapağa motif konamaz, model ismi gösterir
+      const isimEl = root.querySelector("[data-isim]"), isimBlok = root.querySelector("[data-isim-blok]");
+      if (isimBlok) isimBlok.hidden = !v.hasNameArea();
+      const isimVar = () => !!(isimEl && isimEl.value.trim());
+      let isimZaman = 0;
+      on(isimEl, "input", () => {
+        clearTimeout(isimZaman);
+        isimZaman = setTimeout(() => {
+          if (isimVar() && secili.yer === "kapak") { secili.yer = "yan"; v.choose("yer", "yan"); }
+          v.setName(isimEl.value); v.look(-0.9, 0.95); secimCiz(); yay();
+        }, 160);
+      });
       if (blok) blok.hidden = !secimler.length;
       function secimCiz() {
         if (!secimEl) return;
@@ -405,12 +478,16 @@
             const b = document.createElement("button"); b.type = "button";
             b.className = "secenek" + (secili[ad] === o.ad ? " on" : "") + (o.simge ? "" : " yazili");
             b.setAttribute("aria-pressed", secili[ad] === o.ad ? "true" : "false");
+            const kilitli = ad === "yer" && o.ad === "kapak" && isimVar();
+            if (kilitli) { b.disabled = true; b.title = "Kapağa isim yazıldığı için motif kapağa konamaz."; }
             b.innerHTML = (o.simge ? `<span class="s-simge" data-ciz="${o.simge}" data-boyut="34"></span>` : "") + `<span class="s-ad"></span><span class="s-anlam"></span>`;
-            b.querySelector(".s-ad").textContent = o.etiket; b.querySelector(".s-anlam").textContent = o.anlam || "";
+            b.querySelector(".s-ad").textContent = o.etiket;
+            const ek = ad === "motif" && pal.motifler && pal.motifler[o.ad] > 0 ? ` · +${para(pal.motifler[o.ad])}` : "";
+            b.querySelector(".s-anlam").textContent = (o.anlam || "") + ek;
             b.addEventListener("click", () => {
               secili[ad] = o.ad; v.choose(ad, o.ad);
               if (o.kamera) v.look(o.kamera.aci, o.kamera.egim);
-              secimCiz();
+              secimCiz(); yay();
             });
             grid.appendChild(b);
           });
@@ -420,14 +497,54 @@
       }
       function secimVarsayilan() { secimler.forEach(([ad, s]) => { secili[ad] = s.varsayilan; v.choose(ad, s.varsayilan); }); }
 
+      // Seçim durumu: ürün formundaki gizli alana yazılır, fiyat sunucuda hesaplanıp gösterilir (istemci fiyat hesaplamaz).
+      const form = root.dataset.form ? document.getElementById(root.dataset.form) : null;
+      const fiyatEl = root.querySelector("[data-fiyat]");
+      const gizliler = () => form ? document.querySelectorAll("input[name='Kisisel']") : []; // masaüstü ve mobil satın alma formları
+      const para = (n) => new Intl.NumberFormat("tr-TR", { style: "currency", currency: "TRY", maximumFractionDigits: 2 }).format(n);
+      let fiyatZaman = 0, fiyatSira = 0;
+      function secimDurumu() {
+        return { renkler: { ...secim }, motif: secili.motif || null, yer: secili.yer || null, isim: isimEl ? isimEl.value.trim() : "" };
+      }
+      function yay() {
+        const d = secimDurumu();
+        gizliler().forEach((g) => { g.value = JSON.stringify(d); });
+        if (!fiyatEl || !root.dataset.fiyatUrl) return;
+        clearTimeout(fiyatZaman);
+        fiyatZaman = setTimeout(async () => {
+          const sira = ++fiyatSira;
+          const varyant = form ? (form.querySelector("[name='VariantId']:checked") || form.querySelector("[name='VariantId']")) : null;
+          try {
+            const r = await fetch(root.dataset.fiyatUrl, { method: "POST", headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ variantId: varyant ? parseInt(varyant.value, 10) : 0, kisisel: d }) });
+            const j = await r.json(); if (sira !== fiyatSira) return;
+            fiyatEl.hidden = false;
+            if (j.hata) { fiyatEl.textContent = j.hata; fiyatEl.classList.add("hata"); return; }
+            fiyatEl.classList.remove("hata");
+            fiyatEl.innerHTML = "";
+            const ekler = document.createElement("span"); ekler.className = "ekler";
+            // ücretli kalemler varsa onlar, yoksa sunucunun özeti (ücretsiz seçimler de görünsün)
+            ekler.textContent = j.ekler.length ? j.ekler.map((e) => `${e.ad} +${para(e.tutar)}`).join(" · ")
+              : (j.ozet && j.ozet !== "Standart renkler" ? `${j.ozet} (ek ücret yok)` : "Kişiselleştirme eklenmedi");
+            const top = document.createElement("b"); top.textContent = `Toplam ${para(j.birimFiyat)}`;
+            fiyatEl.append(ekler, top);
+            const ana = document.querySelector("[data-urun-fiyat]"); if (ana) ana.textContent = para(j.birimFiyat);
+          } catch (e) { /* fiyat sepete eklerken sunucuda yeniden hesaplanır */ }
+        }, 180);
+      }
+      if (form) on(form, "change", (e) => { if (e.target && e.target.name === "VariantId") yay(); });
+
       const sif = root.querySelector("[data-sifirla]");
       on(sif, "click", () => {
+        if (isimEl) { isimEl.value = ""; v.setName(""); }
         varsayilan(); secimVarsayilan(); v.reset();
         if (acik) { acik = false; v.explode(false); ayir.textContent = "Parçaları ayır"; ayir.setAttribute("aria-pressed", "false"); }
-        sec(null); secimCiz();
+        sec(null); secimCiz(); yay();
       });
 
       varsayilan(); secimVarsayilan(); listeCiz(); renkCiz(); secimCiz();
+      if (isimEl && isimEl.value.trim()) v.setName(isimEl.value);
+      yay();
       root.classList.add("hazir"); if (durum) durum.hidden = true;
       root.model3d = { v, secim, secili };
     } catch (err) {

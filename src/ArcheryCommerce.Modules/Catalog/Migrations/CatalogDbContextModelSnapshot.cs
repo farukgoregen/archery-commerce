@@ -16,7 +16,7 @@ partial class CatalogDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261202191654_Initial";
+    public override string LastMigrationId => "20261209181623_Kisisellestirme";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -39,6 +39,10 @@ partial class CatalogDbContextModelSnapshot : ModelSnapshot
                 b.Property<string>("Description")
                     .HasColumnType("text");
 
+                b.Property<string>("FilterConfig")
+                    .HasMaxLength(8000)
+                    .HasColumnType("character varying(8000)");
+
                 b.Property<string>("FilterKeys")
                     .IsRequired()
                     .HasMaxLength(300)
@@ -52,6 +56,9 @@ partial class CatalogDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(120)
                     .HasColumnType("character varying(120)");
 
+                b.Property<int?>("ParentId")
+                    .HasColumnType("integer");
+
                 b.Property<string>("Slug")
                     .IsRequired()
                     .HasMaxLength(120)
@@ -62,10 +69,130 @@ partial class CatalogDbContextModelSnapshot : ModelSnapshot
 
                 b.HasKey("Id");
 
+                b.HasIndex("ParentId");
+
                 b.HasIndex("Slug")
                     .IsUnique();
 
                 b.ToTable("Categories", "catalog");
+            });
+
+        modelBuilder.Entity("ArcheryCommerce.Catalog.Domain.ConfiguratorOption", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<string>("Code")
+                    .IsRequired()
+                    .HasMaxLength(60)
+                    .HasColumnType("character varying(60)");
+
+                b.Property<string>("DefaultColor")
+                    .HasMaxLength(60)
+                    .HasColumnType("character varying(60)");
+
+                b.Property<string>("Hex")
+                    .HasMaxLength(7)
+                    .HasColumnType("character varying(7)");
+
+                b.Property<bool>("IsActive")
+                    .HasColumnType("boolean");
+
+                b.Property<string>("Kind")
+                    .IsRequired()
+                    .HasMaxLength(10)
+                    .HasColumnType("character varying(10)");
+
+                b.Property<string>("Label")
+                    .IsRequired()
+                    .HasMaxLength(80)
+                    .HasColumnType("character varying(80)");
+
+                b.Property<string>("Model")
+                    .IsRequired()
+                    .HasMaxLength(40)
+                    .HasColumnType("character varying(40)");
+
+                b.Property<decimal>("Price")
+                    .HasPrecision(18, 2)
+                    .HasColumnType("numeric(18,2)");
+
+                b.Property<int>("SortOrder")
+                    .HasColumnType("integer");
+
+                b.HasKey("Id");
+
+                b.HasIndex("Model", "Kind", "Code")
+                    .IsUnique();
+
+                b.ToTable("ConfiguratorOptions", "catalog", t =>
+                    {
+                        t.HasCheckConstraint("ck_configurator_price_nonnegative", "\"Price\" >= 0");
+                    });
+            });
+
+        modelBuilder.Entity("ArcheryCommerce.Catalog.Domain.Guide", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<string>("Body")
+                    .IsRequired()
+                    .HasMaxLength(20000)
+                    .HasColumnType("character varying(20000)");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<bool>("IsPublished")
+                    .HasColumnType("boolean");
+
+                b.Property<string>("LinkText")
+                    .HasMaxLength(60)
+                    .HasColumnType("character varying(60)");
+
+                b.Property<string>("LinkUrl")
+                    .HasMaxLength(300)
+                    .HasColumnType("character varying(300)");
+
+                b.Property<string>("Motif")
+                    .IsRequired()
+                    .HasMaxLength(40)
+                    .HasColumnType("character varying(40)");
+
+                b.Property<string>("Slug")
+                    .IsRequired()
+                    .HasMaxLength(160)
+                    .HasColumnType("character varying(160)");
+
+                b.Property<int>("SortOrder")
+                    .HasColumnType("integer");
+
+                b.Property<string>("Summary")
+                    .IsRequired()
+                    .HasMaxLength(400)
+                    .HasColumnType("character varying(400)");
+
+                b.Property<string>("Title")
+                    .IsRequired()
+                    .HasMaxLength(160)
+                    .HasColumnType("character varying(160)");
+
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.HasKey("Id");
+
+                b.HasIndex("Slug")
+                    .IsUnique();
+
+                b.ToTable("Guides", "catalog");
             });
 
         modelBuilder.Entity("ArcheryCommerce.Catalog.Domain.Product", b =>
@@ -108,6 +235,10 @@ partial class CatalogDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<bool>("IsSample")
                     .HasColumnType("boolean");
+
+                b.Property<string>("Model3d")
+                    .HasMaxLength(40)
+                    .HasColumnType("character varying(40)");
 
                 b.Property<string>("Name")
                     .IsRequired()
@@ -232,6 +363,16 @@ partial class CatalogDbContextModelSnapshot : ModelSnapshot
                     });
             });
 
+        modelBuilder.Entity("ArcheryCommerce.Catalog.Domain.Category", b =>
+            {
+                b.HasOne("ArcheryCommerce.Catalog.Domain.Category", "Parent")
+                    .WithMany("Children")
+                    .HasForeignKey("ParentId")
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                b.Navigation("Parent");
+            });
+
         modelBuilder.Entity("ArcheryCommerce.Catalog.Domain.Product", b =>
             {
                 b.HasOne("ArcheryCommerce.Catalog.Domain.Category", "Category")
@@ -265,6 +406,8 @@ partial class CatalogDbContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("ArcheryCommerce.Catalog.Domain.Category", b =>
             {
+                b.Navigation("Children");
+
                 b.Navigation("Products");
             });
 

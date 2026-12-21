@@ -64,7 +64,7 @@
                 <h2>Siparişin</h2>
                 @foreach (var l in cart.Lines)
                 {
-                    <div class="row"><span>@l.Quantity × @l.ProductName <small class="muted">(@l.VariantLabel)</small></span><span>@Money.Format(l.LineTotal)</span></div>
+                    <div class="row"><span>@l.Quantity × @l.ProductName <small class="muted">(@l.VariantLabel)</small>@if (l.Customization is not null) {<br /><small class="muted">@l.Customization</small>}</span><span>@Money.Format(l.LineTotal)</span></div>
                 }
                 <div class="row" style="border-top:1px solid var(--stone);padding-top:10px"><span>Ara toplam</span><span>@Money.Format(cart.Subtotal)</span></div>
                 <div class="row"><span>Kargo</span><span>@(cart.Shipping == 0 ? "Ücretsiz" : Money.Format(cart.Shipping))</span></div>

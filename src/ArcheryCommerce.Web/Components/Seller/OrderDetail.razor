@@ -29,7 +29,7 @@ else
                     <tbody>
                         @foreach (var l in order.Lines)
                         {
-                            <tr><td>@l.ProductName<br /><small class="muted">@l.VariantLabel</small></td><td>@l.Sku</td><td class="num">@l.Quantity</td><td class="num">@Money.Format(l.UnitPrice)</td><td class="num">@Money.Format(l.LineTotal)</td></tr>
+                            <tr><td>@l.ProductName<br /><small class="muted">@l.VariantLabel</small>@if (l.Customization is not null) {<br /><small><b>Kişiselleştirme:</b> @l.Customization</small>}</td><td>@l.Sku</td><td class="num">@l.Quantity</td><td class="num">@Money.Format(l.UnitPrice)</td><td class="num">@Money.Format(l.LineTotal)</td></tr>
                         }
                     </tbody>
                     <tfoot>

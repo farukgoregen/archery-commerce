@@ -34,18 +34,22 @@
                         <div>
                             <h3><a href="/urun/@l.ProductSlug">@l.ProductName</a></h3>
                             <p class="v">@l.VariantLabel · @l.Sku</p>
-                            @if (!l.IsAvailable) { <p class="field-error">Bu ürün artık satışta değil. Heybeden çıkar.</p> }
+                            @if (l.Customization is not null)
+                            {
+                                <p class="v kisisel">Kişiselleştirme: @l.Customization@(l.CustomizationExtra > 0 ? $" (+{Money.Format(l.CustomizationExtra)})" : "")</p>
+                            }
+                            @if (!l.IsAvailable) { <p class="field-error">@(l.CustomizationJson is not null ? "Bu kişiselleştirme artık sunulmuyor. Satırı kaldırıp ürünü yeniden tasarla." : "Bu ürün artık satışta değil. Heybeden çıkar.")</p> }
                             else if (l.QuantityExceedsStock) { <p class="field-error">Stokta @l.Stock adet kaldı. Adedi güncelle.</p> }
                             <div class="acts">
-                                <form method="post" @formname="@($"qty-{l.VariantId}")" @onsubmit="() => UpdateQuantity(l.VariantId)" data-autosubmit-always>
+                                <form method="post" @formname="@($"qty-{l.LineId}")" @onsubmit="() => UpdateQuantity(l.LineId)" data-autosubmit-always>
                                     <AntiforgeryToken />
-                                    <label class="sr-only" for="q-@l.VariantId">Adet</label>
-                                    <select id="q-@l.VariantId" name="Quantity">
+                                    <label class="sr-only" for="q-@l.LineId">Adet</label>
+                                    <select id="q-@l.LineId" name="Quantity">
                                         @for (var i = 1; i <= 10; i++) { <option value="@i" selected="@(i == l.Quantity)">@i</option> }
                                     </select>
                                     <noscript><button class="btn btn-secondary btn-sm" type="submit">Güncelle</button></noscript>
                                 </form>
-                                <form method="post" @formname="@($"rm-{l.VariantId}")" @onsubmit="() => Remove(l.VariantId)">
+                                <form method="post" @formname="@($"rm-{l.LineId}")" @onsubmit="() => Remove(l.LineId)">
                                     <AntiforgeryToken />
                                     <button class="link" type="submit">Kaldır</button>
                                 </form>
@@ -89,18 +93,18 @@
 
     protected override async Task OnInitializedAsync() => cart = await Carts.GetAsync(CartCookie.Get());
 
-    private async Task UpdateQuantity(int variantId)
+    private async Task UpdateQuantity(int lineId)
     {
         if (CartCookie.Get() is not { } id) return;
-        var r = await Carts.SetQuantityAsync(id, variantId, Math.Clamp(Quantity ?? 1, 1, 10));
+        var r = await Carts.SetQuantityAsync(id, lineId, Math.Clamp(Quantity ?? 1, 1, 10));
         message = r.Error;
         cart = await Carts.GetAsync(id);
     }
 
-    private async Task Remove(int variantId)
+    private async Task Remove(int lineId)
     {
         if (CartCookie.Get() is not { } id) return;
-        await Carts.RemoveAsync(id, variantId);
+        await Carts.RemoveAsync(id, lineId);
         cart = await Carts.GetAsync(id);
     }
 }

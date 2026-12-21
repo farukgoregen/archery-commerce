@@ -17,14 +17,25 @@ else
         <link rel="canonical" href="@Canonical" />
     </HeadContent>
     <div class="inner">
-        <nav class="crumbs" aria-label="Konum"><ol><li><a href="/">Ana sayfa</a></li><li aria-current="page">@cat.Name</li></ol></nav>
+        <nav class="crumbs" aria-label="Konum"><ol><li><a href="/">Ana sayfa</a></li>@if (result.Parent is { } ust) { <li><a href="/kategori/@ust.Slug">@ust.Name</a></li> }<li aria-current="page">@cat.Name</li></ol></nav>
         <div class="plp-head">
-            <h1 class="h-page"><span class="bm" data-ciz="@Motifs.HeadingFor(cat.Slug)" data-boyut="44"></span>@cat.Name</h1>
+            <h1 class="h-page"><span class="bm" data-ciz="@Motifs.HeadingFor(result.Parent?.Slug ?? cat.Slug)" data-boyut="44"></span>@cat.Name</h1>
             @if (!string.IsNullOrWhiteSpace(cat.Description)) { <p class="muted">@cat.Description</p> }
         </div>
+        @if (result.Subcategories.Count > 0)
+        {
+            var ana = result.Parent ?? cat;
+            <nav class="alt-kat" aria-label="@ana.Name alt kategorileri">
+                <a href="/kategori/@ana.Slug" class="@(result.Parent is null ? "active" : null)" aria-current="@(result.Parent is null ? "page" : null)">Tümü</a>
+                @foreach (var a in result.Subcategories)
+                {
+                    <a href="/kategori/@a.Slug" class="@(a.Id == cat.Id ? "active" : null)" aria-current="@(a.Id == cat.Id ? "page" : null)">@a.Name</a>
+                }
+            </nav>
+        }
         @if (cat.Slug == "tasima")
         {
-            <a class="studio-davet" href="/3d/ok-cantasi"><span class="sd-simge" data-ciz="tirkes" data-boyut="40"></span><span><b>Ok çantası 3D önizleme</b><small>Yedi parçalı geçmeli ok çantasını çevir, parçalarının rengini kendin seç.</small></span><span class="sd-ok">3D'de incele</span></a>
+            <a class="studio-davet" href="/urun/tirdan"><span class="sd-simge" data-ciz="tirkes" data-boyut="40"></span><span><b>Tirdan: kendi ok çantanı tasarla</b><small>Yedi parçalı geçmeli ok çantasını 3D'de çevir; renkleri, motifi ve kapaktaki ismi seç.</small></span><span class="sd-ok">Tasarla</span></a>
         }
         else if (cat.Slug == "oklar")
         {

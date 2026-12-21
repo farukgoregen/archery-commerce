@@ -1,5 +1,6 @@
 ﻿@page "/"
 @inject CatalogQueries Catalog
+@inject GuideService Guides
 @inject IConfiguration Config
 
 <PageTitle>@(Config["Store:Name"] ?? "ArcheryCommerce") | Geleneksel Türk okçuluğu ekipmanı</PageTitle>
@@ -184,16 +185,15 @@
     </div>
 </section>
 
+@if (guides.Count > 0)
+{
 <section class="band tight" aria-labelledby="gT">
     <div class="inner">
-        <div class="band-head"><h2 class="h-sec" id="gT"><span class="bm" data-ciz="goz" data-boyut="38"></span>Rehberler</h2></div>
-        <div class="guides">
-            <div class="guide"><span class="guide-simge" data-ciz="tarak" data-boyut="46"></span><h3>Kaç libre yayla başlamalıyım?</h3><p>Kaynakların çoğu yeni başlayanlara 20–35 lb aralığını öneriyor. Çekiş boyun etiketteki değeri değiştirir.</p><a class="link" href="/yay-secim-sihirbazi">Sihirbazı aç</a></div>
-            <div class="guide"><span class="guide-simge" data-ciz="kus" data-boyut="46" data-gecikme="120"></span><h3>Ok ağırlığı ve GPP</h3><p>Geleneksel yaylarda libre başına en az 9 grain önerilir. Her yay sayfasında senin seçtiğin libreye göre hesaplıyoruz.</p></div>
-            <div class="guide"><span class="guide-simge" data-ciz="bukagi" data-boyut="46" data-gecikme="240"></span><h3>Zihgir ölçüsü nasıl alınır?</h3><p>Başparmak tabanını ve eklemini ayrı ölç, ikisinin arasını seç. Gün sonunda ölçmek daha doğru sonuç verir.</p></div>
-        </div>
+        <div class="band-head"><h2 class="h-sec" id="gT"><span class="bm" data-ciz="goz" data-boyut="38"></span>Rehberler</h2><a class="link" href="/rehberler">Tüm rehberler</a></div>
+        <GuideCards Items="guides" />
     </div>
 </section>
+}
 
 <div class="inner">
     <div class="trust">
@@ -208,12 +208,14 @@
     private List<Category> categories = [];
     private Dictionary<int, int> counts = [];
     private List<Product> featured = [];
+    private List<Guide> guides = [];
 
     protected override async Task OnInitializedAsync()
     {
-        categories = await Catalog.GetCategoriesAsync();
+        categories = await Catalog.GetMainCategoriesAsync();
         counts = await Catalog.CountByCategoryAsync();
         featured = await Catalog.GetFeaturedAsync(4);
+        guides = await Guides.ListPublishedAsync(3);
     }
 
     /// <summary>Mukarnas basamağı: yan yana küçük sivri kemerler (göreli SVG yol komutları).</summary>

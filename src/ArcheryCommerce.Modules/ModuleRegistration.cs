@@ -29,6 +29,8 @@ public static class ModuleRegistration
 
         services.AddTransient<CatalogQueries>();
         services.AddTransient<CatalogAdmin>();
+        services.AddTransient<GuideService>();
+        services.AddTransient<ConfiguratorService>();
         services.AddTransient<ICatalogApi, CatalogApi>();
         services.AddTransient<ICartService, CartService>();
         services.AddTransient<OrderService>();

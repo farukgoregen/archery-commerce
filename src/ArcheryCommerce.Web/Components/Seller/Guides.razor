@@ -1,0 +1,205 @@
+@page "/satici/rehberler"
+@rendermode InteractiveServer
+@inject IJSRuntime JS
+
+<PageTitle>Rehberler · Satıcı paneli</PageTitle>
+
+<div class="seller-head"><h1>Rehberler</h1><a class="link" href="/rehberler" target="_blank" rel="noopener">Vitrinde gör</a></div>
+
+@if (Error is not null) { <div class="alert alert-danger" role="alert" style="margin-bottom:12px">@Error</div> }
+@if (Notice is not null) { <div class="alert alert-success" role="status" style="margin-bottom:12px">@Notice</div> }
+
+<div class="edit-grid">
+    <div>
+        <div class="tbl-wrap">
+            <table class="data">
+                <thead><tr><th>Sıra</th><th>Motif</th><th>Başlık</th><th>Adres</th><th>Durum</th><th></th></tr></thead>
+                <tbody>
+                    @if (items.Count == 0) { <tr><td colspan="6" class="muted">Henüz rehber yok. Sağdaki formdan ilk yazıyı ekle.</td></tr> }
+                    @foreach (var g in items)
+                    {
+                        <tr>
+                            <td class="num">@g.SortOrder</td>
+                            <td>@MotifAdi(g.Motif)</td>
+                            <td><b>@g.Title</b></td>
+                            <td><a class="link" href="/rehber/@g.Slug" target="_blank" rel="noopener">/rehber/@g.Slug</a></td>
+                            <td><span class="pill @(g.IsPublished ? "on" : "off")">@(g.IsPublished ? "Yayında" : "Taslak")</span></td>
+                            <td style="white-space:nowrap">
+                                @if (silinecek == g.Id)
+                                {
+                                    <span class="muted">Silinsin mi?</span> <button class="link" type="button" @onclick="() => Delete(g.Id)">Evet, sil</button> <span aria-hidden="true">·</span> <button class="link" type="button" @onclick="() => silinecek = null">Vazgeç</button>
+                                }
+                                else
+                                {
+                                    <button class="link" type="button" @onclick="() => Edit(g.Id)">Düzenle</button> <span aria-hidden="true">·</span> <button class="link" type="button" @onclick="() => silinecek = g.Id">Sil</button>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <p class="muted" style="font-size:.875rem;margin-top:10px">Ana sayfada sırası en küçük, yayındaki ilk üç rehber görünür. Tamamı /rehberler sayfasındadır.</p>
+    </div>
+
+    <section class="panel">
+        <h2>@(model.Id is null ? "Yeni rehber" : "Rehberi düzenle")</h2>
+        <EditForm Model="model" OnValidSubmit="Save">
+            <DataAnnotationsValidator />
+            <div style="display:grid;gap:12px">
+                <div class="field"><label for="gt">Başlık</label><InputText id="gt" @bind-Value="model.Title" /><ValidationMessage For="() => model.Title" /></div>
+                <div class="field"><label for="gs">Adres</label><InputText id="gs" @bind-Value="model.Slug" placeholder="boşsa başlıktan üretilir" /><span class="help">/rehber/… kısmı. Yayındaki bir yazının adresini değiştirirsen eski bağlantılar çalışmaz.</span></div>
+                <div class="field">
+                    <label for="gm">Motif</label>
+                    <div class="rehber-motif-sec">
+                        <span class="motif-onizleme" aria-hidden="true">@((MarkupString)onizleme)</span>
+                        <InputSelect id="gm" @bind-Value="model.Motif" @bind-Value:after="Onizle">
+                            <optgroup label="Okçuluk">
+                                @foreach (var (k, ad) in Motifs.Headings) { <option value="@k">@ad</option> }
+                            </optgroup>
+                            <optgroup label="Kilim motifleri">
+                                @foreach (var m in Motifs.All) { <option value="@m.Key">@m.Name</option> }
+                            </optgroup>
+                        </InputSelect>
+                    </div>
+                    <ValidationMessage For="() => model.Motif" />
+                </div>
+                <div class="field"><label for="go">Kart özeti</label><InputTextArea id="go" @bind-Value="model.Summary" rows="3" /><span class="help">Ana sayfadaki kartta görünür; 1–2 cümle.</span><ValidationMessage For="() => model.Summary" /></div>
+                <div class="field">
+                    <label for="gb">Yazı</label>
+                    <InputTextArea id="gb" @bind-Value="model.Body" rows="14" />
+                    <span class="help">Boş satır yeni paragraf açar. Ara başlık için satırı <code>## </code> ile, madde için <code>- </code> ile başlat.</span>
+                    <ValidationMessage For="() => model.Body" />
+                </div>
+                <div class="field"><label for="gl">Ek bağlantı (isteğe bağlı)</label><InputText id="gl" @bind-Value="model.LinkUrl" placeholder="/yay-secim-sihirbazi" /><ValidationMessage For="() => model.LinkUrl" /></div>
+                <div class="field"><label for="glt">Bağlantı yazısı</label><InputText id="glt" @bind-Value="model.LinkText" placeholder="Sihirbazı aç" /></div>
+                <div class="field"><label for="gso">Sıra</label><InputNumber id="gso" @bind-Value="model.SortOrder" /></div>
+                <label class="consent"><InputCheckbox @bind-Value="model.IsPublished" /> Yayında (işaretsizse taslak kalır)</label>
+                <div style="display:flex;gap:8px;flex-wrap:wrap">
+                    <button class="btn btn-secondary btn-sm" type="button" @onclick="OnizlemeAc">Önizle</button>
+                    <button class="btn btn-primary btn-sm" type="submit" disabled="@Busy">Kaydet</button>
+                    @if (model.Id is not null) { <button class="btn btn-secondary btn-sm" type="button" @onclick="Yeni">Yeni rehber</button> }
+                </div>
+                <span class="help">Önizle, formdaki hâli kaydetmeden gösterir. Emin olana kadar “Yayında” işaretini kaldırıp taslak olarak kaydedebilirsin.</span>
+            </div>
+        </EditForm>
+    </section>
+</div>
+
+@if (onizlemeAcik)
+{
+    <div class="onizleme-kaplama" role="dialog" aria-modal="true" aria-labelledby="onizT" @onkeydown="Tus">
+        <div class="onizleme-cerceve">
+            <div class="onizleme-ust">
+                <h2 id="onizT">Önizleme <small class="muted">· kaydedilmedi@(model.IsPublished ? "" : ", taslak")</small></h2>
+                <button class="btn btn-secondary btn-sm" type="button" @onclick="() => onizlemeAcik = false" autofocus>Kapat</button>
+            </div>
+
+            <h3 class="onizleme-baslik">Ana sayfadaki kart</h3>
+            <div class="guides onizleme-kartlar">
+                <article class="guide">
+                    <span class="guide-simge" aria-hidden="true">@((MarkupString)kartSimge)</span>
+                    <h3><a>@Bos(model.Title, "Başlık")</a></h3>
+                    <p>@Bos(model.Summary, "Kart özeti")</p>
+                    <div class="guide-linkler">
+                        <a class="link">Devamını oku</a>
+                        @if (!string.IsNullOrWhiteSpace(model.LinkUrl)) { <a class="link ikincil">@Bos(model.LinkText, "Bağlantı yazısı")</a> }
+                    </div>
+                </article>
+            </div>
+
+            <h3 class="onizleme-baslik">Yazı sayfası</h3>
+            <div class="onizleme-sayfa">
+                <nav class="crumbs" aria-label="Konum"><ol><li>Ana sayfa</li><li>Rehberler</li><li>@Bos(model.Title, "Başlık")</li></ol></nav>
+                <article class="rehber">
+                    <header class="rehber-bas">
+                        <span class="rehber-simge" aria-hidden="true">@((MarkupString)sayfaSimge)</span>
+                        <h1>@Bos(model.Title, "Başlık")</h1>
+                        <p class="rehber-ozet">@Bos(model.Summary, "Kart özeti")</p>
+                    </header>
+                    <div class="rehber-govde">
+                        @if (string.IsNullOrWhiteSpace(model.Body)) { <p class="muted">Yazı alanı boş.</p> } else { <GuideBody Text="@model.Body" /> }
+                    </div>
+                    @if (!string.IsNullOrWhiteSpace(model.LinkUrl))
+                    {
+                        <p class="rehber-eylem"><a class="btn btn-primary">@Bos(model.LinkText, "Bağlantı yazısı")</a></p>
+                    }
+                </article>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    private List<Guide> items = [];
+    private GuideEditModel model = new();
+    private int? silinecek;
+    private string onizleme = "";
+    private bool onizlemeAcik;
+    private string kartSimge = "", sayfaSimge = "";
+
+    private void Tus(KeyboardEventArgs e) { if (e.Key == "Escape") onizlemeAcik = false; }
+
+    private static string Bos(string? s, string yer) => string.IsNullOrWhiteSpace(s) ? $"({yer} boş)" : s;
+
+    /// <summary>Formdaki hâli kaydetmeden, vitrindeki kart ve yazı sayfası stilleriyle gösterir.</summary>
+    private async Task OnizlemeAc()
+    {
+        try
+        {
+            kartSimge = await JS.InvokeAsync<string>("Motif.onizleme", model.Motif, 46);
+            sayfaSimge = await JS.InvokeAsync<string>("Motif.onizleme", model.Motif, 72);
+        }
+        catch (JSException) { kartSimge = sayfaSimge = ""; }
+        onizlemeAcik = true;
+    }
+
+    protected override Task OnInitializedAsync() => Load();
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender) await Onizle();
+    }
+
+    private async Task Load() => items = await Use<GuideService, List<Guide>>(s => s.ListAllAsync());
+
+    private static string MotifAdi(string key) => Motifs.GuideOptions.FirstOrDefault(o => o.Key == key).Name ?? key;
+
+    /// <summary>Seçilen motifi motifler.js ile çizer (sayfadaki çizimle aynı kod). Betik yoksa önizleme boş kalır.</summary>
+    private async Task Onizle()
+    {
+        try
+        {
+            onizleme = await JS.InvokeAsync<string>("Motif.onizleme", model.Motif, 56);
+        }
+        catch (JSException) { onizleme = ""; }
+        StateHasChanged();
+    }
+
+    private async Task Edit(int id)
+    {
+        silinecek = null;
+        var m = await Use<GuideService, GuideEditModel?>(s => s.GetAsync(id));
+        if (m is null) { Error = "Rehber bulunamadı."; return; }
+        model = m; Error = null; Notice = null;
+        await Onizle();
+    }
+
+    private async Task Yeni() { model = new(); await Onizle(); }
+
+    private Task Save() => Guard(async () =>
+    {
+        if (!Motifs.IsGuideOption(model.Motif)) { Error = "Listeden bir motif seçin."; return; }
+        var r = await Use<GuideService, Result<int>>(s => s.SaveAsync(model));
+        if (!r.Succeeded) { Error = r.Error; return; }
+        Notice = "Rehber kaydedildi."; model = new(); await Load(); await Onizle();
+    });
+
+    private Task Delete(int id) => Guard(async () =>
+    {
+        silinecek = null;
+        var r = await Use<GuideService, Result>(s => s.DeleteAsync(id));
+        if (!r.Succeeded) { Error = r.Error; return; }
+        Notice = "Rehber silindi."; if (model.Id == id) model = new(); await Load();
+    });
+}

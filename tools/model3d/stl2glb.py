@@ -162,7 +162,8 @@ def main():
                                     "renk": p.get("renk"), "grup": p.get("grup"), "kosul": p.get("kosul")}.items() if v is not None}})
         print(f"{p['ad']}: {len(indis) // 3} üçgen, {len(konum)} köşe")
 
-    kok = {"extras": {"gruplar": montaj.get("gruplar", {}), "secimler": montaj.get("secimler", {}), "renkEtiketleri": montaj.get("renk_etiketleri", {})},
+    kok = {"extras": {"gruplar": montaj.get("gruplar", {}), "secimler": montaj.get("secimler", {}), "renkEtiketleri": montaj.get("renk_etiketleri", {}),
+                      **({"isimAlani": montaj["isim_alani"]} if "isim_alani" in montaj else {})},
            "name": montaj["urun"], "children": list(range(len(dugumler))), "rotation": [-math.sqrt(0.5), 0, 0, math.sqrt(0.5)], "scale": [0.001, 0.001, 0.001]}
     dugumler.append(kok)
     gltf = {

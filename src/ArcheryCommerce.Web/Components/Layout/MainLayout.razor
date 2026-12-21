@@ -69,7 +69,7 @@
                 <a class="logo" href="/" style="color:#F3EADB"><LogoMark /><span>@StoreName<small>Okçunun kervansarayı</small></span></a>
                 <p style="margin-top:14px;max-width:36ch">Geleneksel Türk okçuluğu için yaylar, oklar, ekipman ve giyim. Yeni başlayandan yarışmacıya.</p>
             </div>
-            <div><h2>Mağaza</h2><ul>@foreach (var c in categories.Take(4)) { <li><a href="/kategori/@c.Slug">@c.Name</a></li> }<li><a href="/yay-secim-sihirbazi">Yay seçim sihirbazı</a></li><li><a href="/motifler">Motif sözlüğü</a></li><li><a href="/3d/ok-cantasi">Ok çantası 3D</a></li><li><a href="/3d/ok">Ok 3D</a></li></ul></div>
+            <div><h2>Mağaza</h2><ul>@foreach (var c in categories.Take(4)) { <li><a href="/kategori/@c.Slug">@c.Name</a></li> }<li><a href="/yay-secim-sihirbazi">Yay seçim sihirbazı</a></li><li><a href="/motifler">Motif sözlüğü</a></li><li><a href="/urun/tirdan">Tirdan: ok çantanı tasarla</a></li><li><a href="/3d/ok">Ok 3D</a></li></ul></div>
             <div><h2>Yardım</h2><ul><li><a href="/siparis-takip">Sipariş takibi</a></li><li><a href="/hesap">Hesabım</a></li><li><span>Kargo ve iade (yakında)</span></li></ul></div>
             <div><h2>Yasal</h2><ul><li><span>KVKK aydınlatma metni (hukuk incelemesinde)</span></li><li><span>Mesafeli satış sözleşmesi (hukuk incelemesinde)</span></li></ul></div>
         </div>
@@ -90,7 +90,7 @@
 
     protected override async Task OnInitializedAsync()
     {
-        categories = await Catalog.GetCategoriesAsync();
+        categories = await Catalog.GetMainCategoriesAsync();
         cartCount = await Carts.CountAsync(CartCookie.Get());
     }
 

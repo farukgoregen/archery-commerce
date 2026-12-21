@@ -10,6 +10,12 @@ public sealed class Category
     public bool IsActive { get; set; } = true;
     /// <summary>Bu kategoride filtre olarak gösterilecek özellik adları (ör. "Stil,Malzeme,Seviye").</summary>
     public string FilterKeys { get; set; } = string.Empty;
+    /// <summary>Satıcının panelden kurduğu filtre grupları (JSON, bkz. CategoryFilters). Boşsa varsayılan gruplar kullanılır.</summary>
+    public string? FilterConfig { get; set; }
+    /// <summary>Alt kategoriyse üst kategorisi (tek seviye: üst kategorinin kendisi alt kategori olamaz).</summary>
+    public int? ParentId { get; set; }
+    public Category? Parent { get; set; }
+    public List<Category> Children { get; set; } = [];
     public List<Product> Products { get; set; } = [];
 
     public IReadOnlyList<string> FilterKeyList =>
@@ -45,6 +51,8 @@ public sealed class Product
     public string ArtKind { get; set; } = ArtKinds.Bow;
     public string ArtColor { get; set; } = "#5A3420";
     public string? ImageUrl { get; set; }
+    /// <summary>Ürün sayfasında açılacak 3D model (wwwroot/3d/{Model3d}.glb). Kişiselleştirme ücretleri ConfiguratorOption'da.</summary>
+    public string? Model3d { get; set; }
     /// <summary>Türkçe-normalize arama metni; kaydederken yeniden üretilir.</summary>
     public string SearchText { get; set; } = string.Empty;
     public DateTimeOffset CreatedAt { get; set; }

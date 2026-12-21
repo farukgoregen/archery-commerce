@@ -1,0 +1,36 @@
+@* Rehber gövdesi: düz metin → paragraf, "## " ara başlık, "- " madde. HTML yorumlanmaz, metin olarak basılır. *@
+@foreach (var b in Blocks)
+{
+    switch (b.Kind)
+    {
+        case 'h': <h2>@b.Lines[0]</h2> break;
+        case 'l': <ul>@foreach (var li in b.Lines) { <li>@li</li> }</ul> break;
+        default: <p>@string.Join(" ", b.Lines)</p> break;
+    }
+}
+
+@code {
+    [Parameter, EditorRequired] public string Text { get; set; } = "";
+
+    private sealed record Block(char Kind, List<string> Lines);
+
+    private List<Block> Blocks
+    {
+        get
+        {
+            var list = new List<Block>();
+            Block? cur = null;
+            foreach (var raw in (Text ?? "").Replace("\r\n", "\n").Split('\n'))
+            {
+                var line = raw.Trim();
+                if (line.Length == 0) { cur = null; continue; }
+                if (line.StartsWith("## ")) { list.Add(new Block('h', [line[3..].Trim()])); cur = null; continue; }
+                var kind = line.StartsWith("- ") ? 'l' : 'p';
+                var text = kind == 'l' ? line[2..].Trim() : line;
+                if (cur is null || cur.Kind != kind) { cur = new Block(kind, []); list.Add(cur); }
+                cur.Lines.Add(text);
+            }
+            return list;
+        }
+    }
+}

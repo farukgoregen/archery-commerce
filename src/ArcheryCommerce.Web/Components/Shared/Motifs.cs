@@ -4,39 +4,40 @@ namespace ArcheryCommerce.Web.Components.Shared;
 
 /// <summary>
 /// Kilim motifleri (K-19). Anahtarlar wwwroot/js/motifler.js içindeki motif adlarıdır.
-/// Anlamlar dokumacılardan derlenen halk yorumlarıdır (kaynak: tr.wikipedia.org/wiki/Kilim_motifleri);
-/// arayüzde "dokumacıların dilinde" diye sunulur, kesin tanım gibi gösterilmez.
+/// Anlamlar, motifin dokumacılar arasındaki geleneksel karşılığından yola çıkılarak bizim yazdığımız yorumlardır
+/// (geleneksel karşılıklar: tr.wikipedia.org/wiki/Kilim_motifleri). Söz alanı: Atasozu=true ise yaygın bilinen bir atasözüdür,
+/// değilse bu motif için yazılmış özgün bir sözdür; arayüzde bu ayrım gösterilir, uydurma atasözü sunulmaz.
 /// </summary>
 public static class Motifs
 {
-    public sealed record Motif(string Key, string Name, string Meaning, string UsedFor);
+    public sealed record Motif(string Key, string Name, string Meaning, string UsedFor, string Soz, bool Atasozu);
 
     /// <summary>Sözlük sayfası ve ürün notları için tüm motifler.</summary>
     public static readonly IReadOnlyList<Motif> All =
     [
-        new("kocboynuzu", "Koçboynuzu", "Güç, kahramanlık, doğurganlık; erkeklik ilkesi", "Yaylar ve börkler: güç ve yiğitlik"),
-        new("kus", "Kuş", "Talih, mutluluk, güç ve haber beklentisi", "Kart kenarları"),
-        new("muska", "Muska", "Koruma, talih ve nazardan korunma", "Kart kenarları"),
-        new("bukagi", "Bukağı", "Birlik ve evlilik; aileyi ve sevenleri birbirine bağlama", "Kart kenarları"),
-        new("yildiz", "Yıldız", "Mutluluk, doğurganlık ve evlilik", "Bölüm başlıkları"),
-        new("elibelinde", "Elibelinde", "Doğurganlık, annelik, evlilik; kadınlık ilkesi", "Vitrin sütunları"),
-        new("bereket", "Bereket", "Elibelinde ile koçboynuzu bir arada: aile, bolluk, evlilik", "Setler"),
-        new("askbirlesim", "Aşk ve birleşim", "Evlilik, sevgi ve birleşme", "Vitrin sütunları, kart kenarları"),
-        new("suyolu", "Su yolu", "Temiz su, yaşam ve bolluk", "Bölüm başlıkları, kart kenarları"),
-        new("hayatagaci", "Hayat ağacı", "Ölümsüzlük ve sonsuz hayat", "Oklar: yükseliş ve yön"),
-        new("ejder", "Ejder", "Koruma; havanın ve suyun efendisi, hazinenin koruyucusu", "Bölüm başlıkları, kart kenarları"),
-        new("kurtagzi", "Kurt ağzı", "Sürüleri kurtlardan koruma", "Kemerler: bağlılık"),
-        new("sandikli", "Sandıklı", "Evlilik ve çocuk; genç kızların çeyiz sandığı", "Ustanın tezgâhı, kart kenarları"),
-        new("kupe", "Küpe", "Evlilik; yaygın bir düğün hediyesi", "Vitrin sütunları, kart kenarları"),
-        new("goz", "Göz", "Nazarı uzak tutma", "Zihgirler: korunma; hedefler: odak ve isabet"),
-        new("el", "El ve parmak", "Tarak ailesinden: nazara karşı koruma, doğum ve evlilik (ad şekle göre en yakın karşılık)", "Geleneksel kıyafetler: el işçiliği ve gelenek"),
-        new("hac", "Haç", "Nazarı dörde parçalayarak koruma", "Zihgirler: korunma"),
-        new("tarak", "Tarak", "Koruma, doğum ve evlilik; yağmuru da simgeleyebilir", "Rehberler, kart kenarları"),
-        new("cengel", "Çengel", "Nazarı yok etme", "Deri ürünler: bağ ve dayanıklılık"),
-        new("pitrak", "Pıtrak", "Koruma, bolluk ve nazardan korunma", "Tirkeşler: bereket"),
-        new("akrep", "Akrep", "Akreplerden ve kötülükten korunma", "Kart kenarları"),
-        new("kurtizi", "Kurt izi", "Sürüleri kurtlardan koruma; kurt ağzıyla aynı aile (ad şekle göre en yakın karşılık)", "Oklar: yükseliş ve yön"),
-        new("orumcek", "Örümcek", "Koruma; yengeç ya da kaplumbağa diye de anılır", "Vitrin sütunları, kart kenarları"),
+        new("kocboynuzu", "Koçboynuzu", "Gücün ve yiğitliğin simgesi. Yayı çeken kolun kudretini, geri adım atmayan yüreği anlatır.", "Yaylar ve börkler: güç ve yiğitlik", "Yiğit düştüğü yerden kalkar.", true),
+        new("kus", "Kuş", "Talihin ve müjdenin simgesi. Yaydan çıkan ok gibi, umudu ufka doğru taşır.", "Kart kenarları", "Kanadına güvenen kuş, rüzgârdan korkmaz.", false),
+        new("muska", "Muska", "Koruyan ve uğur getiren üçgen. Yola çıkanın yanında taşıdığı güveni anlatır.", "Kart kenarları", "Yola güvenle çıkan, yolu yarılamış sayılır.", false),
+        new("bukagi", "Bukağı", "Kopmaz bağın simgesi. Verilen sözü, aynı sırada omuz omuza duranları birbirine bağlar.", "Kart kenarları", "Birlikten kuvvet doğar.", true),
+        new("yildiz", "Yıldız", "Yol gösteren ışığın simgesi. Karanlıkta yönünü bulmayı, gözünü hedeften ayırmamayı anlatır.", "Bölüm başlıkları", "Yıldızına bakan yolunu kaybetmez.", false),
+        new("elibelinde", "Elibelinde", "Elleri belinde dimdik duran figür. Obanın direği olan sarsılmaz duruşu, kararlılığı anlatır.", "Vitrin sütunları", "Duruşu sağlam olanı rüzgâr eğemez.", false),
+        new("bereket", "Bereket", "Bolluğun ve bir aradalığın simgesi. Emeğin karşılığını, heybesi dolu bir obayı anlatır.", "Setler", "Damlaya damlaya göl olur.", true),
+        new("askbirlesim", "Aşk ve birleşim", "İç içe geçen iki kare. Ayrı parçaların tek bütün olmasını; yay ile okun, el ile kirişin uyumunu anlatır.", "Vitrin sütunları, kart kenarları", "Bir elin nesi var, iki elin sesi var.", true),
+        new("suyolu", "Su yolu", "Akan suyun simgesi. Durmadan süren hayatı, bereketin aktığı yolu anlatır.", "Bölüm başlıkları, kart kenarları", "Su akarken testiyi doldurmalı.", true),
+        new("hayatagaci", "Hayat ağacı", "Kökü derinde, dalları göğe uzanan ağaç. Köklerinden güç alıp yükselmeyi, sonsuzluğu anlatır.", "Oklar: yükseliş ve yön", "Kökü sağlam olan dal göğe uzanır.", false),
+        new("ejder", "Ejder", "Hazinenin bekçisi, göğün ve suyun efendisi. Değerli olanı koruyan cesareti anlatır.", "Bölüm başlıkları, kart kenarları", "Korkunun ecele faydası yok.", true),
+        new("kurtagzi", "Kurt ağzı", "Sürüyü kurttan koruyan işaret. Sahip olduğuna sahip çıkmayı, her an tetikte olmayı anlatır.", "Kemerler: bağlılık", "Uyanık çoban sürüsünü kurda yedirmez.", false),
+        new("sandikli", "Sandıklı", "Çeyiz sandığından doğan desen. Özenle saklanan değeri, kuşaktan kuşağa geçen emeği anlatır.", "Ustanın tezgâhı, kart kenarları", "Sakla samanı, gelir zamanı.", true),
+        new("kupe", "Küpe", "Değerli bir armağanın şekli. Bir ömür taşınacak hatırayı, verilen kıymeti anlatır.", "Vitrin sütunları, kart kenarları", "Kıymet bilen, emanetini ömür boyu taşır.", false),
+        new("goz", "Göz", "Kötü bakışı geri çeviren göz. Nazardan korur; okçuya keskin bakışı ve odaklanmayı hatırlatır.", "Zihgirler: korunma; hedefler: odak ve isabet", "Gözü hedefte olanı nazar tutmaz.", false),
+        new("el", "El ve parmak", "Emeğin ve korumanın simgesi. Ustanın elinden çıkan işi, kötülüğe karşı kaldırılan avucu anlatır.", "Geleneksel kıyafetler: el işçiliği ve gelenek", "İşleyen demir ışıldar.", true),
+        new("hac", "Haç", "Dört yöne açılan işaret. Kötülüğü dörde bölüp dağıtır, dört yanını kollayan dikkati anlatır.", "Zihgirler: korunma", "Dört yanını kollayanı pusu bulmaz.", false),
+        new("tarak", "Tarak", "Tarağın dişlerinden doğan desen. Kötülüğü tarayıp uzaklaştırmayı, bereketli yağmuru anlatır.", "Rehberler, kart kenarları", "Tarak geçen yerde düğüm kalmaz.", false),
+        new("cengel", "Çengel", "Kötülüğü yakalayıp yok eden kanca. Sıkı tutmayı, bir kez tuttuğunu bırakmamayı anlatır.", "Deri ürünler: bağ ve dayanıklılık", "Tuttuğunu koparan, sözünü de tutar.", false),
+        new("pitrak", "Pıtrak", "Dikenli pıtrak çiçeği. Kendini koruyan bolluğu, el sürülemeyen bereketi anlatır.", "Tirkeşler: bereket", "Gülü seven dikenine katlanır.", true),
+        new("akrep", "Akrep", "Akrebi sokmadan durduran işaret. Tehlikeye karşı uyanık olmayı, gücü yerinde kullanmayı anlatır.", "Kart kenarları", "Tehlikeyi önceden gören, ona yenilmez.", false),
+        new("kurtizi", "Kurt izi", "Kurdun bıraktığı iz. Yolunu kendisi açanı, ardından gelenlere yol gösteren cesareti anlatır.", "Oklar: yükseliş ve yön", "Kervan yolda düzülür.", true),
+        new("orumcek", "Örümcek", "Ağını sabırla ören örümcek. Sabrı, ustalığı ve kötülüğe karşı örülen korumayı anlatır.", "Vitrin sütunları, kart kenarları", "Sabrın sonu selamettir.", true),
     ];
 
     // Kullanıcının eşleme tablosu (K-22): çarşı → referans motif (#numara kullanıcının 20 motifli tablosundaki sıra) → tasarımsal mesaj.
@@ -128,10 +129,23 @@ public static class Motifs
         return a == own ? $"{b} {Pool[(h + 3) % Pool.Length]}" : $"{a} {b}";
     }
 
-    /// <summary>Ürün sayfasındaki motif notu için ad ve anlam.</summary>
-    public static (string Name, string Meaning) Describe(string key)
+    /// <summary>Başlık motifleri (K-23): okçuluk nesneleri, kilim motifleriyle aynı çizgi.</summary>
+    public static readonly IReadOnlyList<(string Key, string Name)> Headings =
+    [
+        ("yay", "Yay"), ("temren", "Temren"), ("tirkes", "Tirkeş"), ("zihgir", "Zihgir"), ("puta", "Puta"),
+        ("kaftan", "Kaftan"), ("set", "Set"), ("carsi", "Çarşı kapısı"), ("seviye", "Basamak"), ("tezgah", "Tezgâh"), ("disiplin", "Dört yön"),
+    ];
+
+    /// <summary>Rehber yazılarında seçilebilecek motifler. Mitoloji önerileri onaylanana kadar listede yok.</summary>
+    public static IEnumerable<(string Key, string Name)> GuideOptions =>
+        Headings.Concat(All.Select(m => (m.Key, m.Name)));
+
+    public static bool IsGuideOption(string key) => GuideOptions.Any(o => o.Key == key);
+
+    /// <summary>Ürün sayfasındaki motif notu için ad (küçük harf), söz ve sözün atasözü olup olmadığı.</summary>
+    public static (string Name, string Soz, bool Atasozu) Describe(string ad)
     {
-        var m = All.FirstOrDefault(x => x.Key == key) ?? All[1];
-        return (m.Name.ToLower(new System.Globalization.CultureInfo("tr-TR")), m.Meaning.ToLower(new System.Globalization.CultureInfo("tr-TR")));
+        var m = All.FirstOrDefault(x => x.Key == ad) ?? All[0];
+        return (m.Name.ToLower(new System.Globalization.CultureInfo("tr-TR")), m.Soz, m.Atasozu);
     }
 }

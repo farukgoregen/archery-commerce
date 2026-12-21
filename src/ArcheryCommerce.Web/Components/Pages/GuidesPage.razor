@@ -1,0 +1,26 @@
+@page "/rehberler"
+@inject GuideService Guides
+
+<PageTitle>Rehberler | Geleneksel okçuluk</PageTitle>
+<HeadContent><meta name="description" content="Yay, ok ve zihgir seçimi için kısa, uygulamalı rehberler." /></HeadContent>
+
+<div class="inner">
+    <nav class="crumbs" aria-label="Konum"><ol><li><a href="/">Ana sayfa</a></li><li aria-current="page">Rehberler</li></ol></nav>
+    <div class="plp-head">
+        <h1 class="h-page"><span class="bm" data-ciz="goz" data-boyut="44"></span>Rehberler</h1>
+        <p class="muted">Yay, ok ve zihgir seçerken işine yarayacak kısa yazılar.</p>
+    </div>
+    @if (items.Count == 0)
+    {
+        <div class="empty"><h2>Henüz rehber yok</h2><p class="muted">Yazılar eklendiğinde burada listelenecek.</p></div>
+    }
+    else
+    {
+        <div style="padding-bottom:56px"><GuideCards Items="items" /></div>
+    }
+</div>
+
+@code {
+    private List<Guide> items = [];
+    protected override async Task OnInitializedAsync() => items = await Guides.ListPublishedAsync();
+}

@@ -1,7 +1,7 @@
 # İlerleme Durumu
 
 ## Şu anki faz
-**Commerce MVP (ödemesiz)**: çalışıyor, 32/32 test geçti. Tasarım "Kervansaray ve Ocak" (K-19) siteye uygulandı (2026-12-04). Phase 0 araştırması 2026-11-29'da tamamlandı.
+**Commerce MVP (ödemesiz)**: çalışıyor, 38/38 test geçti (2026-12-09). Tasarım "Kervansaray ve Ocak" (K-19) siteye uygulandı (2026-12-04). Phase 0 araştırması 2026-11-29'da tamamlandı.
 
 ## Tamamlananlar (2026-11-29)
 - Proje çalışma alanı: `Desktop/ArcheryCommerce`, git, `eleven/2026-11-29-phase0-arastirma` dalı, private GitHub repo `farukgoregen/archery-commerce`.
@@ -51,6 +51,34 @@ Kullanıcı talimatı: marka adını boşver, Konsept 1'e göre siteyi kodla; 3D
 - Motifler 3D: motifler.js tanımlarından kabartma plaket (madalyon + zemin + işleme), orta dilimin yüzüne kıvrılarak oturur; seçenekler pıtrak, koçboynuzu, göz, hayat ağacı. Parçalı ok (temren motifinden bıçaklı uç, gövde, iki tüy + horoz tüyü, gez) çantanın bölmesinde; 'Oku çıkar' ve 'Parçaları ayır' ile ayrışır, her parça renklendirilir. `tools/model3d/uretec.py`. GLB 2,26 MB.
 - Kullanıcı videosundaki hata giderildi: sayfalar arası geçişte (enhanced navigation) eski görüntüleyici kapanmıyor, iki model aynı tuvalde karışıyordu; artık her kurulum kendi tuvali ve dinleyicileriyle açılıp ürün değişince kapanıyor. Ok çantadan çıkarıldı (K-25); motif yeri seçimi: yan yüz / kapağın üstü.
 - Sıradaki: montajı kullanıcı kontrol etsin; renkler ve parça seçenekleri satıcı paneline + veritabanına taşınsın, seçim Heybe'ye yazılsın (sunucu doğrulamalı); ürün sayfasına "3D incele" bağlantısı; GLB'yi 1,5 MB bütçesine indirmek (kulp seyreltme, konum nicemleme).
+
+## Alt kategoriler ve rehber yazıları (2026-12-09), dal `eleven/2026-12-04-kervansaray-tasarim`
+- Kullanıcı isteği: kategorilerin alt kategorileri panelden yönetilsin; ana sayfadaki rehber kartları "Devamını oku" ile tam sayfaya gitsin, satıcı yeni yazı ekleyip motifini seçebilsin (K-27).
+- Alt kategori: `Category.ParentId` (tek seviye). Panelde "Üst kategori" seçimi, ağaç görünümü; ürün formunda alt kategoriler "— " ile. Menü ve ana sayfa yalnızca ana kategorileri gösterir; ana kategori sayfası alt kategorilerin ürünlerini de listeler ve "Tümü · alt kategoriler" satırı çıkar; alt kategori sayfasında yol üst kategoriyi içerir, filtre boşsa üst kategorinin filtreleri kullanılır.
+- Rehber: `catalog.Guides` tablosu (migration `AltKategoriVeRehber`), `GuideService`, `/rehberler`, `/rehber/{adres}`, satıcı paneli `/satici/rehberler` (başlık, adres, özet, yazı, motif + canlı önizleme, ek bağlantı, sıra, yayın/taslak, iki adımlı silme). Yazı düz metin: boş satır paragraf, `## ` ara başlık, `- ` madde; HTML yorumlanmaz. Geliştirme seed'i mevcut üç rehberi uzun metinleriyle ekler.
+- Düzeltme: `motifler.js` içinde mitoloji bloğu 4 kez kopyalanmıştı (103 KB → 47 KB; eski kopyalar son kopyanın alt kümesiydi).
+- Geliştirmede satıcı şifresi kurtarma: `dotnet run -- --Seed:ResetAdminPassword=true` (yeni şifre user-secrets'taki `Seed:AdminPassword`).
+- **Doğrulandı:** 35/35 test (yeni entegrasyon testleri: alt kategori listeleme ve sayımı, tek seviye ve silme kuralı, rehber kaydı/taslak/adres çakışması). Tarayıcıda (5226): ana sayfa kartları ve "Devamını oku", rehber sayfası, `/rehberler`, olmayan rehber mesajı, alt kategori satırının görünümü (örnek işaretlemeyle), motif önizleme fonksiyonu. **Doğrulanmadı:** satıcı panelindeki rehber ve kategori formları tarayıcıda (giriş gerekiyor; kullanıcı dener).
+- Önceden kalan iki sorun aynı gün düzeltildi: genel 404 sayfası Türkçe ve site tasarımında (404 durum kodu, noindex); her sayfadaki CSP hatasının kaynağı Blazor `<ImportMap />` satır içi betiğiydi, kaldırıldı (modüller zaten parmak izli `src` ile yükleniyor, dinamik import yok). Doğrulandı: 404 sayfası, import map yok, iki modül yükleniyor, enhanced navigation çalışıyor, yeni yüklemede CSP hatası yok.
+
+## Kategori filtreleri panelden (2026-12-09), aynı dal
+- Kullanıcının asıl isteği: kategori sayfasının solundaki filtre grupları (Çekiş ağırlığı, El yönü, Stil, Malzeme…) panelden eklenip çıkarılabilsin (K-28).
+- `Category.FilterConfig` (JSON, migration `KategoriFiltreAyari`): grup listesi ve sırası, başlık, göster/gizle, gizlenen seçenekler, çekiş ağırlığı aralıkları. Ayar kaydedilmemiş kategoriler eskisi gibi görünür (varsayılan gruplar + FilterKeys). Alt kategori "Üst kategorinin filtrelerini kullan" seçebilir.
+- Panel → Kategoriler → Düzenle → "Yandaki filtreler": sırala (▲▼), adlandır, göster/gizle, kaldır, seçenekleri tek tek gizle, lb aralığı ekle/sil, "Filtre ekle" (el yönü, beden, renk, stok, ürünlerdeki özellikler ya da yeni özellik adı). Seçenekler ürünlerden gelir.
+- Rehber hatası (kullanıcı videosu `bozuk.mp4`): boşluksuz çok uzun kelime yazı sayfasını yana taşırıyordu. `overflow-wrap: anywhere` eklendi (rehber kartları ve sayfası, kategori başlığı, filtreler). Doğrulandı: aynı rehberde sayfa genişliği pencereyi aşmıyor.
+- **Doğrulandı:** 36/36 test (yeni: kaydedilmiş filtre ayarı grup sırası, başlık, gizli seçenek, özel aralık ve geçersiz aralık reddi). Tarayıcıda yaylar sayfasının filtreleri değişmedi, "26–35 lb + Sol" yine 6 ürün. **Doğrulanmadı:** paneldeki filtre düzenleyici tarayıcıda (giriş gerekiyor).
+
+- Rehber önizlemesi: panelde "Önizle" düğmesi formdaki hâli kaydetmeden, vitrin stilleriyle (ana sayfa kartı + yazı sayfası) bir pencerede gösterir; Esc ya da Kapat ile kapanır.
+- Filtre düzenleyici hatası (kullanıcı: "kaldır deyip kaydediyorum, bazen geri geliyor"): Kaldır/Taşı düğmeleri satırı sıra numarasıyla buluyordu; bağlantı gecikip ekran güncellenmeden ikinci tıklama gelirse yanlış satır siliniyordu. Satır artık kendisiyle bulunuyor, satırlara `@key` eklendi. Sunucu logu okunamadı (kullanıcı durdurdu); neden kod incelemesiyle bulundu, panelde tarayıcıda denenmedi.
+
+## Tirdan: 3D kişiselleştirmeli ürün (2026-12-09), aynı dal
+- Kullanıcı isteği: çantanın adı Tirdan; ürün olarak eklensin, ürün sayfası 3D ile açılsın; montaj hataları düzeltilsin; kapağa isim; her kişiselleştirme ücretli, ücretler panelden (K-29).
+- Montaj (`assets/3d/ok-cantasi/montaj.json`, STL ölçümüyle): kulp ve tutucu gövdenin ince yüzüne (yuvarlak uç, y=126; tutucunun kavisli tabanı r 42.1 bu yüzeye göre çizilmiş); gövde üst ve alt parça yer değiştirdi (kullanıcı kararı; "son" parçanın 5 mm kapalı tabanı artık ortada kalıyor, kullanıcıya bildirildi); kapak 2.5 mm geçme oluğu ağız halkasının kenarına oturacak şekilde 767.5'e indi (önceden havadaydı). GLB yeniden üretildi.
+- Motif seçimine "Motifsiz" (varsayılan) eklendi; madalyon motifsizde gizli ("!" koşulu). Kapağa isim: görüntüleyicide tuvalden dokulu yazı (Alegreya SC, altın dolgu, koyu kontur), isim yazılınca "Kapağın üstü" kilitlenir; sunucu da reddeder.
+- Fiyat: `ConfiguratorOption` tablosu (renk, parça varsayılanı, motif, isim; ücretler 0 başlar), `ConfiguratorService.QuoteAsync` sunucuda doğrular ve hesaplar (varsayılan renk ücretsiz, farklı her parça renginin ücreti, motif, isim; bilinmeyen parça/renk/motif ve geçersiz isim reddedilir). `/api/3d/{model}/secenekler` (palet) ve `/api/3d/{model}/fiyat` (gösterim). Heybe satırı seçimi normalize JSON olarak taşır; fiyat her okumada güncel tabloyla hesaplanır; aynı seçim birleşir, farklı seçim ayrı satır; sipariş satırı özet + JSON saklar. Panel: `/satici/kisisellestirme` (renk ekle, ücret, aç/kapa, parça varsayılan rengi), ürün formunda "3D model" seçimi.
+- Tirdan ürünü geliştirme seed'iyle eklendi: **örnek** işaretli, fiyat (2.400 ₺) ve stok gerçek değil; satıcı panelden gerçek fiyatı girmeli.
+- Düzeltmeler: rehber panelindeki `.motif-secim` stili 3D motif ızgarasını bozuyordu (sayfa yana taşıyordu), ayrı sınıf yapıldı; görüntüleyicide yeni `durum()` fonksiyonu durum yazısını gölgeliyordu ("yükleniyor" kapanmıyordu).
+- **Doğrulandı:** 38/38 test (yeni: sunucu fiyat hesabı ve ret kuralları; heybede ayrı/birleşik satırlar, fiyat ve siparişe geçiş). Tarayıcıda (5226): ürün sayfası 3D ile açılıyor, isim kapakta görünüyor, kapak seçeneği kilitleniyor, fiyat kutusu sunucudan geliyor, heybeye kişiselleştirme özetiyle ekleniyor; kulp ince yanda; parçalar ayrılınca gövde sırası doğru. **Doğrulanmadı:** `/satici/kisisellestirme` tarayıcıda (giriş gerekiyor); kapak oturuşu yakın plan (görüntüleyicide kaydırma yok, ölçüyle doğrulandı). Bilinen: parçalar ayrılınca kamera en üst parçaları tam sığdırmıyor.
 
 ## Sıradaki adımlar
 1. Ödeme entegrasyonu (iyzico/PayTR; sağlayıcının ürün kategorisini kabul ettiği teyit edildikten sonra).

@@ -43,7 +43,7 @@ else
                             <label for="cat">Kategori</label>
                             <InputSelect id="cat" @bind-Value="model.CategoryId">
                                 <option value="0">Seçin…</option>
-                                @foreach (var c in categories) { <option value="@c.Id">@c.Name</option> }
+                                @foreach (var c in categories) { <option value="@c.Id">@(c.ParentId is null ? c.Name : "— " + c.Name)</option> }
                             </InputSelect>
                             <ValidationMessage For="() => model.CategoryId" />
                         </div>
@@ -128,6 +128,14 @@ else
                     <h2>Görsel</h2>
                     <div class="main-img" style="aspect-ratio:4/5;margin-bottom:12px"><ProductArt Kind="@model.ArtKind" Color="@model.ArtColor" ImageUrl="@model.ImageUrl" Alt="@model.Name" /></div>
                     <div style="display:grid;gap:12px">
+                        <div class="field">
+                            <label for="m3d">3D model</label>
+                            <InputSelect id="m3d" @bind-Value="model.Model3d">
+                                <option value="">Yok</option>
+                                @foreach (var (k, ad) in ConfiguratorService.Models) { <option value="@k">@ad</option> }
+                            </InputSelect>
+                            <span class="help">Seçilirse ürün sayfası 3D görünümle açılır. Kişiselleştirme ücretleri: Kişiselleştirme sayfası.</span>
+                        </div>
                         <div class="field"><label for="img">Fotoğraf adresi <span class="muted">(isteğe bağlı)</span></label><InputText id="img" @bind-Value="model.ImageUrl" placeholder="https://…" /><span class="help">Fotoğraf yükleme Medya modülüyle gelecek. Şimdilik boşsa çizim gösterilir.</span><ValidationMessage For="() => model.ImageUrl" /></div>
                         <div class="field">
                             <label for="kind">Çizim türü</label>
@@ -154,7 +162,7 @@ else
 
     protected override async Task OnParametersSetAsync()
     {
-        categories = await Use<CatalogAdmin, List<Category>>(s => s.ListCategoriesAsync());
+        categories = CatalogAdmin.OrderAsTree(await Use<CatalogAdmin, List<Category>>(s => s.ListCategoriesAsync()));
         if (Id is { } id)
         {
             model = await Use<CatalogAdmin, ProductEditModel?>(s => s.GetProductAsync(id));

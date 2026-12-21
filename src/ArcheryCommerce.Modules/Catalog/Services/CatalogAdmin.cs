@@ -21,6 +21,8 @@ public sealed class ProductEditModel
     public string ArtKind { get; set; } = ArtKinds.Bow;
     [RegularExpression("^#[0-9A-Fa-f]{6}$", ErrorMessage = "Renk #RRGGBB biçiminde olmalı.")] public string ArtColor { get; set; } = "#5A3420";
     [StringLength(500), Url(ErrorMessage = "Geçerli bir adres girin.")] public string? ImageUrl { get; set; }
+    /// <summary>Ürün sayfasında açılacak 3D model; boşsa yok.</summary>
+    [StringLength(40)] public string? Model3d { get; set; }
     public List<SpecRow> Specs { get; set; } = [];
     public List<VariantRow> Variants { get; set; } = [new()];
 
@@ -53,6 +55,12 @@ public sealed class CategoryEditModel
     public int SortOrder { get; set; }
     public bool IsActive { get; set; } = true;
     [StringLength(300)] public string FilterKeys { get; set; } = "";
+    /// <summary>Boşsa ana kategori; doluysa bu kategorinin alt kategorisi.</summary>
+    public int? ParentId { get; set; }
+    /// <summary>Kategori sayfasının yanındaki filtre grupları, ekrandaki sırasıyla.</summary>
+    public List<FilterSetting> Filters { get; set; } = [];
+    /// <summary>Alt kategori kendi filtrelerini tutmaz, üst kategorininkini kullanır.</summary>
+    public bool InheritFilters { get; set; }
 }
 
 public sealed record ProductRow(int Id, string Name, string Slug, string Category, bool IsPublished, bool IsSample,
@@ -91,7 +99,7 @@ public sealed class CatalogAdmin(CatalogDbContext db, TimeProvider clock)
         {
             Id = p.Id, Name = p.Name, Slug = p.Slug, Subtitle = p.Subtitle, Description = p.Description,
             CategoryId = p.CategoryId, IsPublished = p.IsPublished, IsFeatured = p.IsFeatured, IsSample = p.IsSample,
-            ArtKind = p.ArtKind, ArtColor = p.ArtColor, ImageUrl = p.ImageUrl,
+            ArtKind = p.ArtKind, ArtColor = p.ArtColor, ImageUrl = p.ImageUrl, Model3d = p.Model3d,
             Specs = p.Specs.OrderBy(s => s.SortOrder).Select(s => new ProductEditModel.SpecRow { Name = s.Name, Value = s.Value }).ToList(),
             Variants = p.Variants.OrderBy(v => v.DrawWeightLb).ThenBy(v => v.Hand).ThenBy(v => v.Id).Select(v => new ProductEditModel.VariantRow
             {
@@ -131,6 +139,7 @@ public sealed class CatalogAdmin(CatalogDbContext db, TimeProvider clock)
         p.CategoryId = m.CategoryId; p.IsPublished = m.IsPublished; p.IsFeatured = m.IsFeatured; p.IsSample = m.IsSample;
         p.ArtKind = ArtKinds.Labels.ContainsKey(m.ArtKind) ? m.ArtKind : ArtKinds.Bow;
         p.ArtColor = m.ArtColor; p.ImageUrl = string.IsNullOrWhiteSpace(m.ImageUrl) ? null : m.ImageUrl.Trim(); p.UpdatedAt = now;
+        p.Model3d = string.IsNullOrWhiteSpace(m.Model3d) ? null : ConfiguratorService.Models.ContainsKey(m.Model3d) ? m.Model3d : null;
 
         p.Specs.Clear();
         var order = 0;
@@ -188,20 +197,91 @@ public sealed class CatalogAdmin(CatalogDbContext db, TimeProvider clock)
     public Task<List<Category>> ListCategoriesAsync(CancellationToken ct = default) =>
         db.Categories.AsNoTracking().OrderBy(c => c.SortOrder).ThenBy(c => c.Name).ToListAsync(ct);
 
+    /// <summary>Ana kategorileri sırayla, her birinin altına kendi alt kategorilerini dizer.</summary>
+    public static List<Category> OrderAsTree(IReadOnlyList<Category> all)
+    {
+        static IOrderedEnumerable<Category> Sort(IEnumerable<Category> x) => x.OrderBy(c => c.SortOrder).ThenBy(c => c.Name);
+        var ids = all.Select(c => c.Id).ToHashSet();
+        var list = new List<Category>();
+        foreach (var top in Sort(all.Where(c => c.ParentId is null || !ids.Contains(c.ParentId.Value))))
+        {
+            list.Add(top);
+            list.AddRange(Sort(all.Where(c => c.ParentId == top.Id)));
+        }
+        return list;
+    }
+
     public async Task<Result<int>> SaveCategoryAsync(CategoryEditModel m, CancellationToken ct = default)
     {
         var slug = string.IsNullOrWhiteSpace(m.Slug) ? TurkishText.Slugify(m.Name) : TurkishText.Slugify(m.Slug);
         if (await db.Categories.AnyAsync(c => c.Slug == slug && c.Id != m.Id, ct)) return Result<int>.Fail($"\"{slug}\" adresi kullanılıyor.");
+        int? parentId = m.ParentId is > 0 ? m.ParentId : null;
+        if (parentId is { } pid)
+        {
+            if (pid == m.Id) return Result<int>.Fail("Kategori kendisinin alt kategorisi olamaz.");
+            var parent = await db.Categories.AsNoTracking().FirstOrDefaultAsync(x => x.Id == pid, ct);
+            if (parent is null) return Result<int>.Fail("Seçilen üst kategori bulunamadı.");
+            if (parent.ParentId is not null) return Result<int>.Fail("Üst kategori olarak yalnızca ana kategoriler seçilebilir (tek seviye alt kategori).");
+            if (m.Id is { } self && await db.Categories.AnyAsync(x => x.ParentId == self, ct))
+                return Result<int>.Fail("Bu kategorinin kendi alt kategorileri var; önce onları taşıyın, sonra bunu alt kategori yapın.");
+        }
         var c = m.Id is { } id ? await db.Categories.FirstAsync(x => x.Id == id, ct) : db.Categories.Add(new Category { Name = m.Name, Slug = slug }).Entity;
         c.Name = m.Name.Trim(); c.Slug = slug; c.Description = m.Description?.Trim(); c.SortOrder = m.SortOrder; c.IsActive = m.IsActive;
-        c.FilterKeys = string.Join(',', m.FilterKeys.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries));
+        c.ParentId = parentId;
+        var inherit = parentId is not null && m.InheritFilters;
+        if (inherit) { c.FilterConfig = null; c.FilterKeys = ""; }
+        else
+        {
+            var check = ValidateFilters(m.Filters);
+            if (check is not null) return Result<int>.Fail(check);
+            c.FilterConfig = CategoryFilters.Serialize(m.Filters);
+            c.FilterKeys = string.Join(',', m.Filters.Where(f => f.Kind == FilterSetting.Spec && f.Visible).Select(f => f.SpecName!.Trim()));
+        }
         await db.SaveChangesAsync(ct);
         return Result<int>.Ok(c.Id);
+    }
+
+    /// <summary>Panelde düzenlemek için kategorinin geçerli filtre grupları (kaydedilmemişse varsayılanlar).</summary>
+    public static List<FilterSetting> FiltersFor(Category c) => CategoryFilters.For(c).Select(f => f.Clone()).ToList();
+
+    /// <summary>Kategorideki (ana kategoriyse alt kategorileriyle) ürünlerden gelen seçenekler; panelde gizle/göster için.</summary>
+    public async Task<Dictionary<string, List<string>>> GetFilterOptionsAsync(int? categoryId, CancellationToken ct = default)
+    {
+        if (categoryId is not { } id) return CatalogQueries.OptionValues([]);
+        var ids = await db.Categories.Where(c => c.Id == id || c.ParentId == id).Select(c => c.Id).ToListAsync(ct);
+        var products = await db.Products.AsNoTracking().Where(p => ids.Contains(p.CategoryId))
+            .Include(p => p.Specs).Include(p => p.Variants).AsSplitQuery().ToListAsync(ct);
+        return CatalogQueries.OptionValues(products);
+    }
+
+    private static string? ValidateFilters(List<FilterSetting> filters)
+    {
+        string[] kinds = [FilterSetting.Lb, FilterSetting.Hand, FilterSetting.Size, FilterSetting.Color, FilterSetting.Stock, FilterSetting.Spec];
+        if (filters.Count > 20) return "En fazla 20 filtre grubu eklenebilir.";
+        foreach (var f in filters)
+        {
+            if (!kinds.Contains(f.Kind)) return "Bilinmeyen filtre türü.";
+            if (f.Kind == FilterSetting.Spec && string.IsNullOrWhiteSpace(f.SpecName)) return "Ürün özelliği filtresinde özellik adı boş olamaz.";
+            f.SpecName = f.Kind == FilterSetting.Spec ? f.SpecName!.Trim() : null;
+            f.Label = string.IsNullOrWhiteSpace(f.Label) ? (f.SpecName ?? FilterSetting.DefaultLabel(f.Kind)) : f.Label.Trim();
+            if (f.Label.Length > 60) return "Filtre başlığı en fazla 60 karakter.";
+            f.Hidden = f.Hidden.Where(h => !string.IsNullOrWhiteSpace(h)).Distinct().ToList();
+            if (f.Kind != FilterSetting.Lb) f.Ranges = [];
+            foreach (var r in f.Ranges)
+            {
+                if (r.Min < 0 || r.Max > 999 || r.Min > r.Max) return $"Çekiş ağırlığı aralığı geçersiz: {r.Min}–{r.Max} lb (0–999, alt değer üst değerden büyük olamaz).";
+                r.Label = string.IsNullOrWhiteSpace(r.Label) ? $"{r.Min}–{r.Max} lb" : r.Label.Trim();
+            }
+        }
+        var groups = filters.GroupBy(f => f.Key).FirstOrDefault(g => g.Count() > 1);
+        if (groups is not null) return $"\"{groups.First().Label}\" filtresi iki kez eklenmiş.";
+        return null;
     }
 
     public async Task<Result> DeleteCategoryAsync(int id, CancellationToken ct = default)
     {
         if (await db.Products.AnyAsync(p => p.CategoryId == id, ct)) return Result.Fail("Bu kategoride ürün var. Önce ürünleri başka kategoriye taşıyın.");
+        if (await db.Categories.AnyAsync(c => c.ParentId == id, ct)) return Result.Fail("Bu kategorinin alt kategorileri var. Önce onları silin ya da başka bir üst kategoriye taşıyın.");
         await db.Categories.Where(c => c.Id == id).ExecuteDeleteAsync(ct);
         return Result.Ok();
     }

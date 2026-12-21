@@ -1,0 +1,77 @@
+@page "/motifler/mitoloji"
+
+<PageTitle>Mitoloji sembolleri | Önizleme</PageTitle>
+<HeadContent><meta name="robots" content="noindex" /></HeadContent>
+
+<div class="inner">
+    <nav class="crumbs" aria-label="Konum"><ol><li><a href="/">Ana sayfa</a></li><li><a href="/motifler">Motif sözlüğü</a></li><li aria-current="page">Mitoloji sembolleri</li></ol></nav>
+    <div class="plp-head">
+        <h1 class="h-page"><span class="bm" data-ciz="oksoko" data-boyut="44"></span>Mitoloji sembolleri</h1>
+        <p class="muted" style="max-width:64ch;font-family:var(--font-serif);font-size:1.1rem">Kilim motiflerinin yerine önerilen semboller, aynı çizim diliyle. Henüz sitenin geri kalanında kullanılmıyor; seçim yapılınca çarşılara ve kartlara geçecek. Kanıt: A arkeolojik ya da eski yazılı kaynak, B akademik yorum. Araştırma: docs/research/mitoloji-motifleri.md.</p>
+    </div>
+
+    <h2 class="h-sec" style="margin:8px 0 14px;font-size:1.5rem">Teknik denemeleri</h2>
+    <p class="muted" style="max-width:64ch;margin:-4px 0 16px">Aynı sembol, farklı çizim tekniği ve malzemeyle. Beğenilen teknik bütün sete uygulanabilir.</p>
+    <div class="teknik-izgara">
+        <article class="teknik-kart teknik-lake"><div class="cizim" data-ciz="aslan_lake" data-boyut="140"></div><h3>Yay lakesi</h3><p>Lake yüzeyde altın kalem, kartuş, rumi ve pul</p></article>
+        <article class="teknik-kart teknik-sirma"><div class="cizim" data-ciz="aslan_sirma" data-boyut="140" data-gecikme="90"></div><h3>Sadak sırması</h3><p>Kadifeye kabarık altın iplik, gümüş pul</p></article>
+        <article class="teknik-kart teknik-kilim"><div class="cizim" data-ciz="aslan" data-boyut="140"></div><h3>Kilim</h3><p>Geometrik, çift iplik (şu anki stil)</p></article>
+        <article class="teknik-kart teknik-altin"><div class="cizim" data-ciz="aslan_saka" data-boyut="140" data-gecikme="90"></div><h3>Saka altın plaka</h3><p>Eğrisel hayvan üslubu, sarmallar, altın</p></article>
+        <article class="teknik-kart teknik-tas"><div class="cizim" data-ciz="aslan_tas" data-boyut="140" data-gecikme="180"></div><h3>Selçuklu taş kabartma</h3><p>Taşa oyulmuş gibi, ışık ve gölge</p></article>
+        <article class="teknik-kart teknik-kaya"><div class="cizim" data-ciz="aslan_kaya" data-boyut="140" data-gecikme="270"></div><h3>Kaya resmi</h3><p>Kayaya vurularak işlenmiş yalın siluet</p></article>
+        <article class="teknik-kart teknik-tezhip"><div class="cizim" data-ciz="aslan_tezhip" data-boyut="140" data-gecikme="360"></div><h3>Tezhip</h3><p>Altın varak, ince lacivert kalem</p></article>
+        <article class="teknik-kart teknik-altin"><div class="cizim" data-ciz="geyik_saka" data-boyut="140" data-gecikme="450"></div><h3>Geyik, Saka altın</h3><p>Aynı tekniğin bir hayvanda daha</p></article>
+    </div>
+
+    @foreach (var grup in Semboller.GroupBy(s => s.Grup))
+    {
+        <h2 class="h-sec" style="margin:28px 0 14px;font-size:1.5rem">@grup.Key</h2>
+        <div class="sozluk">
+            @foreach (var (s, i) in grup.Select((s, i) => (s, i)))
+            {
+                <article class="sozluk-kart">
+                    <div class="sozluk-cizim" data-ciz="@s.Anahtar" data-boyut="72" data-gecikme="@((i % 4) * 90)"></div>
+                    <div>
+                        <h2>@s.Ad</h2>
+                        <p>@s.Anlam</p>
+                        <small>Kanıt @s.Kanit · Öneri: @s.Yer@if (s.Not is not null) {<b style="color:var(--kizil)"> · @s.Not</b>}</small>
+                    </div>
+                </article>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    private sealed record Sembol(string Grup, string Anahtar, string Ad, string Anlam, string Kanit, string Yer, string? Not = null);
+
+    private static readonly Sembol[] Semboller =
+    [
+        new("Okçuluğun kendisi", "yay", "Yay", "Hükümdarlığın ve göğün işareti. Büyük Selçuklu'nun sembolü de bir yaydı.", "B", "Yaylar"),
+        new("Okçuluğun kendisi", "temren", "Ok", "Elçinin taşıdığı ok: sözün, haberin ve bağlılığın işareti.", "B", "Oklar ve temrenler"),
+        new("Okçuluğun kendisi", "okyay", "Ok ve yay", "Selçuklu fetihnamelerinin başındaki hâkimiyet işareti.", "B", "Setler ya da logo"),
+        new("Okçuluğun kendisi", "altinyay", "Altın yay ve üç ok", "Oğuz Kağan destanı: yay hükümdarlık, oklar elçilik. \"Ok gibi olun.\"", "B", "Karar bekliyor", "Kayı bayrağı imgesiyle karışabilir"),
+        new("Gök ve evren", "demirkazik", "Demirkazık", "Kutup Yıldızı: göğün etrafında döndüğü demir kazık, sabit nokta.", "A", "Hedefler"),
+        new("Gök ve evren", "ulukayin", "Ulu Kayın", "Yeri göğe bağlayan ağaç; tepesinde kartal bekler.", "B", "Setler"),
+        new("Gök ve evren", "tug", "Tuğ", "At kuyruklu sancak: uğurun ve kutun işareti.", "A–B", "Bölüm başlıkları"),
+        new("Canlılar", "geyik", "Geyik", "Saka kurganlarının baş figürü; uzun ömrün ve avın hayvanı.", "A", "Tirkeş ve kılıf"),
+        new("Canlılar", "oksoko", "Öksökö", "Çift başlı kartal: gök kapısının bekçisi, keskin göz, koruma.", "A–B", "Logo ve ana sayfa"),
+        new("Canlılar", "tulpar", "Tulpar", "Kanatlı at: kahramanın yoldaşı, özgürlüğün ve hızın simgesi.", "B", "Atlı okçuluk"),
+        new("Canlılar", "evren", "Evren (ejder)", "Selçuklu çift ejderi: gök düzeninin koruyucusu, karanlıkla savaşan güç.", "A–B", "Zihgir ve aksesuar"),
+        new("Canlılar", "grifon", "Grifon", "Kartal başlı aslan: göğün ve yerin hâkimi bir arada.", "A", "Kart kenarları"),
+        new("Canlılar", "aslan", "Aslan", "Selçuklu sanatında gücün ve korumanın figürü.", "A–B", "Kart kenarları"),
+        new("Canlılar", "tugrul", "Tuğrul", "Zümrüdüanka: zor anda yardıma gelen, ölümsüz kuş.", "B", "Rehberler"),
+        new("Okçuluğun kendisi", "atliokcu", "Atlı okçu", "Sırt sırta iki at başı ve gerili yay: atlı okçuluğun amblemi (kaya resimlerinden esinle).", "A", "Ana sayfa ya da atlı okçuluk"),
+        new("Canlılar", "teke", "Teke", "Altay kaya resimlerinin dağ keçisi: sarp yolu seçen, zirveye tırmanan hayvan.", "A", "Yay seçim sihirbazı"),
+        new("Canlılar", "dogan", "Doğan", "Av kuşu: avcının yoldaşı, keskin gözün ve çevikliğin simgesi.", "B", "Zihgir ve aksesuar"),
+        new("Canlılar", "pars", "Pars", "Saka hayvan üslubunun parsı: sessiz, çevik ve güçlü avcı.", "A", "Giyim"),
+        new("Canlılar", "kartal", "Kartal", "Uygurlarda hakanın simgesi: göğün gücü, adalet ve koruma.", "A–B", "Yaylar"),
+        new("Canlılar", "koc", "Koç", "Koçbaşı mezar taşları: yiğitliği ve gidenin hatırasını taşıyan figür.", "A", "Kart kenarları"),
+        new("Gök ve evren", "kun", "Kün", "Güneş kursu: aydınlığın, sıcaklığın ve dirliğin kaynağı.", "B", "Bölüm başlıkları"),
+        new("Gök ve evren", "kamdavulu", "Kam davulu", "Şaman davulu: gök, yer ve yeraltı tek çemberde.", "A", "Rehberler"),
+        new("Gök ve evren", "od", "Od", "Ateş: kötülükten arındıran, ocağı yaşatan güç.", "A–B", "Ustanın tezgâhı"),
+        new("Gök ve evren", "balbal", "Balbal", "Taş insan: kahramanın sözünü ve hatırasını taşa işleyen anıt.", "A", "Güven satırı"),
+        new("Süsleme dili", "rumi", "Rumi", "Hayvan biçimlerinin üsluplaşmasından doğan Selçuklu kıvrımı.", "B", "Kart ve bölüm çerçeveleri"),
+        new("Süsleme dili", "cintemani", "Çintemani", "Üç benek ve iki dalga: pars postu gibi gücün işareti.", "B", "Giyim"),
+    ];
+}
